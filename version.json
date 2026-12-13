@@ -1,6 +1,6 @@
 {
-  "version": "0.2.1",
-  "title": "Gatan på startskärmen, guiden och receptkortet",
-  "zip": "app-paket/pixelpizza-0.2.1.zip",
-  "sha256": "ec4e453c4f52e1af35280568e74337b111cfe6ac70ca41866569a3a38ef63d83"
+  "version": "0.2.2",
+  "title": "Upp till tolv menyplatser, pilen går att trycka på",
+  "zip": "app-paket/pixelpizza-0.2.2.zip",
+  "sha256": "1096faef69d3b2f713c3cf7cd8ba2cbef9030e7378cf99f809935a85c7f3f2b5"
 }
