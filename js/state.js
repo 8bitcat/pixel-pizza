@@ -28,6 +28,7 @@ export function newGame() {
     history: [],                  // en rad per spelad dag
     last: null,                   // senaste dagens resultat (visas i kvällsmenyn)
     staff: [],                    // anställda
+    fiveStarDays: 0,              // antal 5-stjärniga dagar (första ger betygsfrågan)
     seed: (Math.random() * 0x7fffffff) | 0,
     created: Date.now(),
   };
@@ -103,10 +104,12 @@ export function endDay(s, res) {
   const st = stageOf(s);
   const wages = s.staff.reduce((a, e) => a + e.wage, 0);
   const row = {
-    day: s.day, guests: res.guests, happy: res.happy, left: res.left, wrong: res.wrong || 0,
+    day: s.day, stage: s.stage, guests: res.guests, happy: res.happy, left: res.left, wrong: res.wrong || 0, closed: res.closed || 0,
     revenue: res.revenue, tips: res.tips, used: res.used, rent: st.rent, wages,
   };
   row.profit = row.revenue + row.tips - row.used - row.rent - row.wages;
+  row.stars = dayStars(row);
+  if (row.stars === 5) s.fiveStarDays = (s.fiveStarDays || 0) + 1;
   s.stock = { ...res.stock };
   s.cash += row.revenue + row.tips - row.rent - row.wages;
   s.happyTotal += res.happy;
@@ -117,6 +120,16 @@ export function endDay(s, res) {
   s.day += 1;
   s.phase = 'evening';
   return row;
+}
+
+// Dagens betyg (1–5 stjärnor): andelen nöjda av alla som kom in och ville ha mat (fel pizza och gäster som
+// gick hem drar ner; gäster som satt kvar vid stängning räknas inte). 5 stjärnor kräver minst 6 gäster.
+export function dayStars(r) {
+  const all = r.guests + r.left + (r.wrong || 0);
+  if (!all) return 1;
+  const q = r.happy / all;
+  if (q >= 0.9 && r.guests >= 6) return 5;
+  return q >= 0.75 ? 4 : q >= 0.55 ? 3 : q >= 0.35 ? 2 : 1;
 }
 
 // ---------- lokalsteget ----------
@@ -146,8 +159,13 @@ export function applicants(s) {
   return out;
 }
 export const weekWage = (wage) => wage * 7;
-// Anställ-knappens två mätare: kassa mot 2 veckolöner (billigaste sökande) och snittet gäster
+// Första lokalen i varje pizzeria (Hålet i väggen) är alltid solo: där kan man inte anställa alls.
+export const hireLocked = (s) => !!stageOf(s).solo;
+export const hireUnlockStage = (s) => STAGES.find((st) => st.n > s.stage && !st.solo) || null;
+// Anställ-knappens två mätare: kassa mot 2 veckolöner (billigaste sökande) och snittet gäster.
+// Gäller först i en lokal där man får anställa (locked = solo-lokal, mätarna visas inte då).
 export function hireMeters(s) {
+  const locked = hireLocked(s);
   const apps = applicants(s);
   const minWage = Math.min(...apps.map((a) => a.wage));
   const needCash = HIRE_RULE.weeks * weekWage(minWage);
@@ -156,7 +174,8 @@ export function hireMeters(s) {
   return {
     cash: s.cash, needCash, cashOk: s.cash >= needCash,
     avg, needAvg: HIRE_RULE.guestsAvg, avgOk: avg >= HIRE_RULE.guestsAvg,
-    open: s.cash >= needCash && avg >= HIRE_RULE.guestsAvg,
+    locked,
+    open: !locked && s.cash >= needCash && avg >= HIRE_RULE.guestsAvg,
     full: s.staff.some((e) => e.role === 'servitor'),
   };
 }

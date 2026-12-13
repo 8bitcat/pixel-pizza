@@ -63,21 +63,39 @@ Varje steg ska synas direkt: ny skylt, nytt golv, ny ugn, fler bord och en ny ti
 
 | Steg | Lokal | Ugn | Du gör | Låses upp av |
 |---|---|---|---|---|
-| 1 | **Hålet i väggen**: fläckigt golv, lysrör som blinkar, 2 bord, ta med-lucka | Gammal elugn, 1 plats, ojämn värme (fönstret flyttar sig) | Allt: bakar, tar betalt, serverar, diskar | Start |
-| 2 | **Kvarterspizzerian**: skurat, rutiga dukar, 4 bord | Stenugn, 2 platser (som Pixelcity) | Allt | Kassa + 50 nöjda gäster |
-| 3 | **Första anställda** | | Du bakar. Servitören serverar och tar betalt | **Båda villkoren** nedan |
+| 1 | **Hålet i väggen**: fläckigt golv, lysrör som blinkar, 2 bord, ta med-lucka | Gammal elugn, 1 plats, ojämn värme (fönstret flyttar sig, 3–5 s gyllene) | **Allt själv, alltid.** Här går det inte att anställa (anställ-lappen visar «Låses upp i Kvarterspizzerian») | Start |
+| 2 | **Kvarterspizzerian**: skurat, rutiga dukar, levande ljus, 4 bord | Stenugn, 2 platser, jämn värme (4,5–12 s gyllene: hinner servera en medan nästa gräddas) | Allt själv tills mätarna är fulla. Gästerna tål 6 s mer väntan (trivsel) | Kassa 2 000 kr + 50 nöjda gäster |
+| 3 | **Första anställda** (i Kvarterspizzerian) | | Du bakar. Servitören serverar och tar betalt | **Båda mätarna** nedan, först i steg 2 |
 | 4 | **Trattorian**: 8 bord, uteservering, utkörning med moped | Vedugn, 3 platser | Du bakar eller hoppar in där det brinner | Lokal 3 + 2 anställda |
 | 5 | **Föreståndaren** | | Pizzerian går utan dig | Föreståndare anställd + 4 stjärnor |
-| 6 | **Nästa pizzeria** i en ny stadsdel | Börjar på steg 1 igen | Du börjar själv igen | Steg 5 |
+| 6 | **Nästa pizzeria** i en ny stadsdel | Börjar på steg 1 igen | Du börjar själv igen: första lokalen är alltid solo | Steg 5 |
 | 7 | **Kedjan**: centralkök, egen grossist, flaggskepp vid torget | Dubbla vedugnar | Du styr | 3 pizzerior |
 
-**Regeln «man börjar alltid själv»** gäller både första pizzerian och varje ny. Anställ-knappen är låst och visar
+**Regeln «man börjar alltid själv»** (Carl 2026-12-13: «man kanske får jobba själv i hålet, så med ny restaurang så
+kommer friheten»): **första lokalen i varje pizzeria är solo** (`solo: true` i `STAGES`, `hireLocked()` i state.js).
+Där finns ingen anställ-knapp alls, bara lappen som säger var den låses upp. I nästa lokal tänds anställ-lappen med
 två mätare:
 - 💰 **Råd:** kassan ≥ 2 veckolöner för personen.
-- 🍕 **Gäster:** i snitt ≥ 12 gäster per dag de senaste 3 dagarna (siffran justeras i speltest).
+- 🍕 **Gäster:** i snitt ≥ **12** gäster per dag de senaste 3 dagarna.
 
 När båda är fulla tänds knappen. Det gör att man kör baksteget länge i början, och att det är en stor stund när
 man inte längre behöver göra allt själv.
+
+**Speltestet bakom siffran 12 (2026-12-13, `node tools/play-test.mjs --skicklig|--kvarter --fart 1 --dagar N`):**
+en ensam bagare som spelar som en van spelare (bygger nästa pizza medan den förra gräddas, tar ut den gyllene direkt,
+serverar den som väntat längst), riktiga klick i realtid:
+
+| Läge | Gäster per dag | Snitt |
+|---|---|---|
+| Hålet i väggen | 8, 9, 9 | **8,7** – taket, därför ingen anställning här |
+| Kvarterspizzerian med 0.1:s värden (stenugn 4,5–9 s) | 9 | 9 – fem pizzor brändes medan den förra serverades |
+| Kvarterspizzerian, stenugn 4,5–12 s | 8, 13, 9, 11 | 10,3 |
+| **Kvarterspizzerian 0.2** (+ 6 s tålamod, sista beställning 20 s före stängning) | 12, 13, 13 | **12,7** |
+
+Det som ändrades för att 12 ska gå att nå ensam: stenugnens gyllene fönster 4,5–12 s (jämn värme: man hinner servera en
+pizza medan nästa gräddas, elugnen i Hålet har kvar sina 3–5 s), gästerna i Kvarterspizzerian tål 6 s mer väntan
+(trivsel), och dörren släpper inte in nya gäster de sista 20 sekunderna. 12 kräver att båda ugnsplatserna används och
+att kön hålls kort, så det är en milstolpe – men den går att nå utan hjälp.
 
 **När du inte längre jobbar där** fortsätter pizzerian på egen hand. Intäkten beror på personalens skicklighet,
 menyn och lokalen, och den räknas också när appen är stängd (med ett tak, t.ex. 8 timmar). Man kan alltid gå in
@@ -168,9 +186,10 @@ Guldmynt tjänas också i spelet: pizzatävlingar, 5-stjärniga dagar och kompis
 | Version | Innehåll |
 |---|---|
 | 0.1 | Pizzerian i stegen 1–2: baka själv (Pixelcitys kod utbyggd), dagar, kassa, kvällsmeny, enkel designer (sås, ost, 8 pålägg) |
-| 0.2 | Första anställda med de två mätarna, steg 3–4, personalkort, smakprofiler, stadsdelar |
-| 0.3 | Föreståndare, pizzeria nr 2, intäkt när appen är stängd, trender i tidningen |
-| 0.4 | Köpen, notiser, pizzatävlingar, betygsfråga, Fler spel, statistik |
+| 0.2 | Solo i Hålet, anställning i Kvarterspizzerian (snitt 12 gäster), dagens betyg, Fler spel, statistik, betygsfrågan, självuppdatering, första TestFlight-bygget |
+| 0.3 | Steg 3–4, personalkort, smakprofiler, stadsdelar |
+| 0.4 | Föreståndare, pizzeria nr 2, intäkt när appen är stängd, trender i tidningen |
+| 0.5 | Köpen, notiser, pizzatävlingar, kompisar |
 | 1.0 | Kedjan, 30 pålägg, tre stadsdelar → inskick (Carls ja) |
 
 ---
@@ -195,6 +214,12 @@ Namnet finns redan: **«Fast Food Tycoon: Pixel Burger»** (6846571683) eller «
 2. Namnet: **taget**: «Pizzeria Tycoon: Pixel Pizza», Apple ID **6846673422**, bundle `io.eightbitcat.pixelpizza`, DSA satt.
 3. **App direkt** (inte webben först).
 4. **Samma pixelstil och upplösning som Pixelcity** (384×216).
+5. **Solo i första lokalen** (2026-12-13): «man kanske får jobba själv i hålet, så med ny restaurang så kommer
+   friheten». I Hålet i väggen kan man aldrig anställa. Anställningen (de två mätarna) gäller först i
+   Kvarterspizzerian, och samma regel gäller varje ny pizzeria: första lokalen är alltid solo. Gästsnittet blev 12
+   efter speltest (se avsnitt 3).
+6. **Bygg till App Store** (2026-12-13): TestFlight-bygge direkt, med Capacitor-skal, självuppdatering, statistik,
+   betygsfrågan och «Fler spel» redan i första bygget. Köp, push och vänner kommer i senare versioner.
 
 ## Frågorna (besvarade ovan)
 

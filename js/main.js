@@ -8,6 +8,11 @@ import { makeStart } from './scenes/start.js';
 import { makeDay } from './scenes/day.js';
 import { makeEvening } from './scenes/evening.js';
 import { makeDesigner } from './scenes/designer.js';
+import { VERSION, STATS_APP } from './config.js';
+import { startaAppuppdatering } from './appupdate.js';
+import { happyMoment } from './rate.js';
+
+startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s (på webben gör den ingenting)
 
 const W = 384, H = 216;
 const canvas = document.getElementById('game');
@@ -15,16 +20,26 @@ const ctx = canvas.getContext('2d', { alpha: false });
 let scale = 2, offX = 0, offY = 0, dpr = 1;
 let frameBg = null;
 
+// Säkra kanter på iPhone (notch/Dynamic Island i liggande läge): spelbilden hålls innanför vänster och höger
+// safe-area. Upptill/nedtill räknas inte (hemindikatorn får ligga över ramen – annars blir skalan ett steg mindre
+// på iPhone 13 mini). Läses från ett osynligt element med env(safe-area-inset-*).
+const probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+document.body.appendChild(probe);
 function resize() {
   dpr = window.devicePixelRatio || 1;
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  scale = Math.max(1, Math.floor(Math.min(cw / W, ch / H)));
+  const cs = getComputedStyle(probe);
+  const sl = Math.round((parseFloat(cs.paddingLeft) || 0) * dpr), sr = Math.round((parseFloat(cs.paddingRight) || 0) * dpr);
+  const inset = Math.max(sl, sr);   // symmetriskt, så att bilden står mitt på skärmen
+  scale = Math.max(1, Math.floor(Math.min((cw - 2 * inset) / W, ch / H)));
   offX = Math.floor((cw - W * scale) / 2); offY = Math.floor((ch - H * scale) / 2);
   frameBg = null;
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 
 // ---------- spelets läge ----------
@@ -59,6 +74,10 @@ const G = {
     try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch { /* äldre webbläsare */ }
   },
 };
+// anonym statistik (stats.8bitcat.io, js/stats8.js) och betygsfrågan i glada ögonblick (js/rate.js)
+G.st8 = (h) => { if (!h) return; try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+G.happy = (why) => setTimeout(() => happyMoment(why, G.save?.day || 0), 1200);
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: !!G.save && (G.save.day > 1 || G.save.phase === 'evening'), forsta: G.save?.created || undefined }); } catch { /* ingen statistik */ }
 window.__pp = { G, get speed() { return G.speed; }, set speed(v) { G.speed = v; }, toClient, scene: null };
 
 // spelpixel → CSS-pixel i fönstret (testerna klickar med den)

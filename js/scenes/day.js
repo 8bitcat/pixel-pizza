@@ -21,6 +21,7 @@ import { t, kr } from '../i18n.js';
 import { txt, BIG as UBIG } from '../ui.js';
 
 const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
+const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
 const WHY = { wrong: 'Fel pizza!', burnt: 'Bränd! Halva priset', pale: 'Blek! Halva priset' };
 
 export const BAKER_LOOK = (() => {
@@ -37,7 +38,7 @@ export function makeDay(G) {
   const s = G.save, st = stageInfo(s), stageN = s.stage;
   const menu = s.menu.map((p, i) => ({ ...p, i, key: recipeKey(p) }));
   const stock = { ...s.stock };
-  const res = { guests: 0, happy: 0, left: 0, wrong: 0, revenue: 0, tips: 0, used: 0 };
+  const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
   const slots = st.ovenSlots;
   const SLOT_X = slots === 1 ? [132] : [121, 143];
@@ -136,7 +137,7 @@ export function makeDay(G) {
     let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < 0.34));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
-    const pat = (tk ? 50 : 56) - 6 * Math.min(1, tm / DAY_SECONDS);
+    const pat = (tk ? 50 : 56) + (st.patience || 0) - 6 * Math.min(1, tm / DAY_SECONDS);
     const k = { look: lookFor(group), group, take: tk, wish: kind, patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     k.path = walkPath(k);
@@ -361,8 +362,10 @@ export function makeDay(G) {
       happy = true;
       if (!boxOk) { pay = Math.round(pay * 0.8); msg = k.take ? t('I kartong, tack! -20%') : t('På tallrik, tack! -20%'); }
       else {
-        const frac = k.patience / k.pmax;
-        if (frac > 0.45) tip = Math.round(m.price * (0.08 + 0.17 * frac + (byWaiter ? friendly * 0.02 : 0)));
+        // dricks för varje perfekt pizza i rätt förpackning: mer ju snabbare (förut bara över 45 % tålamod kvar,
+        // och då blev det nästan aldrig dricks för den som bakar själv och har kö)
+        const frac = Math.max(0, k.patience / k.pmax);
+        tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0))));
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
     res.guests++; res.revenue += pay; res.tips += tip;
@@ -449,7 +452,7 @@ export function makeDay(G) {
       if (((x + (cy & 1)) & 3) !== 3) ctx.fillRect(x, cy, 1, 1);
     }
     ctx.fillStyle = '#5a4a44'; ctx.fillRect(x0 + 3, y1 - 5, x1 - x0 - 6, 1);
-    if (oven[0]) ctx.drawImage(pizzaSprite(oven[0], 'O'), SLOT_X[0] - 10, y1 - 13);
+    if (oven[0]) { const sp = pizzaSprite(oven[0], 'E'); ctx.drawImage(sp, SLOT_X[0] - (sp.width >> 1), y1 - sp.height - 1); }
     // glaset: smutsiga strimmor
     ctx.fillStyle = 'rgba(255,240,200,.10)';
     for (let i = 0; i < 4; i++) ctx.fillRect(x0 + 6 + i * 11, y0 + 1, 2, y1 - y0 - 1);
@@ -546,6 +549,8 @@ export function makeDay(G) {
     finished = true;
     const row = endDay(s, { ...res, stock });
     G.persist();
+    G.st8?.(s.day === 2 ? 'dag_1_klar' : row.stars === 5 && s.fiveStarDays === 1 ? 'fem_stjarnor' : '');
+    if (row.stars === 5 && s.fiveStarDays === 1) G.happy?.('5stjarnor');   // glatt ögonblick: första 5-stjärniga dagen
     G.goto('evening', { row });
   }
 
@@ -563,7 +568,8 @@ export function makeDay(G) {
       if (outOfStockT > 0) outOfStockT -= dt;
       if (tm >= DAY_SECONDS) {
         closing = true;
-        for (const k of customers) if (k.state === 'sit' || k.state === 'walk') { res.left++; leave(k); }
+        // gäster som satt kvar när det stängde räknas för sig – de gick inte hem av sig själva
+        for (const k of customers) if (k.state === 'sit' || k.state === 'walk') { res.closed++; leave(k); }
         play('bell');
         return;
       }
@@ -595,6 +601,8 @@ export function makeDay(G) {
       }
       // nya kunder: tätare mot lunchen, och tätare med bättre meny och större lokal
       custIn -= dt;
+      // sista beställningen 20 s före stängning: ingen ny gäst som ändå inte hinner få sin pizza
+      if (custIn <= 0 && tm > DAY_SECONDS - LAST_ORDER) custIn = 1e9;
       if (custIn <= 0) {
         const avgStars = menu.reduce((a, m) => a + GROUPS.reduce((b, g) => b + starsFor(m, g.id, m.price) * g.share, 0), 0) / menu.length;
         const busy = Math.sin(Math.min(1, tm / DAY_SECONDS) * Math.PI);   // lunchrusningen mitt på dagen
@@ -743,6 +751,7 @@ export function makeDay(G) {
     recipe: (i) => ({ ...menu[i] }),
     spot(id) {
       if (id === 'ugn') return slots === 1 ? [132, 58] : [SLOT_X[0], 56];
+      if (id === 'ugn1') return slots === 1 ? [132, 58] : [SLOT_X[1] + 6, 56];
       if (id === 'bank') return [WS.x, WS.y];
       if (id === 'tallrik') return [PASS.plates, 66];
       if (id === 'kartong') return [PASS.boxes, 66];

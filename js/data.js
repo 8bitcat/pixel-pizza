@@ -42,13 +42,19 @@ export const GROUP = Object.fromEntries(GROUPS.map((g) => [g.id, g]));
 
 // Lokalstegen (0.1: steg 1–2). Det som syns i rummet styrs av id:t i room.js.
 export const STAGES = [
-  { n: 1, id: 'halet', name: 'Hålet i väggen', tables: 2, ovenSlots: 1, rent: 200, menuSlots: 3, oven: 'el' },
-  { n: 2, id: 'kvarter', name: 'Kvarterspizzerian', tables: 4, ovenSlots: 2, rent: 350, menuSlots: 5, oven: 'sten',
+  // solo: första lokalen i varje pizzeria – där gör du allt själv och kan inte anställa (Carl 2026-12-13)
+  { n: 1, id: 'halet', name: 'Hålet i väggen', tables: 2, ovenSlots: 1, rent: 200, menuSlots: 3, oven: 'el', solo: true },
+  // patience: extra sekunder gästerna tål att vänta (rutiga dukar och levande ljus – trivsel)
+  { n: 2, id: 'kvarter', name: 'Kvarterspizzerian', tables: 4, ovenSlots: 2, rent: 350, menuSlots: 5, oven: 'sten', patience: 6,
     cost: 2000, needHappy: 50 },
 ];
 export const NEXT_STAGE_TEXT = 'Trattorian kommer i 0.2';
 
 // Personalen (0.1: servitör). Lön per dag; veckolön = 7 dagar.
+// guestsAvg 12 (speltest 2026-12-13, tools/play-test.mjs --skicklig/--kvarter --fart 1): en skicklig ensam bagare
+// når 8–9 gäster/dag i Hålet i väggen (en elugn, 2 bord) och 12–13 i Kvarterspizzerian (snitt 12,7 över 3 dagar) när
+// stenugnens båda platser används, gästerna tål 6 s mer och sista beställningen är 20 s före stängning. 12 är alltså
+// nåbart ensam men kräver att man spelar bra – en milstolpe.
 export const HIRE_RULE = { weeks: 2, guestsAvg: 12, days: 3 };
 export const DAY_SECONDS = 180;          // serveringen, i sekunder
 export const OPEN_H = 11, CLOSE_H = 14;  // klockan på väggen går 11:00 → 14:00

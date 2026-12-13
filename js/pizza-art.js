@@ -7,7 +7,7 @@
 // sprite som på bänken, i bubblan och på bordet.
 import { SMALL, eachTextPixel, mix, mul, css, hash } from './core/floor-pix.js';
 
-export const T_OK = 4.5, T_BURN = 9;   // standardfönstret (stenugnen); elugnen varierar per pizza
+export const T_OK = 4.5, T_BURN = 12;   // stenugnens fönster (jämn värme: 7,5 s gyllene – hinner servera en pizza medan nästa gräddas); elugnen varierar per pizza
 // gräddningsgrad: 0 rå, 1 ljummen, 2 blek, 3 gyllene (klar), 4 bränd
 export function stageOf(pz) {
   if (pz.st !== undefined) return pz.st;
@@ -47,7 +47,8 @@ export const SIZES = {
   L: { rx: 15, ry: 6, cw: 2, th: 2, k: 4, piece: 'big' },   // på bänken
   C: { rx: 11, ry: 5, cw: 2, th: 1, k: 3, piece: 'big' },   // på spaden, tallriken, menykortet
   B: { rx: 9, ry: 6, cw: 1, th: 1, k: 3, piece: 'big' },    // i pratbubblan
-  O: { rx: 9, ry: 3, cw: 1, th: 1, k: 2, piece: 'tiny' },   // inne i ugnen
+  O: { rx: 9, ry: 3, cw: 1, th: 1, k: 2, piece: 'tiny' },   // inne i stenugnen
+  E: { rx: 14, ry: 4, cw: 2, th: 1, k: 3, piece: 'mid' },   // bakom elugnens glas (bredare lucka)
   T: { rx: 7, ry: 3, cw: 1, th: 1, k: 2, piece: 'tiny' },   // på bordet
   M: { rx: 5, ry: 3, cw: 1, th: 0, k: 1, piece: 'tiny' },   // på menytavlan
 };

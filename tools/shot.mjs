@@ -65,8 +65,17 @@ const SCENES = {
     await wait(500);
   },
   async kvall(page) {
-    await setSave(page, 's.day = 3; s.phase = "evening"; s.cash = 1240; s.happyTotal = 17; s.stock.ananas = 2; s.stock.deg = 4; s.history = [{day:1,guests:9,happy:7,left:2,wrong:1,revenue:540,tips:38,used:230,rent:200,wages:0,profit:148},{day:2,guests:11,happy:10,left:1,wrong:0,revenue:655,tips:61,used:262,rent:200,wages:0,profit:254}]; s.last = s.history[1];');
+    await setSave(page, 's.day = 3; s.phase = "evening"; s.cash = 1240; s.happyTotal = 17; s.stock.ananas = 2; s.stock.deg = 4; s.history = [{day:1,guests:9,happy:7,left:2,wrong:1,revenue:540,tips:38,used:230,rent:200,wages:0,profit:148},{day:2,guests:11,happy:10,left:0,wrong:0,revenue:655,tips:61,used:262,rent:200,wages:0,profit:254,stars:5}]; s.last = s.history[1];');
     await goto(page, 'evening');
+  },
+  async start_sparad(page) {
+    await setSave(page, 's.day = 6; s.phase = "evening";');
+    await goto(page, 'start');
+    await wait(300);
+  },
+  async fler_spel(page) {
+    await page.evaluate(() => window.__pp.scene._debug?.openMore());
+    await wait(900);
   },
   async grossist(page) {
     await setSave(page, 's.day = 3; s.phase = "evening"; s.cash = 1240; s.stock.ananas = 2;');
@@ -90,6 +99,12 @@ const SCENES = {
   },
   async anstall_last(page) {
     await setSave(page, 's.day = 4; s.phase = "evening"; s.cash = 1300; s.history = [{day:1,guests:8,happy:6,left:2,wrong:0,revenue:500,tips:30,used:200,rent:200,wages:0,profit:130},{day:2,guests:10,happy:9,left:1,wrong:0,revenue:600,tips:50,used:240,rent:200,wages:0,profit:210},{day:3,guests:11,happy:10,left:1,wrong:0,revenue:660,tips:60,used:262,rent:200,wages:0,profit:258}]; s.last = s.history[2];');
+    await goto(page, 'evening');
+    await page.evaluate(() => window.__pp.scene._debug.openHire());
+    await wait(150);
+  },
+  async anstall_kvarter(page) {
+    await setSave(page, 's.day = 9; s.phase = "evening"; s.stage = 2; s.cash = 2100; s.happyTotal = 70; s.history = [6,7,8].map((d, i) => ({day:d,stage:i ? 2 : 1,guests:[9,11,12][i],happy:[8,10,11][i],left:1,wrong:0,revenue:700,tips:60,used:300,rent:350,wages:0,profit:110,stars:4})); s.last = s.history[2];');
     await goto(page, 'evening');
     await page.evaluate(() => window.__pp.scene._debug.openHire());
     await wait(150);

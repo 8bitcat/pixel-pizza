@@ -1,5 +1,26 @@
 // Engelska texter. Nyckeln är den svenska texten i t('…') (se js/i18n.js); {0}, {1} … byts mot värdena.
 export const EN = {
+  'Dagens betyg': "Today's rating",
+  'Fler spel': 'More games',
+  'Fler spel från 8bitcat': 'More games from 8bitcat',
+  'Tryck på ett spel för att öppna App Store': 'Tap a game to open the App Store',
+  // anställning låst i solo-lokalen, sökandekorten (0.2)
+  'Anställa?': 'Hire staff?',
+  'Här gör du': 'Here you do',
+  'allt själv.': 'it all yourself.',
+  'Låses upp i': 'Unlocks in',
+  'Låses upp i {0}': 'Unlocks in {0}',
+  'I Hålet i väggen gör du allt själv: bakar, tar betalt och serverar. Med en ny lokal kommer friheten.': 'In the Hole in the Wall you do everything yourself: bake, take payment and serve. A new place brings freedom.',
+  'Där kan du anställa en servitör när kassan räcker till {0} veckolöner och du har i snitt {1} gäster om dagen ({2} dagar).': 'There you can hire a waiter once you have {0} weeks of wages in the till and an average of {1} guests a day ({2} days).',
+  'Kräver {0} i kassan': 'Needs {0} in the till',
+  'Snabb och alltid glad.': 'Fast and always cheerful.',
+  'Snabb som en Vespa.': 'Quick as a Vespa.',
+  'Ler mot alla gäster.': 'Smiles at every guest.',
+  'Ny i branschen.': 'New to the trade.',
+  'Har jobbat på café.': 'Has worked in a café.',
+  'Pluggar på dagarna.': 'Studies by day.',
+  'Har kört pizzabud.': 'Used to deliver pizza.',
+  'Vill lära sig baka.': 'Wants to learn to bake.',
   // HUD och mål
   'Nästa: {0}': 'Next: {0}',
   'Nästa: anställ en servitör': 'Next: hire a waiter',
