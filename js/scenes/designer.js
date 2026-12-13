@@ -109,7 +109,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
 
       // ---------- höger: valen ----------
       txt(ctx, t('Sås'), 166, 22, '#3a2414');
-      [...SAUCES, null].forEach((id, i) => chip(ctx, 'sauce:' + i, 166 + i * 54, 29, 51, 14, id ? fit(t(ING[id].name), 32) : t('Ingen'), p.sauce === id, { data: id, icon: id ? ingIcon(id) : null }));
+      [...SAUCES, null].forEach((id, i) => chip(ctx, 'sauce:' + i, 166 + i * 60, 29, id ? 57 : 32, 14, id ? fit(t(ING[id].name), 38) : t('Ingen'), p.sauce === id, { data: id, icon: id ? ingIcon(id) : null }));   // tre såser + «ingen» (smalare)
       txt(ctx, t('Ost'), 166, 47, '#3a2414');
       [...CHEESES, null].forEach((id, i) => chip(ctx, 'cheese:' + i, 166 + i * 72, 54, 69, 14, id ? t(ING[id].name) : t('Ingen'), p.cheese === id, { data: id, icon: id ? ingIcon(id) : null }));
       txt(ctx, t('Pålägg ({0}/{1})', p.tops.length, MAX_TOPS), 166, 72, '#3a2414');
