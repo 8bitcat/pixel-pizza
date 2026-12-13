@@ -20,6 +20,8 @@ export function newGame() {
   return {
     v: SAVE_V,
     day: 1,
+    guideDone: false,                          // guiden första dagen (0.2.1)
+    guide: null,                               // pilarna: null = på de tre första dagarna, sedan Guide-knappen
     phase: 'day',                 // 'day' = nästa dag väntar, 'evening' = kvällsmenyn efter en dag
     cash: START.cash,
     stage: 1,
