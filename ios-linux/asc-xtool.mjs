@@ -34,8 +34,15 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+// 429 RATE_LIMIT_EXCEEDED: alla sessioner delar ASC-nyckeln (12-13) – vänta och försök igen i stället för att stoppa
+async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 8) {
+    const vant = 60 + 30 * forsok;
+    console.log(`ASC svarar 429 (för många anrop) – väntar ${vant} s och försöker igen`);
+    await new Promise((res) => setTimeout(res, vant * 1000));
+    return call(method, p, body, forsok + 1);
+  }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 1500)}`); e.status = r.status; throw e; }
   return j;
@@ -104,20 +111,20 @@ async function laddaUpp(ipa, version, bygge) {
 }
 
 async function uppladdning(id, vanta = false) {
-  for (let i = 0; i < (vanta ? 60 : 1); i++) {
+  for (let i = 0; i < (vanta ? 25 : 1); i++) {
     const a = (await call('GET', `/v1/buildUploads/${id}`)).data.attributes;
     const s = a.state || {};
     console.log(`${new Date().toISOString().slice(11, 19)} ${s.state} fel=${JSON.stringify(s.errors || [])} varningar=${JSON.stringify(s.warnings || [])}`);
     if (vanta && s.state === 'FAILED') throw new Error(`uppladdningen misslyckades: ${JSON.stringify(s.errors || [])}`);
     if (!vanta || s.state === 'COMPLETE') return;
-    await new Promise((r) => setTimeout(r, 20000));
+    await new Promise((r) => setTimeout(r, 60000));   // minst 60 s mellan anropen (delad nyckel)
   }
-  if (vanta) throw new Error('uppladdningen blev inte klar på 20 minuter');
+  if (vanta) throw new Error('uppladdningen blev inte klar på 25 minuter');
 }
 
 async function bygge(version, nr, vanta = false) {
   // Apple behöver ofta några minuter innan bygget ens syns; vänta upp till 45 min på VALID
-  for (let i = 0; i < (vanta ? 90 : 1); i++) {
+  for (let i = 0; i < (vanta ? 45 : 1); i++) {
     const b = await call('GET', `/v1/builds?filter[app]=${APPID}&filter[version]=${nr}&filter[preReleaseVersion.version]=${version}&limit=5`);
     for (const x of b.data) console.log(`${new Date().toISOString().slice(11, 19)} bygge ${x.id} (${x.attributes.version}) ${x.attributes.processingState} utgår ${x.attributes.expirationDate} ${x.attributes.uploadedDate}`);
     if (!b.data.length) console.log(`${new Date().toISOString().slice(11, 19)} inget bygge än`);
@@ -125,7 +132,7 @@ async function bygge(version, nr, vanta = false) {
     if (!vanta) return;
     if (st === 'VALID') return;
     if (['INVALID', 'FAILED'].includes(st)) throw new Error(`bygget ${version} (${nr}) är ${st}`);
-    await new Promise((r) => setTimeout(r, 30000));
+    await new Promise((r) => setTimeout(r, 60000));   // minst 60 s mellan anropen (delad nyckel)
   }
   throw new Error(`bygget ${version} (${nr}) blev inte VALID på 45 minuter`);
 }
