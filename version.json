@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
-  "title": "första appbygget: solo i Hålet, anställning i Kvarterspizzerian",
-  "zip": "app-paket/pixelpizza-0.2.0.zip",
-  "sha256": "c823ea3b78f2af5733c95fd202038c6dfda7b394dca840c2b80ac22bbc684d8e"
+  "version": "0.2.1",
+  "title": "Gatan på startskärmen, guiden och receptkortet",
+  "zip": "app-paket/pixelpizza-0.2.1.zip",
+  "sha256": "ec4e453c4f52e1af35280568e74337b111cfe6ac70ca41866569a3a38ef63d83"
 }
