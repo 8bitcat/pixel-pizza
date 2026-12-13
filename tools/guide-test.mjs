@@ -41,7 +41,8 @@ try {
     if (g.step.msg === last) same++; else { same = 0; last = g.step.msg; console.log('  ' + g.step.msg); }
     if (/Vänta|Wait/.test(g.step.msg)) { await sleep(300); continue; }
     if (same > 12) throw new Error('fastnade på: ' + g.step.msg);
-    await click(g.step.x, g.step.y + 8);   // pilen pekar på det man ska trycka på, strax under spetsen
+    // varannan gång: tryck på målet (strax under pilspetsen), varannan: tryck på själva pilen (den är en knapp)
+    if (i % 2) await click(g.step.x, g.step.y + 8); else await click(g.step.x, g.step.y - 6);
     await page.waitForFunction(() => window.__pp.scene._debug.idle(), null, { timeout: 8000 }).catch(() => {});
     await sleep(350);
   }

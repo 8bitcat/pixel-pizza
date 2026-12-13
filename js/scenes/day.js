@@ -19,7 +19,7 @@ import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
 import { play, loop, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
-import { txt, btn, dim, chalkboard, wrap, GOLD, CHALK, CHALK_DIM, BIG as UBIG } from '../ui.js';
+import { ui, txt, btn, dim, chalkboard, wrap, GOLD, CHALK, CHALK_DIM, BIG as UBIG } from '../ui.js';
 
 const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
@@ -586,28 +586,28 @@ export function makeDay(G) {
   }
   function guideStep(k) {
     const r = menu[k.wish];
-    const binT = (id, msg) => { const b = binById(id); return { x: b ? b.x : WS.x, y: 107, msg: msg || t('Tryck på {0}', binName(id)) }; };
-    const ovenT = (msg) => ({ x: SLOT_X[0], y: slots === 1 ? EL.door0 : 42, msg });
-    const trashT2 = (msg) => ({ x: 11, y: 71, msg });
+    const binT = (id, msg) => { const b = binById(id); return { x: b ? b.x : WS.x, y: 107, msg: msg || t('Tryck på {0}', binName(id)), lbl: binName(id) }; };
+    const ovenT = (msg, lbl = t('Ugnen')) => ({ x: SLOT_X[0], y: slots === 1 ? EL.door0 : 42, msg, lbl });
+    const trashT2 = (msg) => ({ x: 11, y: 71, msg, lbl: t('Släng') });
     if (carry) {
       const pz = carry.pz;
       if (carry.on === 'spade') {
         if (pz.bake <= 0) return complete(pz, r) ? ovenT(t('In i ugnen!')) : trashT2(t('Fel pålägg: släng den i soptunnan'));
         if (kindOf(pz) !== k.wish) return trashT2(t('Ingen vill ha den: släng den'));
         if (stageOf(pz) === 4) return trashT2(t('Bränd: släng den och baka en ny'));
-        return k.take ? { x: PASS.boxes, y: 59, msg: t('Ta med: packa den i en kartong') } : { x: PASS.plates, y: 59, msg: t('Äter här: lägg den på en tallrik') };
+        return k.take ? { x: PASS.boxes, y: 59, msg: t('Ta med: packa den i en kartong'), lbl: t('Kartong') } : { x: PASS.plates, y: 59, msg: t('Äter här: lägg den på en tallrik'), lbl: t('Tallrik') };
       }
       if (kindOf(pz) !== k.wish) return trashT2(t('Fel pizza: släng den'));
       const [bx0, by0, bx1] = bubbleRect(k);
-      return { x: (bx0 + bx1) >> 1, y: by0 - 1, msg: t('Ge pizzan till gästen') };
+      return { x: (bx0 + bx1) >> 1, y: by0 - 1, msg: t('Ge pizzan till gästen'), lbl: t('Servera!') };
     }
     const inOven = oven.findIndex(Boolean);
     if (inOven >= 0) {
       const g = stageOf(oven[inOven]);
-      return ovenT(g === 3 ? t('Gyllene! Tryck på ugnen nu') : g === 4 ? t('Bränd! Ta ut den') : t('Vänta tills stapeln blir grön'));
+      return ovenT(g === 3 ? t('Gyllene! Tryck på ugnen nu') : g === 4 ? t('Bränd! Ta ut den') : t('Vänta tills stapeln blir grön'), g >= 3 ? t('Ta ut!') : t('Vänta …'));
     }
     if (!bench) return binT('deg', t('Ta en deg'));
-    if (!fits(bench, r)) return { x: WS.x, y: 103, msg: t('Fel pålägg: ta pizzan och släng den') };
+    if (!fits(bench, r)) return { x: WS.x, y: 103, msg: t('Fel pålägg: ta pizzan och släng den'), lbl: t('Ta pizzan') };
     if (r.sauce && !bench.sauce) return binT(r.sauce);
     if (r.cheese && !bench.cheese) return binT(r.cheese);
     const miss = r.tops.find((x) => !bench.tops.includes(x));
@@ -622,11 +622,18 @@ export function makeDay(G) {
     D.add('deg'); if (w.sauce) D.add(w.sauce); if (w.cheese) D.add(w.cheese); for (const x of w.tops) D.add(x);
     return D;
   }
-  function drawArrow(ctx, x, y) {
+  function drawArrow(ctx, x, y, lbl = '') {
     const b = Math.round(Math.abs(Math.sin(tm * 5)) * 3);
     const rows = ['..XXX..', '..XOX..', '..XOX..', '..XOX..', 'XXXOXXX', '.XOOOX.', '..XOX..', '...X...'];
     // dubbel storlek, så att den syns på telefonen
     rows.forEach((row, j) => { for (let i = 0; i < 7; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = ch === 'X' ? '#17151a' : GOLD; ctx.fillRect(x - 7 + i * 2, y - 16 - b + j * 2, 2, 2); } });
+    // ett kort ord ovanför pilen (som i Café Tycoon); ordet och pilen är en knapp som gör samma sak som att trycka på målet
+    const w = Math.max(18, textW(SMALL, lbl) + 6), lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = Math.max(20, y - 27 - b);
+    const d = ui.pressed === 'guidestep' ? 1 : 0;
+    ctx.fillStyle = 'rgba(23,21,26,.92)'; ctx.fillRect(lx, ly + d, w, 9);
+    ctx.fillStyle = GOLD; ctx.fillRect(lx, ly + 8 + d, w, 1);
+    ctxText(ctx, SMALL, lbl, lx + ((w - textW(SMALL, lbl)) >> 1), ly + 2 + d, GOLD);
+    ui.add('guidestep', Math.min(lx, x - 9), ly - 2, Math.max(w, 18) + 2, y - ly + 2);
   }
   function drawGuide(ctx) {
     if (!guideOn()) { btn(ctx, 'guide', 4, 203, 40, 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
@@ -663,7 +670,7 @@ export function makeDay(G) {
       }
       if (step) ctxText(ctx, SMALL, step.msg, x0 + 6, y0 + h - 9, Math.sin(tm * 4) > -0.6 ? GOLD : '#c8a830');
     } else ctxText(ctx, SMALL, tut ? t('Nästa gäst är på väg in …') : t('Väntar på gäster …'), x0 + 6, y0 + 4, '#e8dcc0');
-    if (step) drawArrow(ctx, step.x, step.y);
+    if (step) drawArrow(ctx, step.x, step.y, step.lbl);
     if (tut) {
       const n = t('Gäst {0} av {1}', Math.min(tutServed + 1, tutQ.length), tutQ.length);
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');
@@ -787,6 +794,7 @@ export function makeDay(G) {
     click(r) {
       if (r.id === 'guide') { s.guide = !guideOn(); G.persist(); play('click'); }
       else if (r.id === 'skipguide') { endTut(true); play('click'); }
+      else if (r.id === 'guidestep') { const k = focusCust(), st2 = k && guideStep(k); if (st2 && !/Vänta|Wait/.test(st2.msg)) api.down(st2.x, st2.y + 8); }
     },
     key(code) {
       if (card) { card = null; return; }

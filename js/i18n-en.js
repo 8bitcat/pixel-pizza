@@ -260,4 +260,12 @@ export const EN = {
   'Varje pizza: deg, sås, ost och pålägg. Sedan in i ugnen tills den är gyllene.': 'Every pizza: dough, sauce, cheese, toppings. Then bake it until golden.',
   'Äter här = tallrik · Ta med = kartong · Tryck för att börja': 'Eating in = plate · Takeaway = box · Tap to start',
   'Äter här = tallrik · Ta med = kartong · Tryck för att stänga': 'Eating in = plate · Takeaway = box · Tap to close',
+  'Ugnen': 'Oven',
+  'Släng': 'Bin it',
+  'Kartong': 'Box',
+  'Tallrik': 'Plate',
+  'Servera!': 'Serve!',
+  'Ta ut!': 'Take out!',
+  'Vänta …': 'Wait …',
+  'Ta pizzan': 'Take the pizza',
 };
