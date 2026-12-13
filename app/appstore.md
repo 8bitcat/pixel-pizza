@@ -34,7 +34,7 @@ Efter stängning ser du dagens gäster, dricks, kostnader, vinst och ett betyg i
 FRÅN HÅL I VÄGGEN TILL KVARTERSPIZZERIA
 Alla börjar själva. Spara ihop pengar och tillräckligt många nöjda gäster för att flytta till Kvarterspizzerian: rutiga dukar, fyra bord och en stenugn med två platser. När kassan och gästerna räcker anställer du en servitör som serverar medan du bakar. Nästa mål syns alltid högst upp på skärmen.
 
-Inget konto, ingen reklam och inga köp i appen. På svenska och engelska.
+Köp i appen om du vill: Startpaketet, Gourmetpålägg, Fler menyplatser och kassapåsar. Allt i spelet går också att spela sig till. Inget konto och ingen reklam. På svenska och engelska.
 
 Gjort av 8bitcat.
 ```

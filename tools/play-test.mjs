@@ -8,16 +8,25 @@
 // --skicklig: bagaren spelar som en van spelare – bygger nästa pizza medan den förra gräddas, tar ut den
 //             gyllene direkt och serverar den som väntat längst. (--kvarter slår på det.)
 // --dagar N:  spela N dagar i rad (kvällsmenyn → Nästa dag), för att se snittet som anställningen kräver.
+// --film F:   granskningsfilmen till App Review (engelska, iPhone-format 1334×616): startskärmen, en hel dag,
+//             kvällsmenyns flikar, designern, butiken. Spelas in med Playwright och sparas som F (mp4, ffmpeg).
 // Spelets klocka kan snabbas upp med __pp.speed (allt i spelet går fortare, även ugnen och gästernas
 // tålamod); klicken och väntandet sker som för en spelare.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const PORT = +(process.env.PP_PORT || 8971);   // aldrig 8792
 const STATS = process.argv.includes('--stats');   // ?stats8=1 + fånga anropen till stats.8bitcat.io/p (släpps aldrig igenom)
-const URL = `http://127.0.0.1:${PORT}/index.html${STATS ? '?stats8=1' : ''}`;
+const FILM = process.argv.includes('--film') ? path.resolve(process.argv[process.argv.indexOf('--film') + 1]) : null;
+const FILMDIR = FILM ? fs.mkdtempSync(path.join(os.tmpdir(), 'ppfilm-')) : null;
+const QS = [STATS && 'stats8=1', FILM && 'testkop=1&lang=en'].filter(Boolean).join('&');
+const URL = `http://127.0.0.1:${PORT}/index.html${QS ? '?' + QS : ''}`;
 const statsH = [];
-const PHONE = process.argv.includes('--iphone');
+const PHONE = process.argv.includes('--iphone') || process.argv.includes('--film');
 const SPEED = process.argv.includes('--fart') ? +process.argv[process.argv.indexOf('--fart') + 1] : 2;
 const MIN_SERVED = 3;
 const WAITER = process.argv.includes('--servitor');
@@ -32,13 +41,16 @@ const srv = await startServer(PORT);
 const browser = await chromium.launch();
 let ok = false;
 try {
-  const ctx = await browser.newContext(PHONE
+  const ctx = await browser.newContext(FILM
+    ? { viewport: { width: 1334, height: 616 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, recordVideo: { dir: FILMDIR, size: { width: 1334, height: 616 } } }
+    : PHONE
     ? { viewport: { width: 812, height: 375 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
     : { viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(() => { try { if (!sessionStorage.getItem('pt')) { sessionStorage.setItem('pt', '1'); localStorage.removeItem('pixelpizza.save'); } localStorage.setItem('pixelpizza.lang', 'sv'); } catch { /* */ } });
+  page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });   // vilken fil som saknas
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem('pt')) { sessionStorage.setItem('pt', '1'); localStorage.removeItem('pixelpizza.save'); } if (!location.search.includes('lang=')) localStorage.setItem('pixelpizza.lang', 'sv'); } catch { /* */ } });
   if (STATS) await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));   // stats8 tiger annars i automatiska tester
   if (STATS) await page.route('https://stats.8bitcat.io/**', (r) => { try { const b = JSON.parse(r.request().postData() || '{}'); for (const h of b.h || b.handelser || []) statsH.push(typeof h === 'string' ? h : h.n || h.namn || JSON.stringify(h)); statsH.push('#' + Object.keys(b).join(',')); } catch { /* */ } r.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
@@ -90,6 +102,7 @@ try {
     return false;
   }
 
+  if (FILM) await sleep(3000);   // filmen: startskärmen syns en stund
   // startskärmen: Spela (knappen ligger på trottoaren, x 64–196, y 187–211 i spelpixlar)
   await tapGame(130, 199);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day', null, { timeout: 5000 });
@@ -285,6 +298,26 @@ try {
     dayRows.push(row);
     log(`  dag ${row.day}: gäster ${row.guests}, nöjda ${row.happy}, gick hem ${row.left}, kvar vid stängning ${row.closed}, fel ${row.wrong}, dricks ${row.tips} kr`);
   }
+  if (FILM) {
+    // rundtur i kvällsmenyn: flikarna, designern (med de låsta gourmetpåläggen) och butiken
+    const tapId = async (id, wait = 1800) => {
+      const r = await page.evaluate(async (i) => (await import('/js/ui.js')).ui.all().reverse().find((q) => q.id === i), id);
+      if (!r) { log('  filmen: hittar inte ' + id); return; }
+      await tapGame(r.x + (r.w >> 1), r.y + (r.h >> 1));
+      await sleep(wait);
+    };
+    await sleep(3000);
+    await tapId('tab:grossist', 2500);
+    await tapId('tab:meny', 2500);
+    await tapId('edit:1', 2500);
+    await tapId('page:gourmet', 2500);
+    await tapId('page:bas', 1500);
+    await tapId('cancel', 1500);
+    await tapId('tab:lokal', 2500);
+    await tapId('shop:tab', 3500);
+    await tapId('shop:close', 1500);
+    await tapId('tab:dagen', 2000);
+  }
   if (DAYS > 1) log(`Snitt gäster/dag över ${DAYS} dagar: ${(dayRows.reduce((a, r) => a + r.guests, 0) / DAYS).toFixed(1)}`);
   const res = await page.evaluate(() => { const s = window.__pp.G.save; return { cash: s.cash, day: s.day, phase: s.phase, row: s.history[s.history.length - 1] }; });
   log(`Kvällen: dag ${res.row.day} – gäster ${res.row.guests}, nöjda ${res.row.happy}, gick hem ${res.row.left}, kvar vid stängning ${res.row.closed}, fel pizza ${res.row.wrong}`);
@@ -305,7 +338,13 @@ try {
   }
   for (const [n, v] of checks) log(`${v ? 'OK  ' : 'FEL '} ${n}`);
   ok = checks.every(([, v]) => v);
+  const video = page.video();
   await ctx.close();
+  if (FILM && video) {
+    const webm = await video.path();
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', FILM]);
+    log(`Filmen: ${FILM} (${(fs.statSync(FILM).size / 1e6).toFixed(1)} MB)`);
+  }
 } catch (e) {
   console.log('Testet avbröts:', e.message);
 } finally {

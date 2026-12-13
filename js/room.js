@@ -20,13 +20,20 @@ export const PASS = { x0: 196, x1: 252, top: 68, front: 74, base: 92, plates: 21
 export const ISL = { x0: 18, x1: 262, top: 108, front: 124, base: 140 };
 export const WS = { x: 140, y: 115 };     // degens plats på bänken (pizzans mitt)
 export const STAND_Y = 121;               // där bagaren står bakom bänken
-// sakerna på bänken, från vänster: jäslådan, tre såser, två ostar, åtta pålägg
-export const BINS = [
+// sakerna på bänken, från vänster: jäslådan, tre såser, två ostar, åtta pålägg.
+// Påläggsbackarna sätts varje morgon (setBench): menyns pålägg först, resten fylls med de vanliga.
+// Utan gourmetköpet blir det alltid de åtta vanliga i samma ordning som förut.
+const FIXED_BINS = [
   { id: 'deg', x: 37 },
   { id: 'tomat', x: 62 }, { id: 'vit', x: 74 }, { id: 'bbq', x: 86 },
   { id: 'mozzarella', x: 100 }, { id: 'cheddar', x: 114 },
-  ...['skinka', 'ananas', 'champinjoner', 'kebab', 'salami', 'oliver', 'paprika', 'lok'].map((id, i) => ({ id, x: 168 + i * 12 })),
 ];
+export const BINS = [];
+export function setBench(tops) {
+  BINS.length = 0;
+  BINS.push(...FIXED_BINS, ...tops.slice(0, 8).map((id, i) => ({ id, x: 168 + i * 12 })));
+}
+setBench(['skinka', 'ananas', 'champinjoner', 'kebab', 'salami', 'oliver', 'paprika', 'lok']);
 export const AISLE_Y = 168;
 // borden: övre raden i matsalen (bubbla ovanför), nedre raden under bänken (bubbla vid sidan)
 export const TABLES_ALL = [{ x: 290, y: 146 }, { x: 342, y: 146 }, { x: 44, y: 208 }, { x: 128, y: 208 }]
@@ -34,6 +41,9 @@ export const TABLES_ALL = [{ x: 290, y: 146 }, { x: 342, y: 146 }, { x: 44, y: 2
 export const TAKE = [{ x: 296, y: 212 }, { x: 360, y: 212 }];   // TA MED-luckans kö
 export const SIGN = { x: 244, y: 208 };
 export const MENU = { x: 279, y: 24, w: 102, h: 52 };
+// fler än fem pizzor (köpet «Fler menyplatser»): tätare rader och en lite längre tavla
+const menuPitch = (menu) => (menu.length > 5 ? 6 : 8);
+const menuH = (menu) => (menu.length > 5 ? 57 : MENU.h);
 
 // ---------- väggarna ----------
 const MAJ = ['BwyywB', 'wyooyw', 'yobboy', 'yobboy', 'wyooyw', 'BwyywB'];
@@ -143,7 +153,8 @@ export function paintRoom(stage, menu) {
   P.box(0, 0, FW, FH, 0x0e0d12);
   const cv = P.flush(), c2 = cv.getContext('2d');
   // pizzorna på menytavlan (samma sprites som i spelet)
-  menu.forEach((p, i) => { const s = pizzaSprite(perfect(p), 'M'); c2.drawImage(s, MENU.x + 4, MENU.y + 12 + i * 8 - 2); });
+  const pitch = menuPitch(menu);
+  menu.forEach((p, i) => { const s = pizzaSprite(perfect(p), 'M'); c2.drawImage(s, MENU.x + 4, MENU.y + 12 + i * pitch - 2); });
   return cv;
 }
 
@@ -439,7 +450,7 @@ function paintDining(P, s2, menu) {
       for (let y = 0; y < 4; y++) for (let k = y; k < 5 - y; k++) P.px(x + k, 22 + y, k === y ? mix(c, 0xffffff, 0.2) : k === 4 - y ? d : c);
     }
   }
-  const { x, y, w, h } = MENU;
+  const { x, y, w } = MENU, h = menuH(menu), pitch = menuPitch(menu);
   P.darken(x + 2, y + h, w - 2, 2, 0.8); P.darken(x + w, y + 2, 2, h, 0.82);
   if (s2) { P.rect(x, y, w, h, 0x5a3a20); P.box(x, y, w, h, 0x2e1c10); P.hl(x + 1, y + 1, w - 2, 0x8a5a30); P.vl(x + 1, y + 1, h - 2, 0x7a4e2a); }
   else { P.rect(x, y, w, h, 0x9a9a94); P.box(x, y, w, h, 0x4a4a48); P.hl(x + 1, y + 1, w - 2, 0xc8c8c0); }   // steg 1: plastram
@@ -456,7 +467,7 @@ function paintDining(P, s2, menu) {
   }
   for (let xx = x + 6; xx < x + w - 6; xx += 2) P.px(xx, y + 10, 0x5a6a60);
   menu.forEach((p, i) => {
-    const ry = y + 12 + i * 8;
+    const ry = y + 12 + i * pitch;
     text(P, SMALL, String(i + 1), x + 16, ry, 0xffd23f);
     let nm = p.name.toUpperCase();
     while (textW(SMALL, nm) > w - 50 && nm.length > 2) nm = nm.slice(0, -1);

@@ -27,8 +27,8 @@ export function t(s, ...vals) {
 export const kr = (n) => (LANG === 'en' ? `${Math.round(n)} kr` : `${Math.round(n)}:-`);
 
 // namnförslag från taste.js → text
-const PART_SV = { skinka: 'Skinka', ananas: 'Ananas', champinjoner: 'Svamp', kebab: 'Kebab', salami: 'Salami', oliver: 'Oliv', paprika: 'Paprika', lok: 'Lök' };
-const PART_EN = { skinka: 'Ham', ananas: 'Pineapple', champinjoner: 'Mushroom', kebab: 'Kebab', salami: 'Salami', oliver: 'Olive', paprika: 'Pepper', lok: 'Onion' };
+const PART_SV = { skinka: 'Skinka', ananas: 'Ananas', champinjoner: 'Svamp', kebab: 'Kebab', salami: 'Salami', oliver: 'Oliv', paprika: 'Paprika', lok: 'Lök', tryffel: 'Tryffel', nduja: 'Nduja', rucola: 'Ruccola', fikon: 'Fikon' };
+const PART_EN = { skinka: 'Ham', ananas: 'Pineapple', champinjoner: 'Mushroom', kebab: 'Kebab', salami: 'Salami', oliver: 'Olive', paprika: 'Pepper', lok: 'Onion', tryffel: 'Truffle', nduja: 'Nduja', rucola: 'Arugula', fikon: 'Fig' };
 export function ideaText(id) {
   const [k, arg] = id.split(':');
   const P = LANG === 'en' ? PART_EN : PART_SV;

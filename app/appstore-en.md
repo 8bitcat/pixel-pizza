@@ -33,7 +33,7 @@ After closing you see the day's guests, tips, costs, profit and a star rating. B
 FROM HOLE IN THE WALL TO CORNER PIZZERIA
 Everyone starts alone. Save up and win enough happy guests to move to the Corner Pizzeria: checked tablecloths, four tables and a stone oven with two slots. When the cash and the guests are there, hire a waiter who serves while you bake. Your next goal is always shown at the top of the screen.
 
-No account, no ads and no in-app purchases. In English and Swedish.
+Optional in-app purchases: a Starter Pack, Gourmet Toppings, More Menu Slots and cash bags. Everything in the game can also be earned by playing. No account and no ads. In English and Swedish.
 
 Made by 8bitcat.
 ```
@@ -60,15 +60,16 @@ https://8bitcat.github.io/pixel-pizza/
 
 **Notes**
 ```
-1) No account or login. The app opens on the title screen, a pixel pizzeria seen from the street. Tap the big PLAY button on the sidewalk to start the first day. The small MORE GAMES button at the top left only lists our other apps and opens the App Store.
+1) No account or login. A screen recording of the app is attached (start, a full day, the evening menu, the pizza designer and the shop). The app opens on the title screen, a pixel pizzeria seen from the street. Tap the big PLAY button on the sidewalk to start the first day. At the top left: MORE GAMES only lists our other apps and opens the App Store; the speaker turns sound on/off; SHOP opens the in-app purchases. The game works fully offline.
 
 2) How to play (landscape): a day lasts about 3 minutes. Guests come in and show the pizza they want in a speech bubble (plate icon = eat in, box icon = take away). Tap a station and the baker walks there: the dough box, then sauce, cheese and toppings on the counter, then the oven. Tap the oven again to take the pizza out when the bar under it is in the green (golden) window, put it on a plate or in a box at the pass, and tap the guest to serve. After closing, the evening screen has four tabs: TODAY (results and star rating), WHOLESALER (buy ingredients), MENU (tap a pizza to open the pizza designer: sauce, cheese, toppings, price, taste test) and PREMISES (move to the Corner Pizzeria when the two bars at the top are full). Tap NEXT DAY to open again. Hiring a waiter unlocks in the Corner Pizzeria.
 
 3) Purpose and audience: a casual pizzeria simulation for all ages (4+). No violence, no alcohol, no chat, no user generated content, no gambling.
 
-4) Data: we do not track. The app does not use App Tracking Transparency, IDFA or any ad or analytics SDK, so there is no ATT prompt. It sends anonymous usage statistics (a random install id that is not linked to the user, app version and a few game events such as "day 1 done") to our own server stats.8bitcat.io; this is declared in App Privacy as Product Interaction and Device ID, used for Analytics, not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/pixel-pizza/version.json. Apple's own rating prompt (SKStoreReviewController) may appear after a good day, at the earliest on day 3, never from a button.
+4) Data: we do not track. The app does not use App Tracking Transparency, IDFA or any ad or analytics SDK, so there is no ATT prompt. Purchases are handled by StoreKit; we receive no payment data. It sends anonymous usage statistics (a random install id that is not linked to the user, app version and a few game events such as "day 1 done") to our own server stats.8bitcat.io; this is declared in App Privacy as Product Interaction and Device ID, used for Analytics, not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/pixel-pizza/version.json. Apple's own rating prompt (SKStoreReviewController) may appear after a good day, at the earliest on day 3, never from a button.
 
-5) No in-app purchases, no ads, no push notifications in this version.
+5) In-app purchases (submitted with this version): Starter Pack, Gourmet Toppings, More Menu Slots (non-consumable, restorable with RESTORE PURCHASES in the shop) and three cash bags (consumable, in-game cash). Open the shop with SHOP on the title screen or the SHOP tab in the evening menu; locked gourmet toppings in the pizza designer also open it. Nothing in the game requires a purchase. No ads.
+Notifications: after the first day with a profit the app asks once for notification permission. Local reminders ("your pizzeria is waiting", a streak reminder) are scheduled on the phone, never 21-08, at most two a day. If allowed, the push token, language and time zone are sent to our own server pixelpizza.8bitcat.io, which sends at most one "the guests miss you" push every four days to a player who has not opened the app for six days (stops after three weeks, never at night). Declared in App Privacy as Device ID, App Functionality, not linked.
 
 6) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 

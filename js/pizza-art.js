@@ -40,6 +40,11 @@ export const TOPS = [
   { id: 'oliver', pal: { a: 0x7a6a8a, b: 0x2e2438, c: 0x18121e }, big: ['ab', 'bc'], mid: ['ab'], tiny: ['b'], bin: 0x4a3e52 },
   { id: 'paprika', pal: { a: 0x9ae86a, b: 0x3aa83a, c: 0x1e6a28 }, big: ['abb', '..c'], mid: ['ab', '.c'], tiny: ['b'], bin: 0x2e7a30 },
   { id: 'lok', pal: { a: 0xfaf0fa, b: 0xd8b0e0, c: 0x9a64a8 }, big: ['aba', 'c.c'], mid: ['ba', 'c.'], tiny: ['a'], bin: 0xb48ac0 },
+  // gourmetpåläggen: tryffelspån (mörka flagor), nduja (röda klickar), ruccola (blad), fikon (halvor med kärnor)
+  { id: 'tryffel', pal: { a: 0x8a7462, b: 0x4a382a, c: 0x221812 }, big: ['ab.', '.bc'], mid: ['ab', 'bc'], tiny: ['b'], bin: 0x3a2c22 },
+  { id: 'nduja', pal: { a: 0xff8a52, b: 0xd8441e, c: 0x8a2010 }, big: ['.a.', 'bbc'], mid: ['ab', 'bc'], tiny: ['b'], bin: 0xb03418 },
+  { id: 'rucola', pal: { a: 0x9ad860, b: 0x4c9a2a, c: 0x2a5e18 }, big: ['a.b', 'bbc'], mid: ['ab', 'c.'], tiny: ['b'], bin: 0x3c7a22 },
+  { id: 'fikon', pal: { a: 0xf4a8b8, b: 0xa83a6a, c: 0x5a1a3c }, big: ['bab', '.c.'], mid: ['ab', 'c.'], tiny: ['b'], bin: 0x7a2a52 },
 ];
 export const TOP_IX = Object.fromEntries(TOPS.map((tp, i) => [tp.id, i]));
 export const SIZES = {
@@ -205,14 +210,16 @@ export function plateGrid(rx, ry) {
   }
   return G;
 }
-// spaden (träblad) med pizzan
-export function spadeSprite(pz) {
-  return cached('spade|' + pzKey(pz), () => {
+// spaden (träblad) med pizzan; gold = guldspaden ur Startpaketet (köp i appen, bara utseende)
+export function spadeSprite(pz, gold = false) {
+  return cached('spade|' + (gold ? 'g|' : '') + pzKey(pz), () => {
     const G = grid(26, 13);
+    const C = gold ? [0xfff2a8, 0xc8901c, 0xe8b830, 0xf4c848, 0x8a5a10] : [0xf0cc90, 0xb88848, 0xd0a060, 0xdcae6c, 0x8a6030];
     for (let y = 0; y < 13; y++) for (let x = 0; x < 26; x++) {
-      if (y < 12 && inEll(x, y, 13, 6, 13, 6)) { const l = (x - 13) / 13 + (y - 6) / 6; gset(G, x, y, l < -0.6 ? 0xf0cc90 : l > 0.6 ? 0xb88848 : hash(x, y, 5) < 0.2 ? 0xd0a060 : 0xdcae6c); }
-      else if (y > 0 && inEll(x, y - 1, 13, 6, 13, 6)) gset(G, x, y, 0x8a6030);
+      if (y < 12 && inEll(x, y, 13, 6, 13, 6)) { const l = (x - 13) / 13 + (y - 6) / 6; gset(G, x, y, l < -0.6 ? C[0] : l > 0.6 ? C[1] : hash(x, y, 5) < 0.2 ? C[2] : C[3]); }
+      else if (y > 0 && inEll(x, y - 1, 13, 6, 13, 6)) gset(G, x, y, C[4]);
     }
+    if (gold) for (const [x, y] of [[4, 3], [5, 2], [21, 9]]) gset(G, x, y, 0xffffff);   // glimtar
     gblit(G, pizzaGrid(pz, SIZES.C), 2, 0);
     return gCanvas(outlined(G));
   });

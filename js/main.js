@@ -11,6 +11,10 @@ import { makeDesigner } from './scenes/designer.js';
 import { VERSION, STATS_APP } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
+import { bindSave, claimPendingCash } from './kop.js';
+import { startShop } from './shop.js';
+import { makeButik } from './butik.js';
+import { startNotify } from './notify.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s (på webben gör den ingenting)
 
@@ -50,7 +54,7 @@ const G = {
   speed: 1,                                    // testerna kan snabba upp tiden (__pp.speed)
   hasSave() { return !!G.save && (G.save.day > 1 || G.save.phase === 'evening'); },
   persist() { if (G.save) save(G.save); },
-  newGame() { wipe(); G.save = newGame(); G.persist(); G.goto('day'); },
+  newGame() { wipe(); G.save = newGame(); claimPendingCash(G.save); G.persist(); G.goto('day'); },
   startGame() {
     // första starten går rakt in i dagen (spelet först)
     if (!G.save) { G.newGame(); return; }
@@ -78,6 +82,13 @@ const G = {
 G.st8 = (h) => { if (!h) return; try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 G.happy = (why) => setTimeout(() => happyMoment(why, G.save?.day || 0), 1200);
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: !!G.save && (G.save.day > 1 || G.save.phase === 'evening'), forsta: G.save?.created || undefined }); } catch { /* ingen statistik */ }
+// köpen i appen (js/kop.js, js/shop.js) och butiken som ritas ovanpå scenen (js/butik.js)
+bindSave(() => G.save, () => G.persist());
+G.shop = makeButik(G);
+G.openShop = (src) => G.shop.show(src);
+G.onPurchase = (k) => { G.scene?.onPurchase?.(k); };
+startShop((k) => G.onPurchase(k));
+startNotify(G);
 window.__pp = { G, get speed() { return G.speed; }, set speed(v) { G.speed = v; }, toClient, scene: null };
 
 // spelpixel → CSS-pixel i fönstret (testerna klickar med den)
@@ -99,7 +110,7 @@ window.addEventListener('pointerup', (e) => {
   const [x, y] = toGame(e);
   if (downRegion) {
     const r = ui.hit(x, y);
-    if (r && r.id === downRegion.id) G.scene?.click?.(r);
+    if (r && r.id === downRegion.id) { if (G.shop.open) G.shop.click(r); else G.scene?.click?.(r); }
     downRegion = null; ui.release();
   }
 });
@@ -110,6 +121,7 @@ window.addEventListener('keydown', (e) => {
   unlockAudio();
   if (KEYMAP[e.code]) { G.keys[KEYMAP[e.code]] = true; e.preventDefault(); return; }
   if (e.code === 'Space') e.preventDefault();
+  if (G.shop.open) { G.shop.key(e.code); return; }
   G.scene?.key?.(e.code);
 });
 window.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = false; });
@@ -141,10 +153,12 @@ function loop(now) {
     // flera små steg när tiden snabbas upp (testerna), så att inget hoppar över ett mål
     const n = Math.max(1, Math.ceil(G.speed));
     for (let i = 0; i < n; i++) G.scene?.update?.(dt / n);
+    G.shop.update(dt);
     ui.begin();
     vctx.setTransform(1, 0, 0, 1, 0, 0);
     vctx.fillStyle = '#17151a'; vctx.fillRect(0, 0, W, H);
     G.scene?.draw?.(vctx);
+    G.shop.draw(vctx);
   } catch (err) { console.error(err); }
   ctx.imageSmoothingEnabled = false;
   drawFrame();

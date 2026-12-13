@@ -338,8 +338,8 @@ async function autoslapp() {
   await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType: 'AFTER_APPROVAL' } } });
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
 }
-// pushnotiser (Push Notifications) på App ID:t – behövs för pushkoden (js/core/pushnotis.js, server/empire).
-// Signeringsprofilerna blir ogiltiga när en förmåga läggs till; Codemagic (fetch-signing-files --create) gör nya.
+// pushnotiser (Push Notifications) på App ID:t – behövs för pushkoden (js/notify.js, server/).
+// Signeringsprofilerna blir ogiltiga när en förmåga läggs till; asc-xtool.mjs signering gör då en ny.
 async function push() {
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}`)).data.find((d) => d.attributes.identifier === BUNDLE);
   if (!bid) throw new Error(`App ID ${BUNDLE} saknas`);
@@ -347,6 +347,36 @@ async function push() {
   if (caps.some((c) => c.attributes.capabilityType === 'PUSH_NOTIFICATIONS')) { console.log(`- ${BUNDLE}: pushnotiser redan på`); return; }
   await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: 'PUSH_NOTIFICATIONS' }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
   console.log(`✓ ${BUNDLE}: pushnotiser påslagna`);
+}
+
+//   node app/tools/asc-app.mjs film <fil.mp4>   skärminspelningen till granskaren (tools/granskningsfilm.mjs, som ScamBlocker)
+async function film() {
+  const fil = args.find((a, i) => i > 0 && !a.startsWith('--') && a !== cmd);
+  if (!fil || !fs.existsSync(fil)) throw new Error('ange filen: node app/tools/asc-app.mjs film <fil.mp4>');
+  const app = await appen(), v = await versionAv(app);
+  const rd = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/appStoreReviewDetail`));
+  if (!rd?.data) throw new Error('ingen App Review-information – kör granskning först');
+  // de gamla bilagorna tas bort först när den nya är COMPLETE, så att noterna aldrig pekar på en film som saknas
+  const gamla = await alla(`/v1/appStoreReviewDetails/${rd.data.id}/appStoreReviewAttachments`);
+  const buf = fs.readFileSync(fil), fileName = path.basename(fil);
+  const r = await call('POST', '/v1/appStoreReviewAttachments', { data: { type: 'appStoreReviewAttachments', attributes: { fileName, fileSize: buf.length }, relationships: { appStoreReviewDetail: rel('appStoreReviewDetails', rd.data.id) } } });
+  for (const op of r.data.attributes.uploadOperations) {
+    const h = {}; for (const x of op.requestHeaders) h[x.name] = x.value;
+    const u = await fetch(op.url, { method: op.method, headers: h, body: buf.subarray(op.offset, op.offset + op.length) });
+    if (!u.ok) throw new Error(`uppladdningen av ${fileName}: ${u.status} ${await u.text()}`);
+  }
+  await call('PATCH', `/v1/appStoreReviewAttachments/${r.data.id}`, { data: { type: 'appStoreReviewAttachments', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
+  for (let i = 0; i < 40; i++) {
+    await new Promise((res) => setTimeout(res, 5000));
+    const st = (await call('GET', `/v1/appStoreReviewAttachments/${r.data.id}`)).data.attributes.assetDeliveryState;
+    if (st?.state === 'COMPLETE') {
+      console.log(`✓ film uppladdad: ${fileName} (${(buf.length / 1e6).toFixed(1)} MB)`);
+      for (const g of gamla) { await call('DELETE', `/v1/appStoreReviewAttachments/${g.id}`); console.log(`- gammal bilaga borttagen: ${g.attributes.fileName}`); }
+      return;
+    }
+    if (st?.state === 'FAILED') throw new Error(`filmen avvisades: ${JSON.stringify(st.errors)}`);
+  }
+  throw new Error('filmen blev inte klar inom tre minuter – kör koll senare');
 }
 
 // bara läsning: appens inskick till App Review och vad som ligger i dem
@@ -363,6 +393,6 @@ async function inskick() {
   }
 }
 
-const K = { inskick, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+const K = { inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

@@ -51,6 +51,7 @@ export const ui = {
   press(id) { pressed = id; },
   release() { pressed = null; },
   get pressed() { return pressed; },
+  all() { return regions.slice(); },   // testerna letar upp knappar med id (tools/kop-test.mjs)
 };
 
 // ---------- ikoner (ASCII-kartor + palett, kontur på) ----------

@@ -6,8 +6,9 @@ import { personSprite, makeLook } from '../core/people.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, GOLD, INK, TOMATO } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon, bubble, ICON } from '../pizza-art.js';
-import { SAUCES, CHEESES, TOPPINGS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
+import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
 import { setMenuPizza } from '../state.js';
+import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { play } from '../sound.js';
@@ -29,7 +30,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   let ideas = nameIdeas(p), ideaIx = 0, named = !!old, priced = !!old;
   if (!named) p.name = ideaText(ideas[0]);
   if (!priced) p.price = suggestPrice(p);
-  let panel = null, flash = null, flashT = 0, tm = 0, editing = false;
+  let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas';
   const say = (m) => { flash = m; flashT = 2.4; };
   function changed() {
     ideas = nameIdeas(p);
@@ -113,10 +114,24 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       txt(ctx, t('Ost'), 166, 47, '#3a2414');
       [...CHEESES, null].forEach((id, i) => chip(ctx, 'cheese:' + i, 166 + i * 72, 54, 69, 14, id ? t(ING[id].name) : t('Ingen'), p.cheese === id, { data: id, icon: id ? ingIcon(id) : null }));
       txt(ctx, t('Pålägg ({0}/{1})', p.tops.length, MAX_TOPS), 166, 72, '#3a2414');
-      TOPPINGS.forEach((id, i) => {
-        const on = p.tops.includes(id);
-        chip(ctx, 'top:' + id, 166 + (i % 4) * 54, 79 + (i >> 2) * 16, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
-      });
+      // två sidor pålägg: de vanliga och gourmetpåläggen (köp i appen); de låsta öppnar butiken
+      btn(ctx, 'page:bas', 268, 68, 52, 12, t('Vanliga'), { style: 'paper', font: SMALL, sel: page === 'bas' });
+      btn(ctx, 'page:gourmet', 324, 68, 54, 12, t('Gourmet'), { style: 'paper', font: SMALL, sel: page === 'gourmet', icon: owns('gourmet') ? null : ICONS.lock });
+      if (page === 'bas') {
+        BASE_TOPS.forEach((id, i) => {
+          const on = p.tops.includes(id);
+          chip(ctx, 'top:' + id, 166 + (i % 4) * 54, 81 + (i >> 2) * 16, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
+        });
+      } else if (owns('gourmet')) {
+        GOURMET_TOPS.forEach((id, i) => {
+          const on = p.tops.includes(id);
+          chip(ctx, 'top:' + id, 166 + (i % 4) * 54, 81, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
+        });
+        txt(ctx, t('Bänken rymmer {0} sorters pålägg', BENCH_TOPS), 166, 100, '#4a2e18');
+      } else {
+        GOURMET_TOPS.forEach((id, i) => btn(ctx, 'golock', 166 + (i % 4) * 54, 81, 51, 14, fit(t(ING[id].name), 32), { style: 'paper', font: SMALL, icon: ingIcon(id) }));
+        btn(ctx, 'golock', 166, 97, 212, 14, t('Lås upp i butiken'), { style: 'tomato', font: SMALL, icon: ICONS.lock });
+      }
       // betyget per kundgrupp eller provpanelen
       if (!panel) {
         card(ctx, 164, 114, 214, 76, { tape: false, line: false, tint: 0xfbf6ea });
@@ -163,6 +178,8 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       if (id === '__disabled') { play('fel'); say(t('Högst {0} pålägg', MAX_TOPS)); return; }
       if (id.startsWith('sauce:')) { p.sauce = r.data; changed(); play('tap'); }
       else if (id.startsWith('cheese:')) { p.cheese = r.data; changed(); play('tap'); }
+      else if (id.startsWith('page:')) { page = id.slice(5); play('tap'); }
+      else if (id === 'golock') G.openShop?.('designer');
       else if (id.startsWith('top:')) {
         const i = p.tops.indexOf(r.data);
         if (i >= 0) p.tops.splice(i, 1); else if (p.tops.length < MAX_TOPS) p.tops.push(r.data);
@@ -181,6 +198,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         if (!p.name.trim()) p.name = ideaText(ideas[0]);
         const ok = setMenuPizza(s, slot, p);
         if (ok === 'dup') { play('fel'); say(t('Den pizzan finns redan på menyn')); return; }
+        if (ok === 'bench') { play('fel'); say(t('Menyn får ha högst {0} sorters pålägg', BENCH_TOPS)); return; }
         G.persist(); play('buy');
         G.goto('evening', { tab: 'meny' });
       }

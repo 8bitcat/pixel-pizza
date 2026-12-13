@@ -2,7 +2,8 @@
 // Sparas i localStorage under 'pixelpizza.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
-import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, costOf, recipeKey } from './data.js';
+import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, costOf, recipeKey } from './data.js';
+import { owns } from './kop.js';
 
 export const SAVE_KEY = 'pixelpizza.save';
 export const SAVE_V = 1;
@@ -22,7 +23,7 @@ export function newGame() {
     phase: 'day',                 // 'day' = nästa dag väntar, 'evening' = kvällsmenyn efter en dag
     cash: START.cash,
     stage: 1,
-    stock: { ...START.stock },
+    stock: Object.fromEntries(INGREDIENTS.map((i) => [i.id, START.stock[i.id] || 0])),
     menu: START.menu.map((p) => ({ ...p, tops: [...p.tops], id: newId() })),
     happyTotal: 0,
     guestsTotal: 0,
@@ -60,7 +61,9 @@ export function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch { /* i
 
 export const stageOf = (s) => STAGES[Math.min(STAGES.length, s.stage) - 1];
 export const nextStage = (s) => STAGES[s.stage] || null;
-export const menuSlots = (s) => stageOf(s).menuSlots;
+// köpet «Fler menyplatser»: +2 i varje lokal
+export const menuSlots = (s) => stageOf(s).menuSlots + (owns('menu') ? 2 : 0);
+export const MENU_BONUS = 2;
 
 // ---------- grossisten ----------
 export const packPrice = (id) => ING[id].cost * PACK;
@@ -92,9 +95,24 @@ export function setMenuPizza(s, slot, p) {
   const key = recipeKey(p);
   const dup = s.menu.findIndex((q, i) => i !== slot && recipeKey(q) === key);
   if (dup >= 0) return 'dup';
+  // bänken rymmer åtta sorters pålägg (gourmetköpet ger fler att välja på, inte fler backar)
+  const tops = new Set(p.tops);
+  s.menu.forEach((q, i) => { if (i !== slot) q.tops.forEach((t) => tops.add(t)); });
+  if (tops.size > BENCH_TOPS) return 'bench';
   const entry = { id: s.menu[slot]?.id || newId(), name: p.name, sauce: p.sauce, cheese: p.cheese, tops: [...p.tops], price: p.price };
   if (slot >= s.menu.length) s.menu.push(entry); else s.menu[slot] = entry;
   return 'ok';
+}
+// Påläggen på bänken i dag: de åtta vanliga på sina vanliga platser. Använder menyn gourmetpålägg tar de
+// platsen för vanliga pålägg som menyn inte använder (bakifrån), så att backarna står där de brukar.
+export function benchTops(s) {
+  const used = new Set(s.menu.flatMap((p) => p.tops));
+  const out = BASE_TOPS.slice(0, BENCH_TOPS);
+  for (const t of used) {
+    if (out.includes(t)) continue;
+    for (let i = out.length - 1; i >= 0; i--) if (!used.has(out[i]) && !ING[out[i]].gourmet) { out[i] = t; break; }
+  }
+  return out;
 }
 export function removeMenuPizza(s, slot) { if (s.menu.length > 1) s.menu.splice(slot, 1); }
 export const marginOf = (p) => p.price - costOf(p);

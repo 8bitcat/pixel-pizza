@@ -165,6 +165,7 @@ export function makeStart(G) {
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
+      btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       if (more) drawMore(ctx);
     },
     click(r) {
@@ -175,6 +176,7 @@ export function makeStart(G) {
       }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
+      if (r.id === 'butik') { G.openShop?.('start'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }
       else if (r.id === 'new') {
         if (confirmNew > 0) { play('click'); G.newGame(); }

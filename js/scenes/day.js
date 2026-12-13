@@ -10,11 +10,12 @@ import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import { pizzaSprite, spadeSprite, plateSprite, boxSprite, tablePlate, ICON, perfect, stageOf, bubble, bubbleSide, TOPS, TOP_IX, T_OK, T_BURN } from '../pizza-art.js';
 import {
   FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES,
-  paintRoom, paintBench, paintTable, paintChair, paintDecor, ovenGlow, archTop,
+  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop,
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
-import { stageOf as stageInfo, endDay, seedRng } from '../state.js';
+import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
 import { starsFor } from '../taste.js';
+import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
 import { play } from '../sound.js';
 import { t, kr } from '../i18n.js';
@@ -38,6 +39,7 @@ export function makeDay(G) {
   const s = G.save, st = stageInfo(s), stageN = s.stage;
   const menu = s.menu.map((p, i) => ({ ...p, i, key: recipeKey(p) }));
   const stock = { ...s.stock };
+  setBench(benchTops(s));   // dagens påläggsbackar (gourmetpålägg på menyn tar en vanlig backe)
   const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
   const slots = st.ovenSlots;
@@ -525,7 +527,7 @@ export function makeDay(G) {
     }
     void hold;
   }
-  const carrySprite = (c) => (c.on === 'spade' ? spadeSprite(c.pz) : c.on === 'tallrik' ? plateSprite(c.pz) : boxSprite(c.mark || '?'));
+  const carrySprite = (c) => (c.on === 'spade' ? spadeSprite(c.pz, owns('starter')) : c.on === 'tallrik' ? plateSprite(c.pz) : boxSprite(c.mark || '?'));
   function personDrawable(ctx, W, look, carrying, list) {
     const walking = W.path.length > 0 || W.keyMove;
     const frame = carrying ? (walking ? [7, 9, 8, 9][Math.floor(tm * 8.5) % 4] : 9) : walking ? WALK_SEQ[Math.floor(tm * 8.5) % 4] : (Math.sin(tm * 2) > 0.9 ? 4 : 0);
@@ -553,6 +555,7 @@ export function makeDay(G) {
     if (s.day === 2) { G.st8?.('intro_klar'); G.st8?.('dag_1_klar'); }
     if (row.profit > 0 && !s.wonOnce) { if (s.history.filter((r) => r.profit > 0).length === 1) G.st8?.('forsta_vinst'); s.wonOnce = true; G.persist(); }
     if (row.stars === 5 && s.fiveStarDays === 1) { G.st8?.('fem_stjarnor'); G.happy?.('5stjarnor'); }   // glatt ögonblick: första 5-stjärniga dagen
+    G.dayDone?.(row);   // notiserna: dagar i rad, och lov att skicka notiser efter första dagen med vinst (js/notify.js)
     G.goto('evening', { row });
   }
 

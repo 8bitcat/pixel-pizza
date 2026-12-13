@@ -22,11 +22,19 @@ export const INGREDIENTS = [
   { id: 'oliver', kind: 'top', name: 'Oliver', cost: 5, taste: [0, 1.6, 0.4, 0.6, 0.6] },
   { id: 'paprika', kind: 'top', name: 'Paprika', cost: 3, taste: [0.6, 0, 0.4, 0, 1.6] },
   { id: 'lok', kind: 'top', name: 'Lök', cost: 2, taste: [0.4, 0.2, 1, 0, 0.8] },
+  // Gourmetpålägg (köpet «gourmet», 1.0): finns i designern och hos grossisten först när köpet är gjort
+  { id: 'tryffel', kind: 'top', name: 'Tryffel', cost: 14, taste: [0, 0.8, 0, 1.4, 0.6], gourmet: true },
+  { id: 'nduja', kind: 'top', name: 'Nduja', cost: 9, taste: [0, 1.2, 2, 1.6, 0], gourmet: true },
+  { id: 'rucola', kind: 'top', name: 'Ruccola', cost: 4, taste: [0, 0.2, 0.6, 0, 2], gourmet: true },
+  { id: 'fikon', kind: 'top', name: 'Fikon', cost: 8, taste: [1.8, 0, 0, 0.2, 0.8], gourmet: true },
 ];
 export const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
 export const SAUCES = ['tomat', 'vit', 'bbq'];          // + null = ingen sås
 export const CHEESES = ['mozzarella', 'cheddar'];       // + null = ingen ost
 export const TOPPINGS = INGREDIENTS.filter((i) => i.kind === 'top').map((i) => i.id);
+export const BASE_TOPS = TOPPINGS.filter((id) => !ING[id].gourmet);       // de åtta på bänken från start
+export const GOURMET_TOPS = TOPPINGS.filter((id) => ING[id].gourmet);
+export const BENCH_TOPS = 8;                             // bänken rymmer åtta sorters pålägg
 export const MAX_TOPS = 5;
 export const PACK = 10;                                  // grossisten säljer tio portioner i taget
 

@@ -165,6 +165,21 @@ Allt går att spela sig till. Köpen gör det snabbare eller finare och låser a
 
 Guldmynt tjänas också i spelet: pizzatävlingar, 5-stjärniga dagar och kompisbesök.
 
+### Så blev köpen i 1.0 (val B, 2026-12-13). Rekommenderade val, en rad per val
+
+Koden: `js/kop.js` (produkterna och vad som är köpt), `js/shop.js` (StoreKit via @capgo/native-purchases, `?testkop=1` låtsas köpa), `js/butik.js` (griffeltavlan med sex receptlappar), `app/tools/asc-iap.mjs` (köpen i App Store Connect), test `tools/kop-test.mjs`.
+
+- **Priserna:** USA är basland, och varje pris är den Apple-nivå som ligger närmast kronpriset ovan ($1.99 ≈ 25 kr, $2.99 ≈ 35 kr, $3.99 ≈ 45 kr, $9.99 ≈ 119 kr). Butiken visar StoreKits pris i spelarens valuta.
+- **Startpaketet, $1.99 (29 kr):** 1 500 kr i kassan och en guldspade (bara utseende). Den extra servitören är struken, eftersom Hålet i väggen är solo.
+- **Dubbel intäkt när appen är stängd:** säljs inte. Spelet har ingen intäkt när appen är stängd.
+- **Gourmetpålägg, $2.99 (39 kr):** tryffel, nduja, ruccola och fikon. De finns på designerns Gourmet-sida och hos grossisten. Bänken har fortfarande åtta påläggsbackar, och menyn får ha högst åtta sorters pålägg. Ett gourmetpålägg tar då en vanlig backe som menyn inte använder.
+- **Inredningsteman:** väntar till en uppdatering, eftersom inga teman är ritade än.
+- **Fler menyplatser, $1.99 (29 kr):** +2 i varje lokal (Hålet 3 → 5, Kvarteret 5 → 7), inte +4. Sju lappar ryms på kvällsmenyn och menytavlan, men elva gör det inte.
+- **Guldmynt → kassapåsar:** spelet har ingen premiumvaluta. Påsarna ger i stället kronor i kassan: $1.99 = 1 000 kr, $3.99 = 2 500 kr och $9.99 = 8 000 kr (19, 49 och 99 kr).
+- **Köpen och «Börja om»:** köpen sparas för sig (`pixelpizza.kop`) och finns kvar när man börjar om. Kassan från påsarna går till den pågående sparfilen, och finns ingen sparfil går den till nästa nya spel. Kassan ges en gång per transaktion.
+- **Var butiken finns:** knappen Butik på startskärmen, fliken Butiken i kvällsmenyn, «Fler menyplatser i butiken» när menyn är full och de låsta gourmetpåläggen i designern.
+- **Inskick:** köpen skickas som inAppPurchaseVersion i samma reviewSubmission som 1.0.
+
 ---
 
 ## 7. Det runtomkring (grundreglerna för iOS-appar)
