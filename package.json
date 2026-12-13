@@ -1,0 +1,15 @@
+{
+  "name": "pixel-pizza",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pizzeria Tycoon: Pixel Pizza (io.eightbitcat.pixelpizza)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "shots": "node tools/shot.mjs",
+    "test": "node tools/play-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
