@@ -19,7 +19,7 @@ export function nextGoal(s) {
     a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
     b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
   };
-  return { title: t('Nästa: Trattorian (kommer i 0.2)'), a: null, b: null };
+  return { title: t('Nästa: Trattorian (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
 export function drawHud(ctx, s, { clock = null } = {}) {

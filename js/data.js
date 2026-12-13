@@ -48,7 +48,7 @@ export const STAGES = [
   { n: 2, id: 'kvarter', name: 'Kvarterspizzerian', tables: 4, ovenSlots: 2, rent: 350, menuSlots: 5, oven: 'sten', patience: 6,
     cost: 2000, needHappy: 50 },
 ];
-export const NEXT_STAGE_TEXT = 'Trattorian kommer i 0.2';
+export const NEXT_STAGE_TEXT = 'Trattorian kommer i en uppdatering';
 
 // Personalen (0.1: servitör). Lön per dag; veckolön = 7 dagar.
 // guestsAvg 12 (speltest 2026-12-13, tools/play-test.mjs --skicklig/--kvarter --fart 1): en skicklig ensam bagare

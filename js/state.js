@@ -1,6 +1,7 @@
 // Sparfilen och spelets ekonomi: kassa, lager, meny, historik, personal, lokalsteg.
 // Sparas i localStorage under 'pixelpizza.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
+import { FIRST_NAMES } from './core/people.js';
 import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, costOf, recipeKey } from './data.js';
 
 export const SAVE_KEY = 'pixelpizza.save';
@@ -154,7 +155,10 @@ export function applicants(s) {
   for (let i = 0; i < 3; i++) {
     const speed = 1 + Math.floor(rng() * 5), friendly = 1 + Math.floor(rng() * 5);
     const wage = Math.round((90 + 14 * (speed + friendly) + rng() * 20) / 5) * 5;
-    out.push({ id: 'a' + i, role: 'servitor', nameIx: Math.floor(rng() * 1e6), lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
+    // tre olika namn (förr kunde två kort heta Kalle, 12-13)
+    let nameIx = Math.floor(rng() * 1e6);
+    for (let k = 0; k < 20 && out.some((o) => o.nameIx % FIRST_NAMES.length === nameIx % FIRST_NAMES.length); k++) nameIx = Math.floor(rng() * 1e6);
+    out.push({ id: 'a' + i, role: 'servitor', nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
   }
   return out;
 }

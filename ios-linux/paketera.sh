@@ -29,6 +29,8 @@ accord --compile "$APP" --platform iphoneos --minimum-deployment-target 15.0 \
   --app-icon AppIcon --target-device iphone --target-device ipad \
   --output-partial-info-plist "$UT/tmp/partial.plist" "$KAT" > "$UT/tmp/accord-resultat.plist"
 ls -la "$APP" | grep -E 'Assets.car|AppIcon' || true
+# accord skriver ikonerna som RGBA även när källan är RGB → inskickskoll varnar för ITMS-90396 (12-13)
+python3 "$HAR/utan-alfa.py" "$APP"
 
 # 2. Info.plist: ikonnycklarna från accord + startskärm + de nycklar Xcode alltid sätter (DT*)
 python3 - "$APP/Info.plist" "$UT/tmp/partial.plist" "$SDKX" <<'PY'

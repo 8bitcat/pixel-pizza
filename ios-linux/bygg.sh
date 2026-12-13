@@ -142,6 +142,10 @@ for c in $(grep -oE '[A-Za-z]+Plugin\.self' "$HAR/mall/XtoolPluginer.swift" | se
   [ "$n" -gt 0 ] || stopp "pluginen $c saknas i binären (dead_strip?)"
 done
 echo "pluginerna finns kvar i binären"
+# Apples kända fel (D:\GamesProjects\APPLE-FEL.md) – den gemensamma kollen i mobilfabriken, så nya kontroller följer med
+KOLL=/mnt/d/GamesProjects/mobilfabriken/ios-linux/inskickskoll.py
+if [ -f "$KOLL" ]; then python3 "$KOLL" "$APPD" || stopp "inskickskoll.py hittade fel som Apple avvisar (se ovan och APPLE-FEL.md)"
+else echo "VARNING: $KOLL saknas – inskickskollen hoppades över"; fi
 ls -la "$IPA"
 
 if [ $UPPLADDNING = 0 ]; then

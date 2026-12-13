@@ -12,9 +12,9 @@ export const EN = {
   'Låses upp i {0}': 'Unlocks in {0}',
   'I Hålet i väggen gör du allt själv: bakar, tar betalt och serverar. Med en ny lokal kommer friheten.': 'In the Hole in the Wall you do everything yourself: bake, take payment and serve. A new place brings freedom.',
   'Där kan du anställa en servitör när kassan räcker till {0} veckolöner och du har i snitt {1} gäster om dagen ({2} dagar).': 'There you can hire a waiter once you have {0} weeks of wages in the till and an average of {1} guests a day ({2} days).',
-  'Kräver {0} i kassan': 'Needs {0} in the till',
-  'Snabb och alltid glad.': 'Fast and always cheerful.',
-  'Snabb som en Vespa.': 'Quick as a Vespa.',
+  'Kräver {0} i kassan': 'Needs {0} cash',
+  'Snabb och alltid glad.': 'Fast and cheerful.',
+  'Snabb som en moped.': 'Quick as a scooter.',
   'Ler mot alla gäster.': 'Smiles at every guest.',
   'Ny i branschen.': 'New to the trade.',
   'Har jobbat på café.': 'Has worked in a café.',
@@ -24,7 +24,7 @@ export const EN = {
   // HUD och mål
   'Nästa: {0}': 'Next: {0}',
   'Nästa: anställ en servitör': 'Next: hire a waiter',
-  'Nästa: Trattorian (kommer i 0.2)': 'Next: The Trattoria (in 0.2)',
+  'Nästa: Trattorian (i en uppdatering)': 'Next: The Trattoria (in an update)',
   'Dag {0}': 'Day {0}',
   // lokalerna, ugnarna
   'Hålet i väggen': 'Hole in the Wall',
@@ -128,7 +128,7 @@ export const EN = {
   'Kassa': 'Cash',
   'Bygg om!': 'Renovate!',
   'Lokalen: {0}': 'Place: {0}',
-  'Nästa lokal, Trattorian, kommer i 0.2.': 'The next place, The Trattoria, comes in 0.2.',
+  'Nästa lokal, Trattorian, kommer i en uppdatering.': 'The next place, The Trattoria, comes in an update.',
   'Dagen': 'Today',
   'Grossisten': 'Wholesaler',
   '{0} portioner per förpackning': '{0} portions per pack',
@@ -150,7 +150,7 @@ export const EN = {
   'Nästa': 'Next',
   'Skurat golv, rutiga dukar, fyra bord och en stenugn med två platser.': 'Scrubbed floor, checked tablecloths, four tables and a stone oven with two slots.',
   'Bygg om ({0})': 'Renovate ({0})',
-  '8 bord, uteservering och vedugn. Kommer i version 0.2.': '8 tables, a terrace and a wood-fired oven. Coming in version 0.2.',
+  '8 bord, uteservering och vedugn. Kommer i en uppdatering.': '8 tables, a terrace and a wood-fired oven. Coming in an update.',
   'Personal': 'Staff',
   'Anställ': 'Hire',
   'Servitör': 'Waiter',
@@ -160,8 +160,8 @@ export const EN = {
   'Anställ en servitör': 'Hire a waiter',
   'Snabbhet': 'Speed',
   'Vänlighet': 'Friendly',
-  'Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar. Fler roller kommer i 0.2.':
-    'They carry pizzas from the pass to the right guest and take payment. You bake. More roles in 0.2.',
+  'Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar. Fler roller kommer i en uppdatering.':
+    'They carry pizzas from the pass to the right guest and take payment. You bake. More roles in an update.',
   'Man börjar alltid själv. När kassan och gästerna räcker kan du anställa en servitör som bär ut pizzorna och tar betalt medan du bakar.':
     'Everyone starts alone. When cash and guests are enough you can hire a waiter who serves the pizzas and takes payment while you bake.',
   '= {0} veckolöner': '= {0} weeks of wages',

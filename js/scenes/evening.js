@@ -34,7 +34,7 @@ export function makeEvening(G, opts = {}) {
   // en rad om den sökande, efter vad hen är bra på
   function blurb(a) {
     if (a.speed >= 4 && a.friendly >= 4) return 'Snabb och alltid glad.';
-    if (a.speed >= 4) return 'Snabb som en Vespa.';
+    if (a.speed >= 4) return 'Snabb som en moped.';
     if (a.friendly >= 4) return 'Ler mot alla gäster.';
     if (a.speed <= 2 && a.friendly <= 2) return 'Ny i branschen.';
     return ['Har jobbat på café.', 'Pluggar på dagarna.', 'Har kört pizzabud.', 'Vill lära sig baka.'][a.nameIx % 4];
@@ -83,7 +83,7 @@ export function makeEvening(G, opts = {}) {
       if (rd.cashOk && rd.happyOk) btn(ctx, 'tab:lokal', x + 190, y + 8, 82, 24, t('Bygg om!'), { style: 'tomato', font: BIG });
     } else {
       txt(ctx, t('Lokalen: {0}', t(stageOf(s).name)), x, y, GOLD);
-      txt(ctx, t('Nästa lokal, Trattorian, kommer i 0.2.'), x, y + 10, CHALK_DIM);
+      txt(ctx, t('Nästa lokal, Trattorian, kommer i en uppdatering.'), x, y + 10, CHALK_DIM);
     }
   }
   function meterRow(ctx, x, y, icon, label, have, need, num) {
@@ -171,7 +171,7 @@ export function makeEvening(G, opts = {}) {
       card(ctx, X0 + 146, Y0 + 18, 130, 72, { tape: false, tint: 0xd8d0c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
       txt(ctx, t('Trattorian'), X0 + 162, Y0 + 26, INK, { font: BIG });
-      wrap(t('8 bord, uteservering och vedugn. Kommer i version 0.2.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
+      wrap(t('8 bord, uteservering och vedugn. Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
     }
   }
 
@@ -224,7 +224,7 @@ export function makeEvening(G, opts = {}) {
       txt(ctx, t('Snabbhet'), x + 62, y + 56, INK); pips(ctx, x + 62, y + 63, e.speed);
       txt(ctx, t('Vänlighet'), x + 62, y + 72, INK); pips(ctx, x + 62, y + 79, e.friendly, '#45b964');
       txt(ctx, t('Lön {0}/dag', kr(e.wage)), x + 16, y + 88, INK);
-      wrap(t('Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar. Fler roller kommer i 0.2.'), 150).forEach((l, i) => txt(ctx, l, x + 170, y + 30 + i * 8, CHALK));
+      wrap(t('Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar. Fler roller kommer i en uppdatering.'), 150).forEach((l, i) => txt(ctx, l, x + 170, y + 30 + i * 8, CHALK));
       return;
     }
     if (m.locked) {
