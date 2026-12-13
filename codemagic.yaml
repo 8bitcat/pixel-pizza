@@ -1,6 +1,6 @@
 # Pixel Pizza (Pizzeria Tycoon: Pixel Pizza) som iOS-app: Codemagic bygger app/ (Capacitor) på en Mac i molnet och skickar bygget till App Store
 # Connect/TestFlight – samma upplägg som Santa Surfer. Se D:\GamesProjects\APPSTORE-AUTOMATION.md.
-#   Starta: node D:/GamesProjects/snabbfilen/app/tools/codemagic.mjs start CODEMAGIC_APP_ID ios-testflight main
+#   Starta: node D:/GamesProjects/snabbfilen/app/tools/codemagic.mjs start 6b1e859cd419e8443889b452 ios-testflight main
 #   Codemagic-appen och signeringsnyckeln skapades av app/tools/ny-app.mjs.
 workflows:
   ios-testflight:
