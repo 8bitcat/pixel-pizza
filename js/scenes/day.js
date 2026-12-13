@@ -10,7 +10,7 @@ import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import { pizzaSprite, spadeSprite, plateSprite, boxSprite, tablePlate, ICON, perfect, stageOf, bubble, bubbleSide, TOPS, TOP_IX, T_OK, T_BURN } from '../pizza-art.js';
 import {
   FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES, MENU,
-  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop,
+  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout,
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
 import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
@@ -558,7 +558,7 @@ export function makeDay(G) {
   };
 
   // ---------- guiden och receptkortet ----------
-  const menuPitch = menu.length > 5 ? 6 : 8, menuHt = menu.length > 5 ? 57 : MENU.h;   // som paintDining i room.js
+  const ML = menuLayout(menu), menuPitch = ML.pitch, menuHt = ML.h;   // som paintDining i room.js
   const onMenu = (x, y) => x >= MENU.x && x < MENU.x + MENU.w && y >= MENU.y && y < MENU.y + menuHt;
   function spawnTut(now) { const q = tutQ[tutServed]; if (!q) return; const k = spawn(now, q.wish, q.take); if (k) k.tut = true; else tutNext = 1; }
   function endTut(skipped) {
@@ -681,21 +681,23 @@ export function makeDay(G) {
   // receptkortet: alla pizzorna på menyn och vad som finns på dem
   function drawCard(ctx) {
     dim(ctx, 0.6);
-    const rowH = menu.length > 5 ? 17 : 22, w = 300, h = 44 + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(20, (FH - h) >> 1);
+    // fler än sju pizzor: tätare rader (namn och pålägg på var sin tunn rad), utan underrubriken
+    const tight = menu.length > 7, rowH = tight ? 13 : menu.length > 5 ? 17 : 22, top = tight ? 22 : 32;
+    const w = 300, h = top + 12 + menu.length * rowH + 16, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, card.intro ? t('Välkommen! Så här bakar du menyns pizzor') : t('Menyn: vad som finns på pizzorna'), x + 10, y + 9, GOLD, { font: UBIG });
-    txt(ctx, t('Varje pizza: deg, sås, ost och pålägg. Sedan in i ugnen tills den är gyllene.'), x + 10, y + 21, CHALK_DIM);
+    if (!tight) txt(ctx, t('Varje pizza: deg, sås, ost och pålägg. Sedan in i ugnen tills den är gyllene.'), x + 10, y + 21, CHALK_DIM);
     menu.forEach((m, i) => {
-      const ry = y + 32 + i * rowH;
+      const ry = y + top + i * rowH;
       if (i === card.sel) { ctx.fillStyle = 'rgba(255,210,63,.12)'; ctx.fillRect(x + 6, ry - 2, w - 12, rowH - 1); }
-      const sp = pizzaSprite(perfect(m), 'C');
-      ctx.drawImage(sp, x + 10, ry + ((rowH - 4 - sp.height) >> 1));
-      txt(ctx, `${i + 1}  ${m.name.toUpperCase()}`, x + 40, ry + 1, GOLD);
-      txt(ctx, kr(m.price), x + w - 12 - textW(SMALL, kr(m.price)), ry + 1, GOLD);
+      const sp = pizzaSprite(perfect(m), tight ? 'B' : 'C');
+      ctx.drawImage(sp, x + 10 + (tight ? 3 : 0), ry + ((rowH - 4 - sp.height) >> 1));
+      txt(ctx, `${i + 1}  ${m.name.toUpperCase()}`, x + 40, ry + (tight ? 0 : 1), GOLD);
+      txt(ctx, kr(m.price), x + w - 12 - textW(SMALL, kr(m.price)), ry + (tight ? 0 : 1), GOLD);
       const parts = needs(m).map((id) => binName(id));
-      wrap(parts.join(' + '), w - 56).slice(0, rowH > 17 ? 2 : 1).forEach((l, j) => txt(ctx, l, x + 40, ry + 9 + j * 7, CHALK));
+      wrap(parts.join(' + '), w - 56).slice(0, rowH > 17 ? 2 : 1).forEach((l, j) => txt(ctx, l, x + 40, ry + (tight ? 6 : 9) + j * 7, CHALK));
     });
-    txt(ctx, card.intro ? t('Äter här = tallrik · Ta med = kartong · Tryck för att börja') : t('Äter här = tallrik · Ta med = kartong · Tryck för att stänga'), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
+    txt(ctx, card.intro ? t('Äter här = tallrik · Ta med = kartong · Tryck för att börja') : t('Äter här = tallrik · Ta med = kartong · Tryck för att stänga'), x + (w >> 1), y + h - 13, CHALK_DIM, { align: 'center' });
   }
 
   // ---------- dagens slut ----------
@@ -784,7 +786,10 @@ export function makeDay(G) {
     down(x, y) {
       if (card) { card = null; play('click'); return; }
       if (closing) return;
-      if (onMenu(x, y)) { card = { sel: Math.max(0, Math.min(menu.length - 1, Math.floor((y - MENU.y - 12) / menuPitch))) }; hover = null; play('click'); return; }
+      if (onMenu(x, y)) {
+        const row = Math.max(0, Math.floor((y - MENU.y - 12) / menuPitch)), col = ML.cols === 2 && x >= MENU.x + (MENU.w >> 1) ? 1 : 0;
+        card = { sel: Math.max(0, Math.min(menu.length - 1, col * ML.rows + Math.min(row, ML.rows - 1))) }; hover = null; play('click'); return;
+      }
       const k = customerAt(x, y);
       if (k) { serveWalk(k); return; }
       const sn = stationAt(x, y);

@@ -268,4 +268,7 @@ export const EN = {
   'Ta ut!': 'Take out!',
   'Vänta …': 'Wait …',
   'Ta pizzan': 'Take the pizza',
+  '+1 plats {0}': '+1 slot {0}',
+  '+2 butik': '+2 shop',
+  'Menyn är full ({0} platser) - tryck på en pizza för att byta ut den': 'The menu is full ({0} slots) - tap a pizza to replace it',
 };

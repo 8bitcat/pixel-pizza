@@ -7,7 +7,7 @@ import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars,
 import { pizzaSprite, perfect, ingIcon } from '../pizza-art.js';
 import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, costOf, PACK } from '../data.js';
 import { owns } from '../kop.js';
-import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage } from '../state.js';
+import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { waiterLook, nameOf } from './day.js';
@@ -123,18 +123,19 @@ export function makeEvening(G, opts = {}) {
     txt(ctx, t('Menyn'), X0 + 4, Y0 + 4, GOLD, { font: BIG });
     txt(ctx, t('{0} av {1} platser', s.menu.length, n), X0 + 50, Y0 + 6, CHALK_DIM);
     txt(ctx, t('Tryck på en pizza för att ändra den'), X0 + 276, Y0 + 6, CHALK_DIM, { align: 'right' });
-    // fler än sex platser (köpet «Fler menyplatser» i Kvarterspizzerian): fyra smalare lappar per rad
+    // fler än sex platser: fyra smalare lappar per rad; fler än åtta (upp till tolv): tre rader med låga lappar utan betygen
     const cols = n > 6 ? 4 : 3, cw = n > 6 ? 66 : 86, pitch = n > 6 ? 69 : 92, half = cw >> 1;
+    const low = n > 8, ch = low ? 47 : 68, rp = low ? 49 : 74;
     for (let i = 0; i < n; i++) {
-      const col = i % cols, row = (i / cols) | 0, x = X0 + 4 + col * pitch, y = Y0 + 18 + row * 74;
+      const col = i % cols, row = (i / cols) | 0, x = X0 + 4 + col * pitch, y = Y0 + 18 + row * rp;
       const p = s.menu[i];
       if (!p) {
-        btn(ctx, 'new:' + i, x, y, cw, 68, t('+ Ny pizza'), { style: 'chalk', font: SMALL, data: i });
+        btn(ctx, 'new:' + i, x, y, cw, ch, t('+ Ny pizza'), { style: 'chalk', font: SMALL, data: i });
         continue;
       }
-      ui.add('edit:' + i, x, y, cw, 68, i);
+      ui.add('edit:' + i, x, y, cw, ch, i);
       const down = ui.pressed === 'edit:' + i ? 1 : 0;
-      card(ctx, x + down, y + down, cw, 68, { tape: true, line: false });
+      card(ctx, x + down, y + down, cw, ch, { tape: true, line: false });
       const cx = x + down, cy = y + down;
       txt(ctx, String(i + 1), cx + 4, cy + 4, '#b8281e', { font: BIG });
       const sp = pizzaSprite(perfect(p), 'C');
@@ -142,6 +143,7 @@ export function makeEvening(G, opts = {}) {
       txt(ctx, fit(p.name, cw - 6), cx + half, cy + 22, INK, { align: 'center' });
       txt(ctx, kr(p.price), cx + half, cy + 30, '#b8281e', { font: BIG, align: 'center' });
       txt(ctx, fit(t('Råvaror {0}', kr(costOf(p))), cw - 4), cx + half, cy + 40, '#6a6050', { align: 'center' });
+      if (low) { if (s.menu.length > 1) btn(ctx, 'del:' + i, cx + cw - 12, cy + 2, 10, 10, '', { style: 'paper', icon: ICONS.cross, data: i }); continue; }
       const R = ratingsOf(p, p.price), gw = cols === 4 ? 31 : 41, sq = cols === 4 ? 4 : 5;
       GROUPS.forEach((g, gi) => {
         const gx = cx + 3 + (gi & 1) * gw, gy = cy + 48 + (gi >> 1) * 9;
@@ -152,8 +154,11 @@ export function makeEvening(G, opts = {}) {
     }
     const full = s.menu.length >= n;
     btn(ctx, 'newpizza', X0 + 4, Y0 + 166, 120, 20, t('Ny pizza'), { style: 'tomato', font: BIG, icon: ICONS.slice, disabled: full });
-    if (full && !owns('menu')) btn(ctx, 'shop:meny', X0 + 130, Y0 + 166, 146, 20, t('Fler menyplatser i butiken'), { style: 'chalk', font: SMALL, icon: ICONS.coin });
-    else if (full) wrap(t('Menyn är full - tryck på en pizza för att byta ut den'), 144).forEach((l, i) => txt(ctx, l, X0 + 130, Y0 + 168 + i * 8, CHALK_DIM));
+    // en plats till för spelpengar (2 500 kr de två första, sedan 2 500 kr dyrare för varje), högst tolv
+    if (canBuySlot(s)) {
+      btn(ctx, 'slot', X0 + 130, Y0 + 166, owns('menu') ? 146 : 92, 20, t('+1 plats {0}', kr(slotPrice(s))), { style: 'basil', font: SMALL, disabled: s.cash < slotPrice(s) });
+      if (!owns('menu')) btn(ctx, 'shop:meny', X0 + 226, Y0 + 166, 50, 20, t('+2 butik'), { style: 'chalk', font: SMALL, icon: ICONS.coin });
+    } else if (full) wrap(t('Menyn är full ({0} platser) - tryck på en pizza för att byta ut den', MENU_MAX), 144).forEach((l, i) => txt(ctx, l, X0 + 130, Y0 + 168 + i * 8, CHALK_DIM));
   }
 
   function drawLokal(ctx) {
@@ -163,7 +168,7 @@ export function makeEvening(G, opts = {}) {
       card(ctx, x, y, w, 72, { tape: false });
       txt(ctx, head, x + 5, y + 2, '#b8281e');
       txt(ctx, fit(t(st.name), w - 8), x + 5, y + 12, INK, { font: BIG });
-      [[t('Bord'), st.tables], [t('Ugnsplatser'), `${st.ovenSlots} (${t(st.oven === 'el' ? 'gammal elugn' : 'stenugn')})`], [t('Menyplatser'), st.menuSlots + (owns('menu') ? 2 : 0)], [t('Hyra per dag'), kr(st.rent)]]
+      [[t('Bord'), st.tables], [t('Ugnsplatser'), `${st.ovenSlots} (${t(st.oven === 'el' ? 'gammal elugn' : 'stenugn')})`], [t('Menyplatser'), menuSlots(s)], [t('Hyra per dag'), kr(st.rent)]]
         .forEach(([a, b], i) => { txt(ctx, a, x + 5, y + 26 + i * 9, '#4a4038'); txt(ctx, String(b), x + w - 5, y + 26 + i * 9, INK, { align: 'right' }); });
     };
     info(cur, X0 + 4, Y0 + 18, 130, t('Nu'));
@@ -339,6 +344,7 @@ export function makeEvening(G, opts = {}) {
       }
       if (id.startsWith('tab:')) { tab = id.slice(4); play('chalk'); }
       else if (id.startsWith('shop:')) G.openShop?.(id === 'shop:meny' ? 'meny' : 'kvall');
+      else if (id === 'slot') { if (buySlot(s)) { G.persist(); play('cash'); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
       else if (id === 'next') { play('click'); G.goto('day'); }
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
       else if (id.startsWith('buy:')) { if (buy(s, r.data)) { play('buy'); G.persist(); } else play('fel'); }

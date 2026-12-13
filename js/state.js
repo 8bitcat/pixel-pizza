@@ -20,7 +20,8 @@ export function newGame() {
   return {
     v: SAVE_V,
     day: 1,
-    guideDone: false,                          // guiden första dagen (0.2.1)
+    guideDone: false,
+    extraSlots: 0,                             // menyplatser köpta för spelpengar (0.2.2)                          // guiden första dagen (0.2.1)
     guide: null,                               // pilarna: null = på de tre första dagarna, sedan Guide-knappen
     phase: 'day',                 // 'day' = nästa dag väntar, 'evening' = kvällsmenyn efter en dag
     cash: START.cash,
@@ -64,7 +65,17 @@ export function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch { /* i
 export const stageOf = (s) => STAGES[Math.min(STAGES.length, s.stage) - 1];
 export const nextStage = (s) => STAGES[s.stage] || null;
 // köpet «Fler menyplatser»: +2 i varje lokal
-export const menuSlots = (s) => stageOf(s).menuSlots + (owns('menu') ? 2 : 0);
+export const MENU_MAX = 12;
+// menyplatser köpta för spelpengar (Carl 13 dec: «upp till 12 platser … de första två köper man för 2500 kr styck»);
+// sedan 5 000 kr styck (en trappa +2 500 per plats blev 92 500 kr för alla nio – för brant)
+export const slotPrice = (s) => ((s.extraSlots || 0) < 2 ? 2500 : 5000);
+export const menuSlots = (s) => Math.min(MENU_MAX, stageOf(s).menuSlots + (owns('menu') ? 2 : 0) + (s.extraSlots || 0));
+export const canBuySlot = (s) => menuSlots(s) < MENU_MAX;
+export function buySlot(s) {
+  if (!canBuySlot(s) || s.cash < slotPrice(s)) return false;
+  s.cash -= slotPrice(s); s.extraSlots = (s.extraSlots || 0) + 1;
+  return true;
+}
 export const MENU_BONUS = 2;
 
 // ---------- grossisten ----------

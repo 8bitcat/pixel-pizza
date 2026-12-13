@@ -42,8 +42,14 @@ export const TAKE = [{ x: 296, y: 212 }, { x: 360, y: 212 }];   // TA MED-luckan
 export const SIGN = { x: 244, y: 208 };
 export const MENU = { x: 279, y: 24, w: 102, h: 52 };
 // fler än fem pizzor (köpet «Fler menyplatser»): tätare rader och en lite längre tavla
-const menuPitch = (menu) => (menu.length > 5 ? 6 : 8);
-const menuH = (menu) => (menu.length > 5 ? 57 : MENU.h);
+// 8–12 pizzor (menyplatser köpta för spelpengar, 0.2.2): två kolumner, namnen kortas och priset står på receptkortet
+export function menuLayout(menu) {
+  const n = menu.length;
+  if (n > 7) { const rows = Math.ceil(n / 2); return { cols: 2, rows, pitch: 7, h: Math.max(MENU.h, 14 + rows * 7) }; }
+  return { cols: 1, rows: n, pitch: n > 5 ? 6 : 8, h: n > 5 ? 57 : MENU.h };
+}
+const menuPitch = (menu) => menuLayout(menu).pitch;
+const menuH = (menu) => menuLayout(menu).h;
 
 // ---------- väggarna ----------
 const MAJ = ['BwyywB', 'wyooyw', 'yobboy', 'yobboy', 'wyooyw', 'BwyywB'];
@@ -154,7 +160,7 @@ export function paintRoom(stage, menu) {
   const cv = P.flush(), c2 = cv.getContext('2d');
   // pizzorna på menytavlan (samma sprites som i spelet)
   const pitch = menuPitch(menu);
-  menu.forEach((p, i) => { const s = pizzaSprite(perfect(p), 'M'); c2.drawImage(s, MENU.x + 4, MENU.y + 12 + i * pitch - 2); });
+  if (menuLayout(menu).cols === 1) menu.forEach((p, i) => { const s = pizzaSprite(perfect(p), 'M'); c2.drawImage(s, MENU.x + 4, MENU.y + 12 + i * pitch - 2); });   // två kolumner: ingen plats för bilderna
   return cv;
 }
 
@@ -466,6 +472,20 @@ function paintDining(P, s2, menu) {
     P.rect(fx0, y + 4, 3, 5, 0x2a9a4a); P.rect(fx0 + 3, y + 4, 3, 5, 0xf6f2ea); P.rect(fx0 + 6, y + 4, 3, 5, 0xd8342a);
   }
   for (let xx = x + 6; xx < x + w - 6; xx += 2) P.px(xx, y + 10, 0x5a6a60);
+  const L = menuLayout(menu);
+  if (L.cols === 2) {
+    const cw = (w - 8) >> 1;
+    menu.forEach((p, i) => {
+      const col = (i / L.rows) | 0, ry = y + 12 + (i % L.rows) * pitch, cx = x + 4 + col * cw;
+      const num = String(i + 1);
+      text(P, SMALL, num, cx + 2, ry, 0xffd23f);
+      let nm = p.name.toUpperCase();
+      const nx = cx + 4 + textW(SMALL, num);
+      while (textW(SMALL, nm) > cw - (nx - cx) - 2 && nm.length > 2) nm = nm.slice(0, -1);
+      text(P, SMALL, nm, nx, ry, 0xf4f1ea);
+    });
+    return;
+  }
   menu.forEach((p, i) => {
     const ry = y + 12 + i * pitch;
     text(P, SMALL, String(i + 1), x + 16, ry, 0xffd23f);
