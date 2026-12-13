@@ -1,3 +1,6 @@
+# RESERV (2026-12-13): Codemagic används inte längre – gratisminuterna är slut och kostnad kräver Carls ja.
+# Bygget görs hemma med xtool i WSL: wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pizzeria/ios-linux/bygg.sh
+# (se D:\GamesProjects\APPSTORE-AUTOMATION.md, «Bygge hemma»). Filen ligger kvar ifall Codemagic tas upp igen.
 # Pixel Pizza (Pizzeria Tycoon: Pixel Pizza) som iOS-app: Codemagic bygger app/ (Capacitor) på en Mac i molnet och skickar bygget till App Store
 # Connect/TestFlight – samma upplägg som Santa Surfer. Se D:\GamesProjects\APPSTORE-AUTOMATION.md.
 #   Starta: node D:/GamesProjects/snabbfilen/app/tools/codemagic.mjs start 6b1e859cd419e8443889b452 ios-testflight main
