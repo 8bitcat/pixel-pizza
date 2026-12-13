@@ -549,8 +549,10 @@ export function makeDay(G) {
     finished = true;
     const row = endDay(s, { ...res, stock });
     G.persist();
-    G.st8?.(s.day === 2 ? 'dag_1_klar' : row.stars === 5 && s.fiveStarDays === 1 ? 'fem_stjarnor' : '');
-    if (row.stars === 5 && s.fiveStarDays === 1) G.happy?.('5stjarnor');   // glatt ögonblick: första 5-stjärniga dagen
+    // statistik: första dagen är introduktionen (intro_klar), första dagen med vinst är första vinsten (forsta_vinst)
+    if (s.day === 2) { G.st8?.('intro_klar'); G.st8?.('dag_1_klar'); }
+    if (row.profit > 0 && !s.wonOnce) { if (s.history.filter((r) => r.profit > 0).length === 1) G.st8?.('forsta_vinst'); s.wonOnce = true; G.persist(); }
+    if (row.stars === 5 && s.fiveStarDays === 1) { G.st8?.('fem_stjarnor'); G.happy?.('5stjarnor'); }   // glatt ögonblick: första 5-stjärniga dagen
     G.goto('evening', { row });
   }
 

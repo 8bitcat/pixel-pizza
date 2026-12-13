@@ -1,6 +1,9 @@
 // Små syntljud via WebAudio – platshållare tills den lokala AI:n gör riktiga ljud
 // (ugnsluckan, degen mot bänken, kassaapparaten, gäster som pratar).
 let ac = null, master = null, muted = false;
+// ljud av/på (knappen på startskärmen) – sparas i telefonen
+const LJUD_KEY = 'pixelpizza.ljud';
+try { muted = localStorage.getItem(LJUD_KEY) === 'av'; } catch { /* ingen lagring */ }
 export function unlockAudio() {
   try {
     if (!ac) {
@@ -12,7 +15,8 @@ export function unlockAudio() {
     if (ac.state === 'suspended') ac.resume();
   } catch { /* inget ljud */ }
 }
-export function setMuted(m) { muted = !!m; }
+export function setMuted(m) { muted = !!m; try { localStorage.setItem(LJUD_KEY, muted ? 'av' : 'pa'); } catch { /* ingen lagring */ } }
+export const isMuted = () => muted;
 function tone(f0, f1, dur, type = 'square', vol = 0.5, delay = 0) {
   if (!ac || muted) return;
   const t0 = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();

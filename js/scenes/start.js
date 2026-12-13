@@ -5,7 +5,7 @@ import { ui, btn, txt, tw, wrap, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK
 import { pizzaSprite, cached } from '../pizza-art.js';
 import { drawPerson } from '../core/people.js';
 import { BAKER_LOOK } from './day.js';
-import { play } from '../sound.js';
+import { play, isMuted, setMuted } from '../sound.js';
 import { t, LANG, setLang } from '../i18n.js';
 import { VERSION } from '../config.js';
 
@@ -164,6 +164,7 @@ export function makeStart(G) {
       btn(ctx, 'lang:en', 340, 200, 38, 13, 'ENGLISH', { style: 'paper', font: SMALL, sel: LANG === 'en' });
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
+      btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
       if (more) drawMore(ctx);
     },
     click(r) {
@@ -173,6 +174,7 @@ export function makeStart(G) {
         return;
       }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
+      if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }
       else if (r.id === 'new') {
         if (confirmNew > 0) { play('click'); G.newGame(); }
@@ -180,6 +182,6 @@ export function makeStart(G) {
       } else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); if (l !== LANG) setLang(l); }
     },
     key(code) { if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore() { more = true; }, closeMore() { more = false; } },
+    _debug: { openMore() { more = true; }, closeMore() { more = false; }, muted: () => isMuted() },
   };
 }

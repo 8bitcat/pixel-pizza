@@ -14,7 +14,9 @@ import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 
 const PORT = +(process.env.PP_PORT || 8971);   // aldrig 8792
-const URL = `http://127.0.0.1:${PORT}/index.html`;
+const STATS = process.argv.includes('--stats');   // ?stats8=1 + fånga anropen till stats.8bitcat.io/p (släpps aldrig igenom)
+const URL = `http://127.0.0.1:${PORT}/index.html${STATS ? '?stats8=1' : ''}`;
+const statsH = [];
 const PHONE = process.argv.includes('--iphone');
 const SPEED = process.argv.includes('--fart') ? +process.argv[process.argv.indexOf('--fart') + 1] : 2;
 const MIN_SERVED = 3;
@@ -37,6 +39,8 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { try { if (!sessionStorage.getItem('pt')) { sessionStorage.setItem('pt', '1'); localStorage.removeItem('pixelpizza.save'); } localStorage.setItem('pixelpizza.lang', 'sv'); } catch { /* */ } });
+  if (STATS) await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));   // stats8 tiger annars i automatiska tester
+  if (STATS) await page.route('https://stats.8bitcat.io/**', (r) => { try { const b = JSON.parse(r.request().postData() || '{}'); for (const h of b.h || b.handelser || []) statsH.push(typeof h === 'string' ? h : h.n || h.namn || JSON.stringify(h)); statsH.push('#' + Object.keys(b).join(',')); } catch { /* */ } r.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   if (WAITER) {
@@ -292,6 +296,13 @@ try {
     ['kassan har ökat', res.cash + restocked > cash0],
     ['inga konsolfel', errors.length === 0],
   ];
+  if (STATS) {
+    await page.waitForTimeout(2500);   // stats8 skickar 1,5 s efter senaste händelsen
+    log(`stats8 (fångat, inte skickat): ${statsH.filter((h) => !h.startsWith('#')).join(', ') || 'inget'}  fält: ${[...new Set(statsH.filter((h) => h.startsWith('#')))].join(' ')}`);
+    log(`  vinst dag 1: ${res.row.profit} kr`);
+    checks.push(['stats8: intro_klar', statsH.includes('intro_klar')]);
+    if (res.row.profit > 0) checks.push(['stats8: forsta_vinst', statsH.includes('forsta_vinst')]);
+  }
   for (const [n, v] of checks) log(`${v ? 'OK  ' : 'FEL '} ${n}`);
   ok = checks.every(([, v]) => v);
   await ctx.close();
