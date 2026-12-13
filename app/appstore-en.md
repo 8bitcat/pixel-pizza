@@ -73,5 +73,5 @@ Notifications: after the first day with a profit the app asks once for notificat
 
 6) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 
-7) Third-party content: none. All art, characters and code are original (8bitcat). Sound effects are synthesized by the game's own code.
+7) Third-party content: none. All art, characters and code are original (8bitcat). Sound effects and music were made with local AI models (Stable Audio Open and ACE-Step) and contain no copyrighted works.
 ```

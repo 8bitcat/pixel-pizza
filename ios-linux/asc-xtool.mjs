@@ -77,7 +77,7 @@ async function signering(ut) {
   }
   if (!prof) {
     console.log('ingen aktiv App Store-profil med certifikatet – skapar en');
-    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 10)}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
+    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
   }
   fs.writeFileSync(path.join(ut, 'profil.mobileprovision'), Buffer.from(prof.attributes.profileContent, 'base64'));
   console.log(`profil: ${prof.attributes.name} (${prof.id}) ${prof.attributes.profileType} giltig till ${prof.attributes.expirationDate}`);
