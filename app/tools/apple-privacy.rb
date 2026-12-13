@@ -12,9 +12,17 @@
 require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.pixelpizza'
+# 0.3.0 (2026-12-13), «Spela ihop»: vänkoden (User ID, slumpad, utan konto), det genererade bagarnamnet (Name),
+# vänlistan, förfrågningar, blockeringar och anmälningar (Other User Content), när man senast var inne och vilket
+# ställe/dag som är öppet (Product Interaction), och pushkoden kopplad till vänkoden. Allt för App Functionality.
+# Det knyts till vänkoden, så det deklareras som kopplat till dig (samma val som Drömgården, som Apple godkänt).
+# Ingen spårning.
 DEKLARATION = [
-  { 'category' => 'DEVICE_ID', 'purposes' => %w[ANALYTICS APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
-  { 'category' => 'PRODUCT_INTERACTION', 'purposes' => %w[ANALYTICS], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
+  { 'category' => 'USER_ID', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'NAME', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'OTHER_USER_CONTENT', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'DEVICE_ID', 'purposes' => %w[ANALYTICS APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'PRODUCT_INTERACTION', 'purposes' => %w[ANALYTICS APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
 ].freeze
 
 IDFIL = File.join(Dir.home, '.secrets', 'apple-id.txt')
