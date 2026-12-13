@@ -11,7 +11,7 @@ import { startServer } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +(process.env.PP_PORT || 8973);
-const URL = `http://127.0.0.1:${PORT}/index.html`;
+const URL = `http://127.0.0.1:${PORT}/index.html?testkop=1`;   // testkop: butiken visar priserna (på webben står annars «Finns i appen»)
 const SPRAK = process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = {
   iphone69: { vp: [956, 440], dpr: 3, mobil: true },    // 2868×1320 – iPhone 6,9"
@@ -69,12 +69,6 @@ const SCENER = [
     await page.evaluate(() => { const sc = window.__pp.scene; for (const id of ['salami', 'champinjoner', 'paprika']) sc.click({ id: 'top:' + id, data: id }); });
     await wait(200);
   },
-  async function provpanel(page) {
-    await setSave(page, 's.day = 3; s.phase = "evening"; s.stage = 2;');
-    await goto(page, 'designer', { slot: 3 });
-    await page.evaluate(() => { const sc = window.__pp.scene; for (const id of ['kebab', 'ananas']) sc.click({ id: 'top:' + id, data: id }); sc._debug.runPanel(); });
-    await wait(200);
-  },
   async function kvall(page) {
     await setSave(page, 's.day = 3; s.phase = "evening"; s.cash = 1240; s.happyTotal = 17; s.stock.ananas = 2; s.stock.deg = 4; s.history = [{day:1,guests:9,happy:7,left:2,wrong:1,revenue:540,tips:38,used:230,rent:200,wages:0,profit:148,stars:3},{day:2,guests:11,happy:10,left:0,wrong:0,revenue:655,tips:61,used:262,rent:200,wages:0,profit:254,stars:5}]; s.last = s.history[1];');
     await goto(page, 'evening');
@@ -85,6 +79,13 @@ const SCENER = [
     await goto(page, 'evening');
     await page.evaluate(() => window.__pp.scene._debug.openHire());
     await wait(200);
+  },
+  // butiken (köp i appen, 1.0) ovanpå kvällsmenyn, så att fliken Butiken syns i kanten
+  async function butik(page) {
+    await setSave(page, 's.day = 5; s.phase = "evening"; s.cash = 1460; s.happyTotal = 31;');
+    await goto(page, 'evening', { tab: 'meny' });
+    await page.evaluate(() => window.__pp.G.openShop('kvall'));
+    await wait(300);
   },
 ];
 
@@ -98,7 +99,7 @@ try {
     fs.mkdirSync(ut, { recursive: true });
     const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: E.mobil, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'sv-SE' });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.type() === 'error') fel.push(`[${lang}/${id}] ${m.text()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push(`[${lang}/${id}] ${m.text()}`); });
     page.on('pageerror', (e) => fel.push(`[${lang}/${id}] ${e.message}`));
     // stats8 får inte skicka något från bildtagningen
     await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
