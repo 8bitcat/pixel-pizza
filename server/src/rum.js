@@ -2,22 +2,26 @@
 // Café Tycoon kan kopiera filen rakt av (kräver vanner.js och bindningarna VANNER + RUM i wrangler.toml).
 //
 //   WebSocket GET /rum/<vardkod>?kod=<min vänkod>&hemlig=<min hemlighet>
-// Workern (tillRum nedan) frågar Vanner-objektet om kod + hemlig stämmer och om kod är värden själv eller vän med
-// värden (åt båda hållen). Annars 403. Värden ska vara ansluten för att besökare ska släppas in (annars 409 'stangt'),
-// och högst MAX_BESOK besökare + värden ryms (annars 409 'full'). Ansluter samma kod igen ersätts den gamla
+// Workern (tillRum nedan) frågar Vanner-objektet (rumBehorig i vanner.js) om kod + hemlig stämmer och vilken roll man
+// får: 'vard' (värden själv), 'van' (vän åt båda hållen) eller 'gast' (främling: bara när värden är inne, har oppet,
+// inte är dold och ingen av dem har blockerat den andra). Annars 403 ('nyckel' eller 'inte-van'); demo.js svarar 409
+// 'demo' för demokontot. Värden ska vara ansluten för att besökare ska släppas in (annars 409 'stangt'), och högst
+// MAX_BESOK besökare (vänner + gäster) + värden ryms (annars 409 'full'). Ansluter samma kod igen ersätts den gamla
 // anslutningen (stängs med 4000 'ersatt', utan 'ut' eller 'stangt').
 //
 // Servern → klienten:
-//   {t:'hej', kod, vard, alla:[{kod, namn, vard}]}   till den som just kom in (vard = värdens kod, alla = alla i rummet)
-//   {t:'in', kod, namn} / {t:'ut', kod, namn}        till alla andra när någon kommer eller går
+//   {t:'hej', kod, vard, alla:[{kod, namn, vard, roll}]}  till den som just kom in (vard = värdens kod, alla = alla
+//                                                         i rummet, roll = 'vard' | 'van' | 'gast')
+//   {t:'in', kod, namn, roll} / {t:'ut', kod, namn}       till alla andra när någon kommer eller går
 //   {t:'stangt'}                                      till besökarna när värden går – sedan kopplas de ner (1000)
 // Relä: text från värden → alla besökare oförändrad. Text från en besökare (måste vara ett JSON-objekt) → bara värden,
-// med fältet fran: <besökarens kod> tillagt (skriver över ett fran som besökaren själv satt).
+// med fälten fran: <besökarens kod> och roll: 'van' | 'gast' tillagda (skriver över dem om besökaren själv satt dem).
+// Det är värden (appen) som bestämmer vad en gäst får göra – rummet skickar bara vidare.
 // Meddelanden över MAXLANGD tecken, binära meddelanden och mer än TAKT[0] meddelanden per TAKT[1] ms släpps tyst.
 // Hibernation API (acceptWebSocket, serializeAttachment): rummet sover mellan meddelandena och sparar inget.
 import { KOD_RE, tvattaKod, CORS } from './vanner.js';
 
-export const MAX_BESOK = 4, MAXLANGD = 16 * 1024, TAKT = [40, 2000];
+export const MAX_BESOK = 6, MAXLANGD = 16 * 1024, TAKT = [40, 2000];
 export const RUM_VAG = /^\/rum\/([A-HJ-NP-Z2-9]{8})$/;
 
 const textsvar = (t, status) => new Response(t + '\n', { status, headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS } });
@@ -38,7 +42,7 @@ export async function tillRum(req, env) {
   inne.searchParams.set('kod', tvattaKod(url.searchParams.get('kod')));
   inne.searchParams.set('namn', b.namn || '');
   inne.searchParams.set('vardkod', m[1]);
-  if (b.vard) inne.searchParams.set('vard', '1');
+  inne.searchParams.set('roll', b.vard ? 'vard' : b.roll === 'van' ? 'van' : 'gast');
   return env.RUM.get(env.RUM.idFromName(m[1])).fetch(new Request(inne, { headers: req.headers }));
 }
 
@@ -59,7 +63,7 @@ export class Rum {
   }
 
   async fetch(req) {
-    const u = new URL(req.url), kod = u.searchParams.get('kod') || '', vard = u.searchParams.get('vard') === '1';
+    const u = new URL(req.url), kod = u.searchParams.get('kod') || '', roll = ['vard', 'van'].includes(u.searchParams.get('roll')) ? u.searchParams.get('roll') : 'gast', vard = roll === 'vard';
     const vardkod = u.searchParams.get('vardkod') || '', namn = u.searchParams.get('namn') || '';
     if (!KOD_RE.test(kod) || !KOD_RE.test(vardkod)) return textsvar('kod', 400);
     const nej = this.beslut(kod, vard);
@@ -67,10 +71,10 @@ export class Rum {
     for (const w of this.levande()) if (this.info(w).kod === kod) this.kasta(w, 4000, 'ersatt');
     const [klient, server] = Object.values(new WebSocketPair());
     this.state.acceptWebSocket(server);
-    server.serializeAttachment({ kod, namn, vard });
-    const alla = this.levande().map((w) => { const i = this.info(w); return { kod: i.kod, namn: i.namn, vard: !!i.vard }; });
+    server.serializeAttachment({ kod, namn, vard, roll });
+    const alla = this.levande().map((w) => { const i = this.info(w); return { kod: i.kod, namn: i.namn, vard: !!i.vard, roll: i.roll }; });
     this.skicka(server, { t: 'hej', kod, vard: vardkod, alla });
-    for (const w of this.levande()) if (w !== server) this.skicka(w, { t: 'in', kod, namn });
+    for (const w of this.levande()) if (w !== server) this.skicka(w, { t: 'in', kod, namn, roll });
     return this.uppkopplad(klient);
   }
   uppkopplad(klient) { return new Response(null, { status: 101, webSocket: klient }); }
@@ -88,7 +92,7 @@ export class Rum {
     }
     let m; try { m = JSON.parse(text); } catch { return; }
     if (!m || typeof m !== 'object' || Array.isArray(m)) return;
-    m.fran = jag.kod;
+    m.fran = jag.kod; m.roll = jag.roll;
     const ut = JSON.stringify(m);
     for (const w of this.levande()) if (this.info(w).vard) this.skicka(w, ut);
   }
