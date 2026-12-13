@@ -10,8 +10,16 @@
 //   POST /test/skicka {nyckel, token}      → skickar en push till en kod och svarar med Apples svar
 //   POST /test/stada {nyckel, tokens:[]}   → tar bort testkoder
 //   GET  /                                 → {ok, tjanst, koder}
-// Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
+// Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC, SPELNAMN.
+//
+// Vänner och rum (0.3): POST /van/… → Durable Object Vanner (src/vanner.js, kontraktet står där) och
+// WebSocket GET /rum/<vardkod>?kod=…&hemlig=… → Durable Object Rum per värd (src/rum.js). Modulerna är
+// spelneutrala (namnet kommer från env.SPELNAMN) så att Café Tycoon kan kopiera dem rakt av.
+// Skicka ALDRIG /intern/… vidare till Vanner: den adressen litar på att anropet kommer från rum.js.
 import { DurableObject } from 'cloudflare:workers';
+import { Vanner } from './vanner.js';
+import { Rum, tillRum } from './rum.js';
+export { Vanner, Rum };
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
@@ -72,6 +80,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname.startsWith('/van/')) return env.VANNER.get(env.VANNER.idFromName('alla')).fetch(req);
+    if (url.pathname.startsWith('/rum/')) return tillRum(req, env);
     if (req.method === 'GET' && url.pathname === '/') return svar({ ok: true, tjanst: 'Pixel Pizza', koder: await hubOf(env).antal() });
     if (req.method !== 'POST') return svar({ ok: false, fel: 'bara POST' }, 405);
     let d;

@@ -2,6 +2,6 @@
   "name": "pixelpizza-server",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node test.mjs" },
+  "scripts": { "test": "node test.mjs", "test:vanner": "node test-vanner.mjs", "test:vanner-live": "node test-vanner-live.mjs" },
   "devDependencies": { "wrangler": "^4" }
 }
