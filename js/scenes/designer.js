@@ -11,7 +11,7 @@ import { setMenuPizza } from '../state.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
-import { play } from '../sound.js';
+import { play, music } from '../sound.js';
 import { t, kr, ideaText } from '../i18n.js';
 
 const COMMENT = {
@@ -23,6 +23,7 @@ const COMMENT = {
 export { COMMENT };
 
 export function makeDesigner(G, { slot = 0 } = {}) {
+  music('kvall');
   const s = G.save;
   const old = s.menu[slot];
   const p = old ? { name: old.name, sauce: old.sauce, cheese: old.cheese, tops: [...old.tops], price: old.price }

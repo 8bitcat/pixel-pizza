@@ -11,13 +11,14 @@ import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAl
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { waiterLook, nameOf } from './day.js';
-import { play } from '../sound.js';
+import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 
 const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
 const X0 = 96, Y0 = 26;
 
 export function makeEvening(G, opts = {}) {
+  music('kvall');
   const s = G.save;
   let tab = opts.tab || 'dagen';
   let overlay = null;              // { kind: 'upgrade' | 'hired', ... }

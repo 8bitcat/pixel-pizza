@@ -5,7 +5,7 @@ import { ui, btn, txt, tw, wrap, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK
 import { pizzaSprite, cached } from '../pizza-art.js';
 import { drawPerson } from '../core/people.js';
 import { BAKER_LOOK } from './day.js';
-import { play, isMuted, setMuted } from '../sound.js';
+import { play, isMuted, setMuted, music } from '../sound.js';
 import { t, LANG, setLang } from '../i18n.js';
 import { VERSION } from '../config.js';
 
@@ -113,6 +113,7 @@ function paintStreet() {
 }
 
 export function makeStart(G) {
+  music('kvall');
   let tm = 0, confirmNew = 0, more = false;
   function drawMore(ctx) {
     dim(ctx, 0.6);

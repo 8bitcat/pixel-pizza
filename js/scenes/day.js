@@ -17,7 +17,7 @@ import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
-import { play } from '../sound.js';
+import { play, loop, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { txt, BIG as UBIG } from '../ui.js';
 
@@ -36,6 +36,7 @@ export function waiterLook(seed) {
 export const nameOf = (ix) => FIRST_NAMES[ix % FIRST_NAMES.length];
 
 export function makeDay(G) {
+  music('dag');
   const s = G.save, st = stageInfo(s), stageN = s.stage;
   const menu = s.menu.map((p, i) => ({ ...p, i, key: recipeKey(p) }));
   const stock = { ...s.stock };
@@ -231,7 +232,7 @@ export function makeDay(G) {
     else if (kind === 'ost') { bench.cheese = id; sprinkle(b.x, 110, id === 'mozzarella' ? [0xfffcf4, 0xf0e2c2, 0xf6e8c6] : [0xffe8a0, 0xf8cc5c, 0xe8a83a], 16); }
     else { bench.tops.push(id); const pal = TOPS[TOP_IX[id]].pal; sprinkle(b.x, 110, [pal.b, pal.a, pal.c], 10); }
     pops.add(WS.x, 96, '+' + binName(id), '#f4f1ea');
-    work(); play('sprinkle');
+    work(); play(kind === 'sas' ? 'sauce' : kind === 'ost' ? 'cheese' : 'sprinkle');
   }
   function actBench() {
     if (!carry && bench) { carry = { pz: bench, on: 'spade' }; bench = null; work(); play('click'); return; }
@@ -249,7 +250,7 @@ export function makeDay(G) {
       pz.okT = 3.6 + Math.random() * 2;
       pz.burnT = pz.okT + 3.4 + Math.random() * 1.2;
     } else { pz.okT = T_OK; pz.burnT = T_BURN; }
-    oven[sIx] = pz; carry = null; play('slide'); work();
+    oven[sIx] = pz; carry = null; play('ovenin'); work();
     puff(SLOT_X[sIx], 58, [0xffc040, 0xff7a1c, 0xfff0a0], 6, 6);
     return true;
   }
@@ -261,7 +262,7 @@ export function makeDay(G) {
     const sIx = oven[slot] ? slot : oven.findIndex((o) => o);
     if (sIx < 0) return false;
     const pz = oven[sIx];
-    carry = { pz, on: 'spade' }; oven[sIx] = null; play('slide'); work();
+    carry = { pz, on: 'spade' }; oven[sIx] = null; play('ovenout'); work();
     ovenPop(sIx, pz);
     return true;
   }
@@ -281,7 +282,7 @@ export function makeDay(G) {
     }
     if (carry.on !== 'spade') { if (!toPass()) hint(t('Den är redan packad'), x, 50); return; }
     if (carry.pz.bake <= 0) { hint(t('Grädda den först!'), x, 50); return; }
-    carry.on = kind; carry.mark = kindOf(carry.pz) + 1 || '?'; work(); play(kind === 'kartong' ? 'box' : 'click');
+    carry.on = kind; carry.mark = kindOf(carry.pz) + 1 || '?'; work(); play(kind === 'kartong' ? 'box' : 'plate');
     toPass();
   }
   // med servitör: den packade pizzan ställs på passet och pingklockan ringer
@@ -295,7 +296,7 @@ export function makeDay(G) {
   }
   function actTrash() {
     if (!carry) { hint(t('Inget att slänga'), 12, 72); return; }
-    carry = null; trashT = 0.6; play('miss');
+    carry = null; trashT = 0.6; play('trash');
     pops.add(14, 72, t('Slängd'), '#d8d2c0');
   }
   function stationAt(x, y) {
@@ -355,7 +356,7 @@ export function makeDay(G) {
     const pz = item.pz, kind = kindOf(pz), g = stageOf(pz), m = menu[k.wish];
     if (kind !== k.wish) {
       res.wrong++; k.patience = Math.max(3, k.patience - 8);
-      play('fel'); pops.add(k.x, popY(k), t(WHY.wrong), '#ff6a6a');
+      play('fel'); play('sad', { delay: 0.15 }); pops.add(k.x, popY(k), t(WHY.wrong), '#ff6a6a');
       return false;
     }
     const boxOk = (item.on === 'kartong') === k.take;
@@ -372,9 +373,9 @@ export function makeDay(G) {
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
     res.guests++; res.revenue += pay; res.tips += tip;
     if (happy) res.happy++;
-    play('coin');
+    play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Grazie!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
-    if (tip) setTimeout(() => pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'), 250);
+    if (tip) setTimeout(() => { pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250);
     if (msg) pops.add(k.x, popY(k) + 10, msg, '#ffb0a0');
     if (k.take) { k.box = item.mark || k.wish + 1; leave(k); } else { k.state = 'eat'; k.eat = 5; k.served = pz; }
     return true;
@@ -563,6 +564,7 @@ export function makeDay(G) {
     name: 'day',
     update(dt) {
       pops.update(dt); updParts(dt);
+      loop('fras', !closing && oven.some((o) => o) ? 1 : 0);   // ugnen fräser medan något gräddas
       if (closing) {
         doneT += dt;
         for (const k of customers) if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
@@ -593,7 +595,7 @@ export function makeDay(G) {
         pz.bake += dt;
         const b = stageOf(pz);
         if (a < 3 && b === 3) { play('ok'); pops.add(SLOT_X[i], OVEN_POP_Y, t('Klar!'), '#8ee03c'); }
-        if (a < 4 && b === 4) { play('miss'); pops.add(SLOT_X[i], OVEN_POP_Y, t('Bränns!'), '#ff6a6a'); }
+        if (a < 4 && b === 4) { play('burnt'); pops.add(SLOT_X[i], OVEN_POP_Y, t('Bränns!'), '#ff6a6a'); }
         if (slots === 2 && b === 4 && Math.random() < dt * 10) smoke(SLOT_X[i], archTop(SLOT_X[i]) + 1);
       }
       if (slots === 2 && Math.random() < dt * 2.5) parts.push({ k: 'spark', x: OV.cx - 18 + Math.random() * 10, y: 52, vx: Math.random() * 8 - 2, vy: -10 - Math.random() * 6, life: 0.6, age: 0 });
@@ -619,7 +621,7 @@ export function makeDay(G) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           k.patience -= dt * pf;
-          if (k.patience <= 0) { leave(k); res.left++; play('miss'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
+          if (k.patience <= 0) { leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');
