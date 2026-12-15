@@ -1,6 +1,6 @@
 {
-  "version": "0.3.0",
-  "title": "Spela ihop: baka med en vän, titta in hos andra",
-  "zip": "app-paket/pixelpizza-0.3.0.zip",
-  "sha256": "055f775450386655d6baa8f123ae0558cb6ada84b03e4af4af70bf1c86143d27"
+  "version": "0.4.0",
+  "title": "15 språk: välj med jordgloben på startskärmen",
+  "zip": "app-paket/pixelpizza-0.4.0.zip",
+  "sha256": "615f7cb23f742f31571a541c5260cbd8b2ab1c1261f444b73bc79aa4c58fcb17"
 }
