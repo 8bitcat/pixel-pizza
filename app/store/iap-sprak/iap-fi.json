@@ -1,0 +1,8 @@
+{
+  "starter": ["Aloituspaketti", "1 500 kr kassaan ja kultalapio"],
+  "gourmet": ["Gourmet-täytteet", "Tryffeli, nduja, rucola ja viikunat"],
+  "menu": ["Lisää menupaikkoja", "+2 pizzaa menuun joka paikassa"],
+  "kassa1": ["Pieni rahapussi", "1 000 kr pizzeriasi kassaan"],
+  "kassa2": ["Rahapussi", "2 500 kr pizzeriasi kassaan"],
+  "kassa3": ["Kassakaappi", "8 000 kr pizzeriasi kassaan"]
+}

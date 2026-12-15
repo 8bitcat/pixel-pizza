@@ -1,0 +1,8 @@
+{
+  "starter": ["Paket awal", "1.500 kr di kas dan sekop pizza emas"],
+  "gourmet": ["Topping Gourmet", "Truffle, nduja, arugula, dan ara"],
+  "menu": ["Slot menu tambahan", "+2 pizza di menu tiap tempat"],
+  "kassa1": ["Kantong uang kecil", "1.000 kr di kas pizzeriamu"],
+  "kassa2": ["Kantong uang", "2.500 kr di kas pizzeriamu"],
+  "kassa3": ["Brankas", "8.000 kr di kas pizzeriamu"]
+}

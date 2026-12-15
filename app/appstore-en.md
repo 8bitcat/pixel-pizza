@@ -28,14 +28,23 @@ DESIGN YOUR OWN PIZZAS
 Pick sauce, cheese and up to five toppings, name your pizza and set the price. A taste profile shows how sweet, salty, spicy, rich and fresh it is, and kids, students, families and seniors each give it their own star rating. Run a taste test with three guests before it goes on the menu.
 
 RUN THE SHOP IN THE EVENING
-After closing you see the day's guests, tips, costs, profit and a star rating. Buy ingredients from the wholesaler, change your menu (up to five pizzas) and plan the next day.
+After closing you see the day's guests, tips, costs, profit and a star rating. Buy ingredients from the wholesaler, change your menu (up to twelve pizzas) and plan the next day.
 
 FROM HOLE IN THE WALL TO CORNER PIZZERIA
 Everyone starts alone. Save up and win enough happy guests to move to the Corner Pizzeria: checked tablecloths, four tables and a stone oven with two slots. When the cash and the guests are there, hire a waiter who serves while you bake. Your next goal is always shown at the top of the screen.
 
-Optional in-app purchases: a Starter Pack, Gourmet Toppings, More Menu Slots and cash bags. Everything in the game can also be earned by playing. No account and no ads. In English and Swedish.
+Optional in-app purchases: a Starter Pack, Gourmet Toppings, More Menu Slots and cash bags. Everything in the game can also be earned by playing. No account and no ads. In 15 languages.
 
 Made by 8bitcat.
+```
+
+**What's New**
+```
+New in 1.1: Pixel Pizza now speaks 15 languages!
+- Play in English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Norwegian, Danish, Finnish, Polish, Turkish, Indonesian or Czech. Pick yours with the globe on the title screen.
+- Play together: bake with a friend in the same kitchen, or look in on others.
+- Up to twelve pizzas on the menu.
+- A new street on the title screen with a queue and outdoor tables, and a guide for your first guests.
 ```
 
 **Keywords**
@@ -71,7 +80,7 @@ https://8bitcat.github.io/pixel-pizza/
 5) In-app purchases (submitted with this version): Starter Pack, Gourmet Toppings, More Menu Slots (non-consumable, restorable with RESTORE PURCHASES in the shop) and three cash bags (consumable, in-game cash). Open the shop with SHOP on the title screen or the SHOP tab in the evening menu; locked gourmet toppings in the pizza designer also open it. Nothing in the game requires a purchase. No ads.
 Notifications: after the first day with a profit the app asks once for notification permission. Local reminders ("your pizzeria is waiting", a streak reminder) are scheduled on the phone, never 21-08, at most two a day. If allowed, the push token, language and time zone are sent to our own server pixelpizza.8bitcat.io, which sends at most one "the guests miss you" push every four days to a player who has not opened the app for six days (stops after three weeks, never at night). Declared in App Privacy as Device ID, App Functionality, not linked.
 
-6) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
+6) Regional differences: none. 15 languages, following the device language (globe button on the title screen). Not offered in China mainland.
 
 7) Third-party content: none. All art, characters and code are original (8bitcat). Sound effects and music were made with local AI models (Stable Audio Open and ACE-Step) and contain no copyrighted works.
 

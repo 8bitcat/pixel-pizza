@@ -1,0 +1,8 @@
+{
+  "starter": ["Startpaket", "1.500 kr und ein goldener Pizzaschieber"],
+  "gourmet": ["Gourmet-Beläge", "Trüffel, Nduja, Rucola und Feigen"],
+  "menu": ["Mehr Menüplätze", "+2 Pizzen im Menü in jedem Laden"],
+  "kassa1": ["Kleiner Geldbeutel", "1.000 kr in deiner Pizzeriakasse"],
+  "kassa2": ["Geldbeutel", "2.500 kr in deiner Pizzeriakasse"],
+  "kassa3": ["Tresor", "8.000 kr in deiner Pizzeriakasse"]
+}

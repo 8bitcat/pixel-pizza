@@ -1,0 +1,8 @@
+{
+  "starter": ["Pack de départ", "1 500 kr et une pelle à pizza dorée"],
+  "gourmet": ["Garnitures gourmet", "Truffe, nduja, roquette et figues"],
+  "menu": ["Plus de places menu", "+2 pizzas au menu dans chaque local"],
+  "kassa1": ["Petite bourse", "1 000 kr dans la caisse de ta pizzeria"],
+  "kassa2": ["Bourse", "2 500 kr dans la caisse de ta pizzeria"],
+  "kassa3": ["Le coffre-fort", "8 000 kr dans la caisse de ta pizzeria"]
+}

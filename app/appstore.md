@@ -29,14 +29,23 @@ DESIGNA EGNA PIZZOR
 Välj sås, ost och upp till fem pålägg, döp pizzan och sätt priset. Smakprofilen visar hur söt, salt, het, mäktig och fräsch den är, och barn, studenter, familjer och pensionärer ger den var sitt betyg. Kör en provsmakning med tre gäster innan den hamnar på menyn.
 
 DRIV PIZZERIAN PÅ KVÄLLEN
-Efter stängning ser du dagens gäster, dricks, kostnader, vinst och ett betyg i stjärnor. Köp råvaror hos grossisten, ändra menyn (upp till fem pizzor) och planera nästa dag.
+Efter stängning ser du dagens gäster, dricks, kostnader, vinst och ett betyg i stjärnor. Köp råvaror hos grossisten, ändra menyn (upp till tolv pizzor) och planera nästa dag.
 
 FRÅN HÅL I VÄGGEN TILL KVARTERSPIZZERIA
 Alla börjar själva. Spara ihop pengar och tillräckligt många nöjda gäster för att flytta till Kvarterspizzerian: rutiga dukar, fyra bord och en stenugn med två platser. När kassan och gästerna räcker anställer du en servitör som serverar medan du bakar. Nästa mål syns alltid högst upp på skärmen.
 
-Köp i appen om du vill: Startpaketet, Gourmetpålägg, Fler menyplatser och kassapåsar. Allt i spelet går också att spela sig till. Inget konto och ingen reklam. På svenska och engelska.
+Köp i appen om du vill: Startpaketet, Gourmetpålägg, Fler menyplatser och kassapåsar. Allt i spelet går också att spela sig till. Inget konto och ingen reklam. På 15 språk.
 
 Gjort av 8bitcat.
+```
+
+**What's New**
+```
+Nytt i 1.1: Pixel Pizza finns nu på 15 språk!
+- Spela på svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, norska, danska, finska, polska, turkiska, indonesiska och tjeckiska. Välj med jordgloben på startskärmen.
+- Spela ihop: baka med en vän i samma kök eller titta in hos andra.
+- Upp till tolv pizzor på menyn.
+- En ny gata på startskärmen med kö och uteservering, och en guide som visar de första gästerna.
 ```
 
 **Keywords**

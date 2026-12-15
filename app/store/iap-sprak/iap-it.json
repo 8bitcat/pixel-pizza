@@ -1,0 +1,8 @@
+{
+  "starter": ["Pacchetto iniziale", "1.500 kr in cassa e una pala d'oro"],
+  "gourmet": ["Condimenti gourmet", "Tartufo, nduja, rucola e fichi"],
+  "menu": ["Più posti menu", "+2 pizze nel menu in ogni locale"],
+  "kassa1": ["Sacchetto piccolo", "1.000 kr nella cassa della pizzeria"],
+  "kassa2": ["Sacchetto", "2.500 kr nella cassa della pizzeria"],
+  "kassa3": ["La cassaforte", "8.000 kr nella cassa della pizzeria"]
+}

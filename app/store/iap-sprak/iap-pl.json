@@ -1,0 +1,8 @@
+{
+  "starter": ["Pakiet startowy", "1 500 kr w kasie i złota łopata do pizzy"],
+  "gourmet": ["Dodatki gourmet", "Trufla, nduja, rukola i figi"],
+  "menu": ["Więcej miejsc w menu", "+2 pizze w menu w każdym lokalu"],
+  "kassa1": ["Mała sakiewka", "1 000 kr w kasie twojej pizzerii"],
+  "kassa2": ["Sakiewka", "2 500 kr w kasie twojej pizzerii"],
+  "kassa3": ["Sejf", "8 000 kr w kasie twojej pizzerii"]
+}

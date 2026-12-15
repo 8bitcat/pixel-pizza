@@ -338,4 +338,10 @@ export const EN = {
   'För många försök, vänta en stund': 'Too many tries, wait a moment',
   'Den spelaren har för många förfrågningar': 'That player has too many requests',
   'Något gick fel': 'Something went wrong',
+  // namnförslagen i pizzaverkstaden (ideaText i i18n.js), 1.1
+  'BBQ-pizza': 'BBQ Special', 'Cheddarpizza': 'Cheddar Melt', 'Allt i allo': 'The Works', 'Vilda västern': 'Wild Card',
+  'Husets special': 'House Special', 'Kvartersfavorit': 'Local Favourite', 'Nonnas pizza': "Nonna's",
+  'Bagarens {0}': "Baker's {0}", 'Hålets {0}': '{0} Hole', 'Heta {0}': 'Hot {0}', 'Svamp': 'Mushroom', 'Oliv': 'Olive',
+  // språktavlan, 1.1
+  'Språk': 'Language',
 };

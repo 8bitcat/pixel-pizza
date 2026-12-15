@@ -1,0 +1,8 @@
+{
+  "starter": ["Startovní balíček", "1 500 kr v kase a zlatá lopata na pizzu"],
+  "gourmet": ["Gurmánské přísady", "Lanýž, nduja, rukola a fíky"],
+  "menu": ["Víc míst v menu", "+2 pizzy v menu v každém podniku"],
+  "kassa1": ["Malý váček peněz", "1 000 kr v kase tvé pizzerie"],
+  "kassa2": ["Váček peněz", "2 500 kr v kase tvé pizzerie"],
+  "kassa3": ["Trezor", "8 000 kr v kase tvé pizzerie"]
+}

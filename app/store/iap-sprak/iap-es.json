@@ -1,0 +1,8 @@
+{
+  "starter": ["Pack de inicio", "1.500 kr y una pala de pizza dorada"],
+  "gourmet": ["Ingredientes gourmet", "Trufa, nduja, rúcula e higos"],
+  "menu": ["Más huecos menú", "+2 pizzas en el menú de cada local"],
+  "kassa1": ["Monedero pequeño", "1.000 kr en la caja de tu pizzería"],
+  "kassa2": ["Monedero", "2.500 kr en la caja de tu pizzería"],
+  "kassa3": ["La caja fuerte", "8.000 kr en la caja de tu pizzería"]
+}

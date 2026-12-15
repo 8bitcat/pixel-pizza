@@ -1,0 +1,8 @@
+{
+  "starter": ["Startpakken", "1.500 kr i kassen og en guldskovl"],
+  "gourmet": ["Gourmetfyld", "Trøffel, nduja, rucola og figner"],
+  "menu": ["Flere menupladser", "+2 pizzaer på menuen på hvert sted"],
+  "kassa1": ["Lille pengepose", "1.000 kr i dit pizzerias kasse"],
+  "kassa2": ["Pengepose", "2.500 kr i dit pizzerias kasse"],
+  "kassa3": ["Pengeskabet", "8.000 kr i dit pizzerias kasse"]
+}

@@ -1,0 +1,8 @@
+{
+  "starter": ["Başlangıç paketi", "Kasaya 1.500 kr ve altın pizza küreği"],
+  "gourmet": ["Gurme Malzemeler", "Trüf, nduja, roka ve incir"],
+  "menu": ["Daha fazla menü yeri", "Her mekanda menüye +2 pizza"],
+  "kassa1": ["Küçük para kesesi", "Pizzacının kasasına 1.000 kr"],
+  "kassa2": ["Para kesesi", "Pizzacının kasasına 2.500 kr"],
+  "kassa3": ["Çelik kasa", "Pizzacının kasasına 8.000 kr"]
+}

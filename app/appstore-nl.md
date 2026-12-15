@@ -1,0 +1,54 @@
+# Pizzeria Tycoon: Pixel Pizza – App Store texts (nl-NL)
+
+**Name**
+```
+Pizzeria Tycoon: Pixel Pizza
+```
+
+**Subtitle**
+```
+Bak pizza, run je pizzeria
+```
+
+**Promotional Text**
+```
+Begin in een armoedig gat in de muur en bak elke pizza zelf. Bedenk je eigen pizza's, houd gasten blij en groei door naar een echte pizzeria met steenoven en ober.
+```
+
+**Description**
+```
+Pizzeria Tycoon: Pixel Pizza is een gezellige pizzeriagame in pixelart. Je huurt een armoedig gat in de muur met een oude elektrische oven – en je bakt elke pizza helemaal zelf.
+
+STAP VOOR STAP BAKKEN
+Deeg, saus, kaas en toppings, en dan de oven in. Haal hem eruit als hij goudbruin is: te vroeg en hij is bleek, te laat en hij verbrandt. Elke gast laat in een tekstballon zien welke pizza hij wil – op een bord om hier te eten, of in een doos om af te halen. Perfecte pizza's leveren fooi op.
+
+BEDENK JE EIGEN PIZZA'S
+Kies saus, kaas en tot vijf toppings, geef je pizza een naam en bepaal de prijs. Een smaakprofiel laat zien hoe zoet, zout, pittig, machtig en fris hij is, en kinderen, studenten, gezinnen en senioren geven elk hun eigen sterren. Laat drie gasten proeven voordat hij op het menu komt.
+
+RUN DE ZAAK IN DE AVOND
+Na sluitingstijd zie je de gasten van de dag, de fooi, de kosten, de winst en een score in sterren. Koop ingrediënten bij de groothandel, pas je menu aan (tot twaalf pizza's) en plan de volgende dag.
+
+VAN GAT IN DE MUUR NAAR BUURTPIZZERIA
+Iedereen begint alleen. Spaar geld en genoeg blije gasten om te verhuizen naar de Buurtpizzeria: geruite tafelkleden, vier tafels en een steenoven met twee plekken. Zijn de kassa en de gasten er klaar voor, neem dan een ober aan die serveert terwijl jij bakt. Je volgende doel staat altijd bovenaan het scherm.
+
+SAMEN SPELEN
+Voeg een vriend toe met zijn vriendencode en bak samen in dezelfde keuken, of kijk binnen bij anderen. Namen worden gegenereerd en er is geen chat.
+
+Optionele aankopen in de app: een Startpakket, Gourmettoppings, Meer menuplekken en geldzakken. Alles in het spel kun je ook verdienen door te spelen. Geen account en geen advertenties. In 15 talen.
+
+Gemaakt door 8bitcat.
+```
+
+**What's New**
+```
+Nieuw in 1.1: Pixel Pizza spreekt nu 15 talen!
+- Speel in het Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Noors, Deens, Fins, Pools, Turks, Indonesisch of Tsjechisch. Kies je taal met de wereldbol op het startscherm.
+- Samen spelen: bak met een vriend in dezelfde keuken, of kijk binnen bij anderen.
+- Tot twaalf pizza's op het menu.
+- Een nieuwe straat op het startscherm met een rij en terrastafels, en een gids voor je eerste gasten.
+```
+
+**Keywords**
+```
+bakker,koken,restaurant,chef,eten,keuken,simulator,management,winkel,oven,retro,8-bit,gezellig,deeg
+```

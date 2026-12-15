@@ -1,6 +1,6 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startskärmen, APPLE-FEL B 2.3.3), liggande, utan rubriker:
 // exakt så som spelet ser ut på enheten (heltalsskala + spelets egen ram). Upplägget följer santa-surfer/tools/storebilder.mjs.
-//   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
+//   node tools/storebilder.mjs [en|sv|de|fr|… (15 språk, js/i18n.js LANGS)] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (2868×1320), iphone65-N.png (2688×1242), ipad-N.png (2752×2064)
 // Laddas upp med: node app/tools/asc-app.mjs bilder [--om]
 import { chromium } from 'playwright';
@@ -97,7 +97,7 @@ try {
     const E = ENHET[id];
     const ut = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
     fs.mkdirSync(ut, { recursive: true });
-    const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: E.mobil, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'sv-SE' });
+    const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: E.mobil, hasTouch: true, locale: lang === 'en' ? 'en-US' : lang === 'sv' ? 'sv-SE' : lang });
     const page = await ctx.newPage();
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push(`[${lang}/${id}] ${m.text()}`); });
     page.on('pageerror', (e) => fel.push(`[${lang}/${id}] ${e.message}`));

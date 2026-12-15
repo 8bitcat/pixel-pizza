@@ -5,3 +5,5 @@ app/www/
 app/out/
 app/ios/App/build/
 *.log
+
+.vscode/

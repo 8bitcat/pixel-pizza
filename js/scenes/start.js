@@ -1,11 +1,11 @@
 // STARTSKÄRMEN: kvällsgatan snett uppifrån (gata.js) – Hålet i väggen med lucka och pyttliten uteservering,
-// folk som köar och äter, bilar. Neonskylten står på taket. Spela / Fortsätt och språkval (svenska/engelska).
+// folk som köar och äter, bilar. Neonskylten står på taket. Spela / Fortsätt och språkval (språktavlan, 15 språk).
 import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, wrap, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM } from '../ui.js';
 import { makeStreet } from './gata.js';
 import { BAKER_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
-import { t, LANG, setLang } from '../i18n.js';
+import { t, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION } from '../config.js';
 
 // «Fler spel från 8bitcat»: allt som är ute i App Store (samma lista som Santa Surfer, 2026-12-12), namnen i App
@@ -46,7 +46,7 @@ const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=pix
 
 export function makeStart(G) {
   music('kvall');
-  let tm = 0, confirmNew = 0, more = false;
+  let tm = 0, confirmNew = 0, more = false, langs = false;
   const street = makeStreet(BAKER_LOOK);
   function drawMore(ctx) {
     dim(ctx, 0.6);
@@ -68,6 +68,19 @@ export function makeStart(G) {
       if (ic) ctx.drawImage(ic, cx + 3 + d, cy + 6 + d);
       const name = g[LANG] || g.en;
       wrap(name, 50).slice(0, 3).forEach((l, j) => txt(ctx, l, cx + 30 + d, cy + 6 + j * 8 + d, CHALK));
+    });
+  }
+  // språktavlan (1.1): alla 15 språk på egna namn, tre spalter. Ett tryck byter och laddar om.
+  function drawLangs(ctx) {
+    dim(ctx, 0.6);
+    ui.add('langblock', 0, 0, 384, 216);
+    const w = 252, h = 168, x = 192 - (w >> 1), y = 108 - (h >> 1);
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Språk'), x + 10, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'closelangs', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    LANGS.forEach(([id, namn], i) => {
+      const col = i % 3, row = (i / 3) | 0;
+      btn(ctx, 'lang:' + id, x + 10 + col * 79, y + 28 + row * 26, 74, 20, namn.toUpperCase(), { style: id === LANG ? 'basil' : 'paper', font: SMALL, sel: id === LANG });
     });
   }
   return {
@@ -92,20 +105,26 @@ export function makeStart(G) {
       btn(ctx, 'play', 64, 187, 132, 24, has ? t('Fortsätt') : t('Spela'), { style: 'tomato', font: BIG, icon: ICONS.arrow, sub: has ? t('Dag {0}', G.save?.day ?? 1) : null });
       btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
       if (has) btn(ctx, 'new', 204, 201, 84, 11, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
-      btn(ctx, 'lang:sv', 300, 200, 36, 13, 'SVENSKA', { style: 'paper', font: SMALL, sel: LANG === 'sv' });
-      btn(ctx, 'lang:en', 340, 200, 38, 13, 'ENGLISH', { style: 'paper', font: SMALL, sel: LANG === 'en' });
+      btn(ctx, 'langs', 296, 200, 82, 13, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
       btn(ctx, 'butik', 330, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       if (more) drawMore(ctx);
+      if (langs) drawLangs(ctx);
     },
     click(r) {
+      if (langs) {
+        if (r.id === 'closelangs') { langs = false; play('click'); }
+        else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); play('click'); if (l !== LANG) { G.st8?.('sprak_' + l); G.persist?.(); setLang(l); } else langs = false; }
+        return;
+      }
       if (more) {
         if (r.id === 'closemore') { more = false; play('click'); }
         else if (r.id.startsWith('more:')) { play('click'); G.st8?.('fler_spel_oppnad'); try { window.open(storeUrl(r.data), '_blank'); } catch { /* ok */ } }
         return;
       }
+      if (r.id === 'langs') { langs = true; play('click'); return; }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
@@ -114,9 +133,9 @@ export function makeStart(G) {
       else if (r.id === 'new') {
         if (confirmNew > 0) { play('click'); G.newGame(); }
         else { confirmNew = 2.5; play('tap'); }
-      } else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); if (l !== LANG) setLang(l); }
+      }
     },
-    key(code) { if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
+    key(code) { if (langs) { if (code === 'Escape') langs = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
     _debug: { openMore() { more = true; }, closeMore() { more = false; }, muted: () => isMuted() },
   };
 }

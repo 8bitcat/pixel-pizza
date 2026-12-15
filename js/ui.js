@@ -63,6 +63,8 @@ function mapIcon(key, rows, pal, outline = true) {
   });
 }
 export const ICONS = {
+  // jordglob för språkknappen (1.1): blått hav och basilikagrönt land
+  get globe() { return mapIcon('globe', ['.aaa.', 'abaab', 'aabba', 'baaba', '.bbb.'], { a: 0x3a7bd5, b: 0x2f8f46 }); },
   get coin() { return mapIcon('coin', ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'], { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a }); },
   get slice() { return mapIcon('slice', ['aaaaaa', 'bcbbcb', '.bbdb.', '.bbb..', '..bd..', '..b...'], { a: 0xd68e3c, b: 0xfbecc4, c: 0xc0302e, d: 0xe85a3a }); },
   get smile() { return mapIcon('smile', ['.aaa.', 'abaca', 'aaaaa', 'daaad', '.ddd.'], { a: 0xffd040, b: 0x3a2414, d: 0x3a2414 }); },
