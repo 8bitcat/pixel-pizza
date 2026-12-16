@@ -25,7 +25,13 @@ Uppdraget: Kontrolltornet «Bygg om och skicka in», grundregel 0 (15 språk), h
 - Väntar på Carls OK: pizzeria-1/2 som lugn slinga i Hålet i väggen (CALM i js/sound.js). Se BESLUT.md.
 - Prov: `node tools/ljud-test.mjs` (+ `--status0`) kontrollerar sorlet, nivåtaket och knappen.
 
-## Inte klart – nästa steg i ordning
+## 1.1 inskickad 16 dec 17:42
+- Bygge 4 VALID, TestFlight IN_BETA_TESTING och Carl INSTALLED. Inskick b91c6caa (1.1 + sex köp), AFTER_APPROVAL.
+- Självuppdateringar ute: 0.4.2 «Nya ljud», 0.4.3 «Skylten och guideknappen på alla språk».
+- Nästa: vänta på App Review (`node app/tools/asc-app.mjs inskick`). Vid avslag: läs skälet, rätta, kör `skicka` igen
+  (det avslagna inskicket skickas om). Väntar på Carls OK: pizzeria-1/2 som lugn slinga i Hålet i väggen.
+
+## (Gammalt) Inte klart – nästa steg i ordning, gjort 16 dec
 1. **Bygget.** Byggkön: job-000168 (bygg:122) är PAUSAD → `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs fortsätt job-000168`,
    vänta på «din tur», sedan (MSYS_NO_PATHCONV=1):
    `node kontrolltorn/app/jobb/jobb.mjs kor bygg:122 -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pizzeria/ios-linux/bygg.sh pixelpizza 1.1 > pizzeria/bygge-1.1.log 2>&1`
