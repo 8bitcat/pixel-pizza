@@ -1,4 +1,5 @@
-// Ljudtest för Pixel Pizza: node tools/ljud-test.mjs [--iphone]   (port 8971 – aldrig 8792)
+// Ljudtest för Pixel Pizza: node tools/ljud-test.mjs [--iphone] [--status0]   (port 8971 – aldrig 8792)
+// --status0: fetch svarar på ljudfilerna som Capacitors filserver på iPhone (status 0, ok = false, men med innehållet).
 // Kontrollerar att alla ljudfiler i audio/ laddas utan 404 och avkodas, att musiken byter mellan dag och kväll,
 // att ljud av tystar allt, att ugnens slinga går och tystnar, att musikslingorna har en tät söm, och att konsolen är ren.
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +(process.env.PP_PORT || 8971);
 const PHONE = process.argv.includes('--iphone');
+const STATUS0 = process.argv.includes('--status0');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const files = ['sfx', 'music'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'audio', d)).filter((f) => f.endsWith('.m4a')).map((f) => `${d}/${f}`));
 const errors = [], bad = [], got = new Set();
@@ -27,6 +29,15 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => { const u = r.url(); if (u.includes('/audio/')) { if (r.status() >= 400) bad.push(`${r.status()} ${u}`); else got.add(u.split('/audio/')[1]); } });
   await page.addInitScript(() => { try { localStorage.removeItem('pixelpizza.save'); localStorage.setItem('pixelpizza.lang', 'sv'); localStorage.removeItem('pixelpizza.ljud'); } catch { /* */ } });
+  if (STATUS0) await page.addInitScript(() => {
+    const f0 = window.fetch.bind(window);
+    window.fetch = async (u, o) => {
+      const r = await f0(u, o);
+      if (!String(u).includes('audio/')) return r;
+      window.__status0 = (window.__status0 || 0) + 1;
+      return { ok: false, status: 0, statusText: '', url: r.url, headers: r.headers, arrayBuffer: () => r.arrayBuffer(), blob: () => r.blob(), text: () => r.text(), json: () => r.json() };
+    };
+  });
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   // ett tryck på startskärmen (utanför knapparna) låser upp ljudet
@@ -38,6 +49,7 @@ try {
   check(bad.length === 0, `inga 404/fel på ljudfilerna (${bad.join(', ') || 'inga'})`);
   check(st.loaded.length === want && st.failed.length === 0, `alla ${want} filer laddade och avkodade (${st.loaded.length} ok, misslyckade: ${st.failed.join(', ') || 'inga'})`);
   check(files.every((f) => got.has(f)), 'varje fil i audio/ hämtades av spelet');
+  if (STATUS0) check(await page.evaluate(() => window.__status0 || 0) >= want, 'iPhone-läget: alla ljudfiler kom med status 0 (ok = false)');
   check(st.music === 'kvall', `startskärmen spelar kvällsmusiken (${st.music})`);
 
   // ugnens slinga (filen) på startskärmen, där ingen bildruta styr den
