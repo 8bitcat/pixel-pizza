@@ -654,19 +654,27 @@ export function paintChair(stage) {
 }
 
 // ---------- dekor nedtill ----------
+// skyltens text: ett ord = en rad, annars första ordet överst och resten under
+function signLines() { const w = t('Ta med').toUpperCase().split(' '); return w.length > 1 ? [w[0], w.slice(1).join(' ')] : w; }
+// skyltens bredd (udda, minst 21 som förut)
+export function signW() { return (Math.max(21, ...signLines().map((l) => textW(SMALL, l) + 6))) | 1; }
 export function paintDecor(stage) {
   const s2 = stage >= 2;
-  // TA MED-skylten (trottoarpratare)
-  const S = new Pix(28, 22, SIGN.x - 14, SIGN.y - 20);
-  S.ell(SIGN.x, SIGN.y, 12, 2, 0x1e1418, 0.35);
-  S.line(SIGN.x - 11, SIGN.y - 1, SIGN.x - 9, SIGN.y - 18, 0x5a3a20); S.line(SIGN.x + 11, SIGN.y - 1, SIGN.x + 9, SIGN.y - 18, 0x5a3a20);
-  S.rect(SIGN.x - 10, SIGN.y - 18, 21, 15, 0x8a5a30); S.box(SIGN.x - 10, SIGN.y - 18, 21, 15, 0x3a2414); S.hl(SIGN.x - 9, SIGN.y - 17, 19, 0xb07a44);
-  for (let y = SIGN.y - 16; y < SIGN.y - 5; y++) for (let x = SIGN.x - 8; x < SIGN.x + 9; x++) S.px(x, y, mix(0x1e2a24, 0x26342c, hash(x, y, 5)));
-  const words = t('Ta med').toUpperCase().split(' ');
-  const w0 = textW(SMALL, words[0]), w1 = textW(SMALL, words.slice(1).join(' '));
-  text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 15, 0xf4f1ea);
-  text(S, SMALL, words.slice(1).join(' '), SIGN.x - (w1 >> 1), SIGN.y - 9, 0xffd23f);
-  const out = { sign: S.flush(), signAt: [SIGN.x - 14, SIGN.y - 20], extra: [] };
+  // TA MED-skylten (trottoarpratare). Bredden följer texten (15 språk: «MITNEHMEN», «AFHALEN» får inte plats på 21 px);
+  // högerkanten står still vid luckans kö och skylten växer åt vänster.
+  const W = signW(), bx1 = SIGN.x + 10, bx0 = bx1 - W + 1, cx = (bx0 + bx1) >> 1, ox = bx0 - 4;
+  const S = new Pix(W + 8, 22, ox, SIGN.y - 20);
+  S.ell(cx, SIGN.y, (W >> 1) + 2, 2, 0x1e1418, 0.35);
+  S.line(bx0 - 1, SIGN.y - 1, bx0 + 1, SIGN.y - 18, 0x5a3a20); S.line(bx1 + 1, SIGN.y - 1, bx1 - 1, SIGN.y - 18, 0x5a3a20);
+  S.rect(bx0, SIGN.y - 18, W, 15, 0x8a5a30); S.box(bx0, SIGN.y - 18, W, 15, 0x3a2414); S.hl(bx0 + 1, SIGN.y - 17, W - 2, 0xb07a44);
+  for (let y = SIGN.y - 16; y < SIGN.y - 5; y++) for (let x = bx0 + 2; x < bx1 - 1; x++) S.px(x, y, mix(0x1e2a24, 0x26342c, hash(x, y, 5)));
+  const lines = signLines();
+  if (lines.length === 1) text(S, SMALL, lines[0], cx - (textW(SMALL, lines[0]) >> 1), SIGN.y - 12, 0xffd23f);
+  else {
+    text(S, SMALL, lines[0], cx - (textW(SMALL, lines[0]) >> 1), SIGN.y - 15, 0xf4f1ea);
+    text(S, SMALL, lines[1], cx - (textW(SMALL, lines[1]) >> 1), SIGN.y - 9, 0xffd23f);
+  }
+  const out = { sign: S.flush(), signAt: [ox, SIGN.y - 20], extra: [] };
   if (!s2) {
     // städhink med mopp (steg 1)
     const B = new Pix(20, 34, 196 - 10, 207 - 32);

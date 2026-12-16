@@ -10,7 +10,7 @@ import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import { pizzaSprite, spadeSprite, plateSprite, boxSprite, tablePlate, ICON, perfect, stageOf, bubble, bubbleSide, TOPS, TOP_IX, T_OK, T_BURN } from '../pizza-art.js';
 import {
   FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES, MENU,
-  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout,
+  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout, signW,
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
 import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
@@ -61,7 +61,7 @@ export function makeDay(G, opts = {}) {
   const obstacles = [
     [2, 84, 21, 97], ovenBox, [PASS.x0, 84, PASS.x1, 93], [ISL.x0, ISL.front + 1, ISL.x1, ISL.base],
     ...tables.map((tb) => [tb.x - 2, tb.y > AISLE_Y ? tb.y - 16 : WALL_B, tb.x + 26, tb.y + 1]),
-    [SIGN.x - 12, SIGN.y - 5, SIGN.x + 12, SIGN.y + 1],
+    [SIGN.x + 9 - signW(), SIGN.y - 5, SIGN.x + 12, SIGN.y + 1],
     [186, 200, 208, 208],
     ...tables.filter((tb) => tb.y > AISLE_Y).map((tb) => [tb.x - BUBBLE_W - 4, AISLE_Y, tb.x - 1, FH]),
     ...TAKE.map((sp) => [sp.x - BUBBLE_W - 10, AISLE_Y + 12, sp.x - 7, FH]),
@@ -644,8 +644,9 @@ export function makeDay(G, opts = {}) {
     ctxText(ctx, SMALL, lbl, lx + ((w - textW(SMALL, lbl)) >> 1), ly + 2 + d, GOLD);
     ui.add('guidestep', Math.min(lx, x - 9), ly - 2, Math.max(w, 18) + 2, y - ly + 2);
   }
+  const guideW = (l) => Math.max(40, textW(SMALL, l) + 8);   // «Rehber kapalı», «Samouczek wył.» är bredare än 40
   function drawGuide(ctx) {
-    if (!guideOn()) { btn(ctx, 'guide', 4, 203, 40, 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
+    if (!guideOn()) { btn(ctx, 'guide', 4, 203, guideW(t('Guide av')), 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
     const k = focusCust();
     let step = null;
     if (k) step = guideStep(k);
@@ -685,7 +686,7 @@ export function makeDay(G, opts = {}) {
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');
       btn(ctx, 'skipguide', 4, 203, 76, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
       txt(ctx, t('Klockan står still under guiden'), 84, 206, '#fff4c0', { shadow: '#17151a' });
-    } else btn(ctx, 'guide', 4, 203, 40, 11, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
+    } else btn(ctx, 'guide', 4, 203, guideW(t('Guide på')), 11, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
   }
   // receptkortet: alla pizzorna på menyn och vad som finns på dem
   function drawCard(ctx) {
