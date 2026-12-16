@@ -19,6 +19,12 @@ Uppdraget: Kontrolltornet «Bygg om och skicka in», grundregel 0 (15 språk), h
 - Prov: `node tools/ljud-test.mjs --status0` låtsas vara Capacitors filserver (status 0).
 - Kvar: lyssna på telefonen (musik + effekter) efter två starter av appen. 1.1-bygget nedan får rättningen automatiskt.
 
+## Ljudvalen 16 dec (Carl, ljudsidan)
+- Självuppdatering **0.4.2 «Nya ljud»** släppt och pushad (2bb89fe, v0.4.2): musiken borta, restaurangsorl (restaurang-1/2,
+  Carl OK) bara i Kvarterspizzerian, växer med gästerna, ~12 dB under effekterna. Sorlknapp under ljudknappen.
+- Väntar på Carls OK: pizzeria-1/2 som lugn slinga i Hålet i väggen (CALM i js/sound.js). Se BESLUT.md.
+- Prov: `node tools/ljud-test.mjs` (+ `--status0`) kontrollerar sorlet, nivåtaket och knappen.
+
 ## Inte klart – nästa steg i ordning
 1. **Bygget.** Byggkön: job-000168 (bygg:122) är PAUSAD → `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs fortsätt job-000168`,
    vänta på «din tur», sedan (MSYS_NO_PATHCONV=1):
