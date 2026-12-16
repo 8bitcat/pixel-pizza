@@ -17,7 +17,7 @@ import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
-import { play as playRaw, loop, music } from '../sound.js';
+import { play as playRaw, loop, music, crowdLevel } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { DEMO_KOD } from '../config.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM, BIG as UBIG } from '../ui.js';
@@ -737,12 +737,21 @@ export function makeDay(G, opts = {}) {
     G.goto('evening', { row });
   }
 
+  // Restaurangsorlet (Carl 16 dec: «på senare banor när det är många gäster, inte i början – första banorna lugnare»):
+  // bara i Kvarterspizzerian och senare, aldrig i Hålet i väggen. Hörs så fort en gäst är inne och växer till fullt vid
+  // sex gäster (bord + kö); tonas ut när gästerna går vid stängning.
+  const crowdAt = () => {
+    if (stageN < 2) return 0;
+    const n = customers.filter((k) => k.state !== 'leave' && k.state !== 'gone').length;
+    return n ? Math.min(1, 0.5 + 0.5 * n / 6) : 0;
+  };
   const api = {
     name: 'day',
     update(dt) {
       if (card) { loop('fras', 0); return; }   // receptkortet pausar dagen
       pops.update(dt); updParts(dt);
       loop('fras', !closing && oven.some((o) => o) ? 1 : 0);   // ugnen fräser medan något gräddas
+      crowdLevel(crowdAt());
       if (closing) {
         doneT += dt;
         for (const k of customers) if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
@@ -1138,6 +1147,7 @@ export function makeDay(G, opts = {}) {
     visit.quiet += dt;
     if (visit.quiet > 12) { endVisit(t('Tappade kontakten med {0}', besok.namn)); return; }
     loop('fras', !closing && oven.some((o) => o) ? 1 : 0);
+    crowdLevel(crowdAt());
     const ease = Math.min(1, dt * 12);
     const glide = (W) => { if (W.tx === undefined) return; W.px += (W.tx - W.px) * ease; W.py += (W.ty - W.py) * ease; };
     glide(walker); for (const b of others) glide(b.w); if (waiter) glide(waiter.w);

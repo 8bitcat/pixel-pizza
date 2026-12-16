@@ -4,7 +4,7 @@ import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, wrap, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM } from '../ui.js';
 import { makeStreet } from './gata.js';
 import { BAKER_LOOK } from './day.js';
-import { play, isMuted, setMuted, music } from '../sound.js';
+import { play, isMuted, setMuted, isSorl, setSorl, music } from '../sound.js';
 import { t, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION } from '../config.js';
 
@@ -109,6 +109,7 @@ export function makeStart(G) {
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
+      btn(ctx, 'sorl', 68, 23, 18, 14, '', { style: 'paper', icon: isSorl() ? ICONS.crowd : ICONS.crowdOff });   // restaurangsorlet av/på
       btn(ctx, 'butik', 330, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       if (more) drawMore(ctx);
       if (langs) drawLangs(ctx);
@@ -127,6 +128,7 @@ export function makeStart(G) {
       if (r.id === 'langs') { langs = true; play('click'); return; }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
+      if (r.id === 'sorl') { setSorl(!isSorl()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
       if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }

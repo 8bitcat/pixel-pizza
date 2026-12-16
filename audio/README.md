@@ -1,5 +1,8 @@
 # Pixel Pizza audio
 
+> **16 Dec 2026:** the two music loops were removed (Carl: replace the music with ambience). The background is now
+> real CC0 restaurant ambience in `miljo/`, see `KALLOR.md`. Everything below about music is history.
+
 All sound effects and both music loops were made on our own machine with local AI models. Nothing is bought, stock or
 cloud-generated, and no API keys were used. They were made on 2026-12-13 with these scripts in
 `D:\GamesProjects\ai-ljud\`:

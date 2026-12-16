@@ -82,6 +82,9 @@ export const ICONS = {
   get arrow() { return mapIcon('arrow', ['a...', 'aa..', 'aaa.', 'aaaa', 'aaa.', 'aa..', 'a...'], { a: 0xffffff }, false); },
   // ljudknappen: mörk högtalare med ljudvågor, eller med ett rött kryss när ljudet är av
   get sound() { return mapIcon('snd', ['...a.....', '..aa..b..', 'aaaa.b..b', 'aaaa.b..b', '..aa..b..', '...a.....'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
+  // sorlet (miljöljudet) av/på: två gäster
+  get crowd() { return mapIcon('crowd', ['.aa...bb.', '.aa...bb.', '.........', 'aaaa.bbbb', 'aaaa.bbbb', 'aaaa.bbbb'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
+  get crowdOff() { return mapIcon('crowdoff', ['.aa...bbc', '.aa...bc.', '......c..', 'aaaa.cbbb', 'aaaac.bbb', 'aaac.bbbb'], { a: 0x8a8690, b: 0x8a8690, c: 0xd9433b }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
 };
