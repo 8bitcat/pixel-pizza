@@ -7,10 +7,17 @@ Uppdraget: Kontrolltornet «Bygg om och skicka in», grundregel 0 (15 språk), h
 - Språkmotorn (15 språk, js/i18n/<id>.js), språktavlan bakom jordgloben på startskärmen, tjeckiska tecken i typsnittet.
   Commit dc5df6b. Prov: `node tools/i18n-sprak.mjs` → SPRÅKEN GODKÄNDA, `node tools/sprak-skarm.mjs` → ALLA SPRÅK OK,
   `node tools/play-test.mjs` → SPELTEST GODKÄNT.
-- Självuppdatering 0.4.0 släppt och pushad (689acac, tagg v0.4.0) – 1.0-spelarna får språken via OTA.
+- Självuppdatering 0.4.0 (689acac, tagg v0.4.0) – kom ut först 16 dec tillsammans med 0.4.1.
 - ASC: version 1.1 skapad (PREPARE_FOR_SUBMISSION). `asc-app.mjs info` och `version` körda: namn, undertitel,
   beskrivning, nyckelord, promo och Nytt i 1.1 på alla 15 språk. app/package.json appVersion = 1.1.
 - asc-app.mjs väntar nu vid 429 (som asc-iap.mjs).
+
+## Ljudfixen 16 dec (superprio)
+- Självuppdatering **0.4.1 «Ljudet spelas nu på iPhone»** släppt och pushad (074f03c, taggarna v0.4.0 och v0.4.1 på GitHub).
+  Obs: 0.4.0 var inte pushad förut (403, git stod på kontot carlpalsson). Pusha med 8bitcat-token:
+  `git -c credential.helper= push https://x-access-token:$(gh auth token -u 8bitcat)@github.com/8bitcat/pixel-pizza.git main`.
+- Prov: `node tools/ljud-test.mjs --status0` låtsas vara Capacitors filserver (status 0).
+- Kvar: lyssna på telefonen (musik + effekter) efter två starter av appen. 1.1-bygget nedan får rättningen automatiskt.
 
 ## Inte klart – nästa steg i ordning
 1. **Bygget.** Byggkön: job-000168 (bygg:122) är PAUSAD → `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs fortsätt job-000168`,
