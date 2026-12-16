@@ -82,7 +82,7 @@ Notifications: after the first day with a profit the app asks once for notificat
 
 6) Regional differences: none. 15 languages, following the device language (globe button on the title screen). Not offered in China mainland.
 
-7) Third-party content: none. All art, characters and code are original (8bitcat). Sound effects and music were made with local AI models (Stable Audio Open and ACE-Step) and contain no copyrighted works.
+7) Third-party content: none. All art, characters and code are original (8bitcat). Sound effects were made with a local AI model (Stable Audio Open). The restaurant ambience is real field recordings from freesound.org released under CC0 (public domain). There is no music and no copyrighted work.
 
 8) Play together (game update 0.3.0): tap PLAY TOGETHER, then GET STARTED (generated name, no account). The demo friend "Demo" (code PZZA-DEMA) is always under OPEN PLACES RIGHT NOW: tap ADD FRIEND (accepted instantly), then BAKE TOGETHER. Strangers can only LOOK IN from the guests' side. No free text, no chat. Tap a name to block or report (stored, blocks at once); "Visible to friends only" hides you. Contact hello@8bitcat.io. Friend code, generated name, friend list, blocks/reports and last-online time are declared in App Privacy (App Functionality, no tracking).
 ```
