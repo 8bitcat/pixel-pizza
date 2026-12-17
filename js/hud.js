@@ -50,7 +50,7 @@ export function drawHud(ctx, s, { clock = null, cash: shown = null, pause = fals
   const val = shown ?? s.cash, right = pause ? 357 : 380;
   const cash = kr(val);
   const col = val < 0 ? '#ff6a6a' : bump > 0 ? '#8ee03c' : '#fff4c0';
-  const lift = bump > 0.6 ? 1 : 0;   // siffran hoppar en pixel när pengarna kommer
+  const lift = bump > 0.8 ? 2 : bump > 0.55 ? 1 : 0;   // kassan studsar när mynten landar (a1, 0.5.8)
   const w = txt(ctx, cash, right, 2 - lift, col, { font: BIG, align: 'right', shadow: '#3a2a10' });
   ctx.drawImage(ICONS.coin, right - w - 9, 2 - lift);
   if (pause) {

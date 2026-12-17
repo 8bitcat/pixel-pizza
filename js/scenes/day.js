@@ -83,13 +83,40 @@ export function makeDay(G, opts = {}) {
   const cashPops = [];   // «+45» som dyker upp under kassan
   const earned = () => s.cash + res.revenue + res.tips;
   function tickCash(dt) {
-    const want = earned(), d = want - shownCash;
+    // mynten som flyger till kassan (m10/a1, 0.5.8): kassan räknas upp först när de har landat
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i]; c.age += dt;
+      if (c.age < COIN_FLY) continue;
+      coins.splice(i, 1);
+      if (c.last) { inFlight -= c.n; land(c.n); if (c.tip) play('coin'); }
+    }
+    const want = earned() - inFlight, d = want - shownCash;
     if (d > 0) shownCash = Math.min(want, shownCash + Math.max(1, d * dt * 5)); else shownCash = want;
     if (cashBump > 0) cashBump = Math.max(0, cashBump - dt * 1.6);
     for (const p of cashPops) p.age += dt;
     while (cashPops.length && cashPops[0].age > 1.4) cashPops.shift();
   }
-  function cashIn(n) { if (n > 0) { cashPops.push({ n, age: 0 }); cashBump = 1; } }
+  const coins = [], COIN_FLY = 0.6;
+  let inFlight = 0;
+  function land(n) { cashPops.push({ n, age: 0 }); cashBump = 1; }
+  // pengarna flyger från gästen till kassan: 2–5 mynt för betalningen, ett eget glittrande mynt för dricksen
+  function cashIn(n, x, y, tip = false) {
+    if (n <= 0) return;
+    if (x === undefined) { land(n); return; }
+    const cnt = tip ? 1 : Math.min(5, 2 + Math.floor(n / 40));
+    inFlight += n;
+    for (let i = 0; i < cnt; i++) coins.push({ x0: x + Math.round((i - (cnt - 1) / 2) * 4), y0: y, age: -i * 0.07, n, tip, last: i === cnt - 1 });
+  }
+  function drawCoins(ctx, right) {
+    const tx = right - 30, ty = 5;
+    for (const c of coins) {
+      if (c.age < 0) continue;
+      const p = Math.min(1, c.age / COIN_FLY), e = p * p * (3 - 2 * p);
+      const x = Math.round(c.x0 + (tx - c.x0) * e), y = Math.round(c.y0 + (ty - c.y0) * e - Math.sin(Math.PI * p) * 22);
+      ctx.drawImage(ICONS.coin, x - 3, y - 3);
+      if (c.tip) { ctx.fillStyle = (tm * 10 | 0) % 2 ? '#ffffff' : '#fff8c0'; ctx.fillRect(x + 3, y - 5, 1, 3); ctx.fillRect(x + 2, y - 4, 3, 1); }
+    }
+  }
   const canPause = () => !gast && !others.length && !closing;
   // GUIDEN (0.2.1, Carl 13 dec: «en guide som hjälper dig och visar vad kunder vill ha … för alla tre pizzor»).
   // Första dagen: tre gäster i tur och ordning, en för varje pizza på menyn (den andra tar med). Klockan och
@@ -421,11 +448,11 @@ export function makeDay(G, opts = {}) {
         tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0))));
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
-    res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay);
+    res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
     if (happy) res.happy++;
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Grazie!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
-    if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250); }
+    if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip, k.x, popY(k) + 10, true); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); }, 250); }
     if (msg) pops.add(k.x, popY(k) + 10, msg, '#ffb0a0');
     if (k.take) { k.box = item.mark || k.wish + 1; leave(k); } else { k.state = 'eat'; k.eat = 5; k.served = pz; }
     if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else if (tutSpawned <= tutServed && tutNext <= 0) tutNext = 2.2; }
@@ -1053,6 +1080,7 @@ export function makeDay(G, opts = {}) {
       const pz = canPause() || paused;
       drawHud(ctx, s, { clock: clockText(), cash: Math.floor(shownCash), pause: pz, pauseDown: ui.pressed === 'paus', bump: cashBump });
       if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
+      drawCoins(ctx, pz ? 357 : 380);
       for (const p of cashPops) {
         const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
         ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
@@ -1403,7 +1431,7 @@ export function makeDay(G, opts = {}) {
     finishNow() { tm = DAY_SECONDS + tutT; },
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
-    get paused() { return paused; }, shownCash: () => Math.floor(shownCash), earned: () => earned(),
+    get paused() { return paused; }, cashIn: (n, x, y, tip) => { res.tips += n; cashIn(n, x, y, tip); }, coins: () => coins.length, shownCash: () => Math.floor(shownCash), earned: () => earned(),
     openCard(i = 0) { card = { sel: i }; },
     waiter: () => (waiter ? { st: waiter.st, x: Math.round(waiter.w.px), y: Math.round(waiter.w.py), item: !!waiter.item } : null),
     passItems: () => passItems.map((p) => (p ? kindOf(p.pz) : null)),
