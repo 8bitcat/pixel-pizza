@@ -5,7 +5,8 @@ import { personSprite } from '../core/people.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon } from '../pizza-art.js';
-import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, costOf, PACK } from '../data.js';
+import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, costOf, PACK, suggestPrice } from '../data.js';
+import { HEMLIGA, HEMLIG_BONUS, bok, fyllFranMenyn, provadeLista } from '../recept.js';
 import { owns } from '../kop.js';
 import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage, hasInred, buyInred, inredPatience } from '../state.js';
 import { ratingsOf } from '../taste.js';
@@ -34,7 +35,8 @@ export function makeEvening(G, opts = {}) {
   let starSnd = 0, rainT = 0;   // a6 (0.6.5): stjärnregn när dagen fick 5 stjärnor
   const starsShown = (n) => (fresh ? Math.max(0, Math.min(n, Math.floor((tm - STAR0) / STARDT) + 1)) : n);
   // uppdrag som blev klara när dagen tog slut (0.6.0)
-  if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
+  if (opts.hemlig) { flash = fit(opts.hemlig, 280); flashT = 4; play('fanfare'); }
+  else if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
   // m20 (0.5.13): de första kvällarna pekar guiden på verkstaden tills spelaren har öppnat den en gång
   const vHint = () => !s.verkstadSeen && s.day <= 4 && s.menu.length > 0 && !overlay;
   const vSlot = () => { const i = s.menu.findIndex((p) => p.name === 'Hawaii'); return i >= 0 ? i : Math.min(2, s.menu.length - 1); };
@@ -228,7 +230,11 @@ export function makeEvening(G, opts = {}) {
       });
     }
     const full = s.menu.length >= n;
-    btn(ctx, 'newpizza', X0 + 4, Y0 + 166, 120, 20, t('Ny pizza'), { style: 'tomato', font: BIG, icon: ICONS.slice, disabled: full });
+    // s8: «Ny pizza» blev smalare så att Receptboken får plats bredvid
+    // bredderna efter texten (franska och nederländska «Ny pizza» är långa); ikonen på Ny pizza faller bort om den inte får plats
+    const lN = t('Ny pizza'), lR = t('Recept'), wR = Math.min(60, tw(lR) + 20), wN = 123 - wR;
+    btn(ctx, 'newpizza', X0 + 4, Y0 + 166, wN, 20, lN, { style: 'tomato', font: SMALL, icon: tw(lN) + 18 <= wN ? ICONS.slice : null, disabled: full });
+    btn(ctx, 'receptbok', X0 + 7 + wN, Y0 + 166, wR, 20, lR, { style: 'paper', font: SMALL, icon: ICONS.book });
     // en plats till för spelpengar (2 500 kr de två första, sedan 2 500 kr dyrare för varje), högst tolv
     if (canBuySlot(s)) {
       btn(ctx, 'slot', X0 + 130, Y0 + 166, owns('menu') ? 146 : 92, 20, t('+1 plats {0}', kr(slotPrice(s))), { style: 'basil', font: SMALL, disabled: s.cash < slotPrice(s) });
@@ -273,6 +279,77 @@ export function makeEvening(G, opts = {}) {
     else if (id === 'bord') { R('#f4f1ea', 1, 4, 14, 2); R('#c9323a', 2, 4, 2, 2); R('#c9323a', 7, 4, 2, 2); R('#c9323a', 12, 4, 2, 2); R('#2a2a32', 7, 6, 2, 8); R('#2a2a32', 4, 14, 8, 2); }
     else { R('#2a1c1e', 0, 3, 16, 10); R('#ff5ab0', 1, 4, 14, 1); R('#ff5ab0', 1, 11, 14, 1); R('#ff5ab0', 1, 4, 1, 8); R('#ff5ab0', 14, 4, 1, 8); R('#ffe08a', 4, 7, 8, 2); }
   }
+  // ---------- receptboken (s8, 0.7.6) ----------
+  // Vänster sida: alla provade pizzor med stjärnorna per kundgrupp (flest stjärnor först, sex per sida).
+  // Höger sida: de åtta hemliga recepten. Tryck på ett recept för att lägga det på menyn.
+  function drawBok(ctx) {
+    dim(ctx, 0.6);
+    const x = 14, y = 22, w = 356, h = 190;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#7a3a22'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.fillStyle = '#9a4e2c'; ctx.fillRect(x + 1, y + 1, w - 2, 1);
+    ctx.drawImage(ICONS.book, x + 9, y + 6);
+    txt(ctx, t('Receptboken'), x + 20, y + 5, GOLD, { font: BIG, shadow: '#2a1c1e' });
+    btn(ctx, 'closeov', x + w - 21, y + 4, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    const py = y + 21, ph = h - 27, pw = 166, L = x + 8, R = x + w - 8 - pw;
+    txt(ctx, fit(t('Tryck på ett recept för att lägga det på menyn'), R + pw - 28 - (x + 104)), R + pw - 28, y + 8, '#f0d8b8', { align: 'right' });
+    for (const px of [L, R]) { ctx.fillStyle = '#fbf6ea'; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#d8ccb4'; ctx.fillRect(px, py + ph - 1, pw, 1); }
+    ctx.fillStyle = '#c8b898'; ctx.fillRect(L + pw, py, R - L - pw, ph);
+    ctx.fillStyle = '#a89878'; ctx.fillRect(L + pw + 3, py, 2, ph);
+    // vänster: provade pizzor
+    const lista = provadeLista(s), per = 6, sidor = Math.max(1, Math.ceil(lista.length / per));
+    overlay.sida = Math.max(0, Math.min(overlay.sida || 0, sidor - 1));
+    txt(ctx, t('Provade pizzor ({0})', lista.length), L + 5, py + 4, '#9e1b22');
+    lista.slice(overlay.sida * per, overlay.sida * per + per).forEach((e, i) => {
+      const ry = py + 15 + i * 21;
+      ui.add('rb:' + i, L + 2, ry - 1, pw - 4, 20, e);
+      if (ui.pressed === 'rb:' + i) { ctx.fillStyle = '#f0e4c8'; ctx.fillRect(L + 2, ry - 1, pw - 4, 20); }
+      if (i) { ctx.fillStyle = '#e6dcc6'; ctx.fillRect(L + 4, ry - 2, pw - 8, 1); }
+      const sp = pizzaSprite(perfect(e), 'C');
+      ctx.drawImage(sp, L + 4, ry + 2);
+      txt(ctx, fit(e.n, pw - 72), L + 32, ry + 1, INK);
+      txt(ctx, kr(e.price), L + pw - 5, ry + 1, '#9e1b22', { align: 'right' });
+      GROUPS.forEach((g, gi) => {
+        const gx = L + 32 + gi * 33;
+        ctx.drawImage(groupIcon(g.id), gx, ry + 10);
+        for (let k = 0; k < 5; k++) { ctx.fillStyle = k < e.r[g.id] ? '#e8a020' : '#d8d0c0'; ctx.fillRect(gx + 10 + k * 4, ry + 12, 3, 3); }
+      });
+    });
+    if (!lista.length) wrap(t('Provsmaka en pizza under Ny pizza, så skrivs den in här.'), pw - 12).forEach((l, i) => txt(ctx, l, L + 6, py + 18 + i * 8, '#6a6050'));
+    if (sidor > 1) {
+      const by = py + ph - 15;
+      btn(ctx, 'rbprev', L + 5, by, 18, 12, '', { style: 'paper', icon: ICONS.left, disabled: overlay.sida <= 0 });
+      txt(ctx, `${overlay.sida + 1}/${sidor}`, L + (pw >> 1), by + 3, '#6a6050', { align: 'center' });
+      btn(ctx, 'rbnext', L + pw - 23, by, 18, 12, '', { style: 'paper', icon: ICONS.right, disabled: overlay.sida >= sidor - 1 });
+    }
+    // höger: hemliga recept
+    const b = bok(s);
+    txt(ctx, t('Hemliga recept ({0}/{1})', b.h.length, HEMLIGA.length), R + 5, py + 4, '#9e1b22');
+    txt(ctx, '+' + kr(HEMLIG_BONUS), R + pw - 5, py + 4, '#1d5a2c', { align: 'right' });
+    HEMLIGA.forEach((hm, i) => {
+      const ry = py + 15 + i * 18, hit = b.h.includes(hm.id);
+      if (i) { ctx.fillStyle = '#e6dcc6'; ctx.fillRect(R + 4, ry - 2, pw - 8, 1); }
+      if (hit) {
+        ui.add('rh:' + i, R + 2, ry - 1, pw - 4, 17, hm);
+        if (ui.pressed === 'rh:' + i) { ctx.fillStyle = '#f0e4c8'; ctx.fillRect(R + 2, ry - 1, pw - 4, 17); }
+        ctx.drawImage(ICONS.check, R + 5, ry + 1);
+        txt(ctx, fit(t(hm.name), pw - 20), R + 15, ry + 1, '#1d5a2c');
+        [hm.sauce === undefined ? 'tomat' : hm.sauce, hm.cheese === undefined ? 'mozzarella' : hm.cheese, ...hm.tops].filter(Boolean)
+          .forEach((id, j) => ctx.drawImage(ingIcon(id), R + 15 + j * 13, ry + 8));
+      } else {
+        ctx.drawImage(ICONS.lock, R + 5, ry + 3);
+        wrap(t(hm.hint), pw - 20).slice(0, 2).forEach((l, j) => txt(ctx, l, R + 15, ry + 1 + j * 8, '#6a6050'));
+      }
+    });
+  }
+  // ett recept ur boken till en ny plats på menyn (designern öppnas med receptet)
+  function bokTillMenyn(pz) {
+    if (pz.tops.some((id) => ING[id].gourmet) && !owns('gourmet')) { G.openShop?.('receptbok'); return; }
+    if (s.menu.length >= menuSlots(s)) { overlay = null; play('fel'); say(t('Menyn är full: byt ut en pizza med Ändra')); return; }
+    play('click');
+    G.goto('designer', { slot: s.menu.length, preset: pz });
+  }
+
   function drawInred(ctx) {
     dim(ctx, 0.6);
     const x = 26, y = 24, w = 332, h = 186;
@@ -525,6 +602,7 @@ export function makeEvening(G, opts = {}) {
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 178, w, 11); txt(ctx, flash, 236, 181, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'inred') drawInred(ctx);
+      else if (overlay?.kind === 'recept') drawBok(ctx);
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       if (rainT > 0 && !overlay) {
@@ -547,6 +625,13 @@ export function makeEvening(G, opts = {}) {
       }
       if (overlay) {
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
+        else if (id === 'rbprev') { overlay.sida = Math.max(0, (overlay.sida || 0) - 1); play('tap'); }
+        else if (id === 'rbnext') { overlay.sida = (overlay.sida || 0) + 1; play('tap'); }
+        else if (id.startsWith('rb:')) { const e = r.data; bokTillMenyn({ name: e.n, sauce: e.sauce, cheese: e.cheese, tops: [...e.tops], price: e.price }); }
+        else if (id.startsWith('rh:')) {
+          const hm = r.data, pz = { name: t(hm.name), sauce: hm.sauce === undefined ? 'tomat' : hm.sauce, cheese: hm.cheese === undefined ? 'mozzarella' : hm.cheese, tops: [...hm.tops] };
+          bokTillMenyn({ ...pz, price: suggestPrice(pz) });
+        }
         else if (id.startsWith('inred:')) { if (buyInred(s, r.data)) { G.persist(); play('buy'); G.st8?.('inred_' + r.data); } else play('fel'); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
@@ -561,6 +646,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === 'slot') { if (buySlot(s)) { G.persist(); play('cash'); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
       else if (id === 'next') { play('click'); G.goto('day'); }
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
+      else if (id === 'receptbok') { fyllFranMenyn(s); G.persist(); overlay = { kind: 'recept', sida: 0 }; play('click'); G.st8?.('receptbok'); }
       else if (id === 'inredning') { overlay = { kind: 'inred' }; play('click'); G.st8?.('inred_oppnad'); }
       else if (id.startsWith('buy:')) { if (buy(s, r.data)) { play('buy'); G.persist(); } else play('fel'); }
       else if (id === 'restock') { const sp = restockAll(s); if (sp) { play('buy'); say(t('Köpt för {0}', kr(sp))); G.persist(); } }
@@ -572,7 +658,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { rain: () => rainT, setTab(v) { tab = v; }, openInred() { overlay = { kind: 'inred' }; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { rain: () => rainT, setTab(v) { tab = v; }, openInred() { overlay = { kind: 'inred' }; }, openBok() { fyllFranMenyn(s); overlay = { kind: 'recept', sida: 0 }; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

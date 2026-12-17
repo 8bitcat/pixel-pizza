@@ -91,6 +91,10 @@ export const ICONS = {
   // dagens gåva (0.6.0): ett rött paket med guldband
   // pokalen (s5, veckans pizzatävling)
   get trophy() { return mapIcon('trophy', ['abbba', 'abbba', '.bbb.', '..c..', '.ccc.'], { a: 0xb8801c, b: 0xffd23f, c: 0xb8801c }); },
+  // receptboken (s8): en röd bok med guldkant, och bläddrarpilarna
+  get book() { return mapIcon('book', ['aaaab', 'acccb', 'acccb', 'aaaab', 'adddb', 'aaaab'], { a: 0xc9323a, b: 0xfff8ec, c: 0xffd23f, d: 0x8a1e24 }); },
+  get left() { return mapIcon('left', ['..a', '.aa', 'aaa', '.aa', '..a'], { a: 0x3a2414 }, false); },
+  get right() { return mapIcon('right', ['a..', 'aa.', 'aaa', 'aa.', 'a..'], { a: 0x3a2414 }, false); },
   get gift() { return mapIcon('gift', ['.b.b.', 'aabaa', 'bbbbb', 'aabaa', 'aabaa'], { a: 0xd9433b, b: 0xffd23f }); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
 };

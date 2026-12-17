@@ -11,6 +11,7 @@ import { setMenuPizza, removeMenuPizza } from '../state.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas, contestParts, veckaAv, temaAv, veckanSlut } from '../taste.js';
 import { drawHud } from '../hud.js';
+import { provad, fyllFranMenyn, HEMLIG_BONUS } from '../recept.js';
 import { play, music } from '../sound.js';
 import { t, kr, ideaText } from '../i18n.js';
 
@@ -22,17 +23,28 @@ const COMMENT = {
 };
 export { COMMENT };
 
-export function makeDesigner(G, { slot = 0 } = {}) {
+export function makeDesigner(G, { slot = 0, preset = null } = {}) {
   music('kvall');
   const s = G.save;
+  fyllFranMenyn(s);
   const old = s.menu[slot];
-  const p = old ? { name: old.name, sauce: old.sauce, cheese: old.cheese, tops: [...old.tops], price: old.price }
+  // preset (s8): ett recept ur receptboken som läggs på en ny plats
+  const src = old || preset;
+  const p = src ? { name: src.name || '', sauce: src.sauce, cheese: src.cheese, tops: [...src.tops], price: src.price || 0 }
     : { name: '', sauce: 'tomat', cheese: 'mozzarella', tops: [], price: 0 };
-  let ideas = nameIdeas(p), ideaIx = 0, named = !!old, priced = !!old;
+  let ideas = nameIdeas(p), ideaIx = 0, named = !!old || !!preset?.name, priced = !!old || !!preset?.price;
   if (!named) p.name = ideaText(ideas[0]);
   if (!priced) p.price = suggestPrice(p);
   let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas', delT = 0;
   const say = (m) => { flash = m; flashT = 2.4; };
+  // receptboken (s8): provsmakade och sparade pizzor skrivs in; ett hemligt recept ger bonus och en fanfar
+  function bokfor() {
+    const h = provad(s, p);
+    G.persist();
+    if (h) { G.st8?.('hemligt_' + h.id); }
+    return h;
+  }
+  const hemligText = (h) => t('Hemligt recept: {0}! +{1}', t(h.name), kr(HEMLIG_BONUS));
   function changed() {
     ideas = nameIdeas(p);
     if (!named) { ideaIx = 0; p.name = ideaText(ideas[0]); }
@@ -50,7 +62,9 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   function runPanel() {
     const gs = [...GROUPS].sort(() => Math.random() - 0.5).slice(0, 3);
     panel = gs.map((g, i) => ({ gid: g.id, st: starsFor(p, g.id, p.price), c: COMMENT[commentFor(p, g.id, p.price)] || '', look: tasterLook(g.id, 1 + ((Math.random() * 1e6) | 0)), at: i * 0.35 }));
-    play('chalk');
+    play('chalk'); G.st8?.('provsmak');
+    const h = bokfor();
+    if (h) { say(hemligText(h)); flashT = 4; play('fanfare'); if (!named) { p.name = t(h.name); named = true; } }
   }
 
   // ---------- veckans pizzatävling (s5, 0.7.3) ----------
@@ -298,8 +312,9 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         const ok = setMenuPizza(s, slot, p);
         if (ok === 'dup') { play('fel'); say(t('Den pizzan finns redan på menyn')); return; }
         if (ok === 'bench') { play('fel'); say(t('Menyn får ha högst {0} sorters pålägg', BENCH_TOPS)); return; }
-        G.persist(); play('buy');
-        G.goto('evening', { tab: 'meny' });
+        const h = bokfor();
+        play('buy');
+        G.goto('evening', { tab: 'meny', hemlig: h ? hemligText(h) : null });
       }
     },
     key(code) { if (code === 'Escape') { if (tav) tav = null; else G.goto('evening', { tab: 'meny' }); } },
