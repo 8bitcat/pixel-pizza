@@ -1,6 +1,6 @@
 {
-  "version": "0.6.1",
-  "title": "Lappar utan krockar",
-  "zip": "app-paket/pixelpizza-0.6.1.zip",
-  "sha256": "a0a3e18c794a631f95ab1f3e16b407df6480b19363df773a9ab7683c688bb6f0"
+  "version": "0.6.2",
+  "title": "Lokalbytet visas",
+  "zip": "app-paket/pixelpizza-0.6.2.zip",
+  "sha256": "fc46efa2dad376da20041aa63a1f97e6b2ff6217948dbd7bc7db2a309f467b1e"
 }
