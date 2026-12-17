@@ -4,7 +4,8 @@
 // Bilar kör förbi på gatan. Bakgrunden målas en gång (Pix → canvas, cachas); allt som rör sig ritas per bildruta
 // och sorteras på fötternas y, så att den som står längre fram skymmer den bakom.
 import { Pix, mix, mul, hash, bayer } from '../core/floor-pix.js';
-import { cached, boxSprite, tablePlate } from '../pizza-art.js';
+import { cached, boxSprite, tablePlate, pizzaSprite } from '../pizza-art.js';
+import { owns } from '../kop.js';
 import { drawPerson, makeLook } from '../core/people.js';
 import { WALK_SEQ } from '../walker.js';
 
@@ -313,6 +314,52 @@ function drawNeon(ctx, x, y, tm) {     // blad-skylt ut från väggen, övre vä
   ctx.globalAlpha = 1;
 }
 
+// p6 (0.8.2): Säsongspizzor – julskylten. En hängande träskylt över dörren med en pizza i tomteluva, granris med
+// blinkande kulor längs markisen och en krans på dörren. Ljuset uppe till vänster, kontur i mörkare grannton.
+const GRAN = ['#1e4a2a', '#2f6a3a', '#4a8a4a'];
+function drawJul(ctx, tm) {
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+  // granris längs markisens överkant, med kulor som blinkar i tur och ordning
+  for (let x = 152; x < 212; x++) {
+    const w = (x * 7) % 5;
+    px(x, 83, GRAN[w < 2 ? 0 : 1]); px(x, 84, GRAN[w === 3 ? 2 : 1]); if (w !== 4) px(x, 85, GRAN[0]);
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = 155 + i * 7.5 | 0, on = Math.sin(tm * 2.4 - i * 0.9) > -0.3, c = ['#e8443a', '#ffd23f', '#fff8ec', '#4a9ae8'][i % 4];
+    px(x, 86, on ? c : '#5a3a2a'); if (on) { ctx.fillStyle = 'rgba(255,220,140,.25)'; ctx.fillRect(x - 1, 85, 3, 3); }
+  }
+  // kransen på dörren (under dörrfönstret) med röd rosett
+  const kx = 222, ky = 112;
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
+    const r = Math.hypot(i, j);
+    if (r > 4.4 || r < 2.2) continue;
+    px(kx + i, ky + j, r > 3.7 ? GRAN[0] : (i + j) < 0 ? GRAN[2] : GRAN[1]);
+  }
+  for (const [i, j] of [[-3, -1], [2, -3], [3, 2], [-2, 3]]) px(kx + i, ky + j, '#e8443a');
+  ctx.fillStyle = '#c8302a'; ctx.fillRect(kx - 2, ky + 3, 5, 2); px(kx - 2, ky + 5, '#8a1a1a'); px(kx + 2, ky + 5, '#8a1a1a'); px(kx, ky + 3, '#ff8a7a');
+  // skylten: hänger i två kedjor från listen, snö på överkanten
+  const x0 = 210, y0 = 82, w = 26, h = 15;
+  ctx.fillStyle = '#2a2a32'; for (let y = 79; y < y0; y++) { if (y & 1) { px(x0 + 4, y, '#4a4a56'); px(x0 + w - 5, y, '#4a4a56'); } else { px(x0 + 4, y, '#2a2a32'); px(x0 + w - 5, y, '#2a2a32'); } }
+  ctx.fillStyle = 'rgba(10,8,20,.35)'; ctx.fillRect(x0 + 1, y0 + h, w, 1);
+  ctx.fillStyle = '#3a2214'; ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = '#8a5a30'; ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
+  ctx.fillStyle = '#a8743a'; ctx.fillRect(x0 + 1, y0 + 1, w - 2, 1); ctx.fillRect(x0 + 1, y0 + 1, 1, h - 2);
+  ctx.fillStyle = '#6a4220'; for (const yy of [y0 + 6, y0 + 11]) ctx.fillRect(x0 + 2, yy, w - 4, 1);   // brädorna
+  ctx.fillStyle = '#fff8ec'; ctx.fillRect(x0 - 1, y0 - 1, w + 2, 2); ctx.fillStyle = '#d8e4f0'; ctx.fillRect(x0 - 1, y0 + 1, w + 2, 1);
+  for (const sx of [3, 9, 15, 21]) px(x0 + sx, y0 + 2, '#fff8ec');
+  // granruskor i hörnen
+  for (const [gx, d] of [[x0 + 1, 1], [x0 + w - 2, -1]]) for (let k = 0; k < 4; k++) { px(gx + d * k, y0 + h - 2 - k, GRAN[1]); px(gx + d * k, y0 + h - 3 - k, GRAN[k & 1 ? 2 : 0]); px(gx + d * (k + 1), y0 + h - 2 - k, GRAN[0]); }
+  px(x0 + 3, y0 + h - 4, '#e8443a'); px(x0 + w - 4, y0 + h - 4, '#e8443a');
+  // pizzan i tomteluva
+  const pz = pizzaSprite({ sauce: 'tomat', cheese: 'mozzarella', tops: ['salami'], st: 3 }, 'M');
+  const pcx = x0 + (w >> 1), py = y0 + h - pz.height - 2;
+  ctx.drawImage(pz, pcx - (pz.width >> 1), py);
+  const hx = pcx - 4, hy = py - 4;   // luvan: röd kil åt höger, vit kant och tofs
+  ctx.fillStyle = '#c8302a'; ctx.fillRect(hx + 1, hy + 1, 6, 2); ctx.fillRect(hx + 3, hy, 4, 1); ctx.fillStyle = '#e8443a'; ctx.fillRect(hx + 2, hy + 1, 2, 1);
+  px(hx + 7, hy + 1, '#c8302a'); px(hx + 8, hy + 2, '#8a1a1a');
+  ctx.fillStyle = '#fff8ec'; ctx.fillRect(hx, hy + 3, 8, 1); px(hx + 9, hy + 3, '#fff8ec'); px(hx + 9, hy + 2, '#fff8ec');
+}
+
 export function makeStreet(bakerLook, inred = () => []) {
   let tm = 0, seq = 0, spawnT = 0.3, carT = rnd(2, 5), serveT = 0, serving = null;
   const peds = [], cars = [], queue = [];
@@ -425,6 +472,7 @@ export function makeStreet(bakerLook, inred = () => []) {
 
     const list = [];
     const own = inred() || [];
+    if (owns('vinter')) drawJul(ctx, tm);
     if (own.includes('skylt')) drawNeon(ctx, 208, 58, tm);
     if (own.includes('lampor')) { drawLantern(ctx, 154, 92, Math.sin(tm * 2.1) > -0.95); drawLantern(ctx, 210, 92, Math.sin(tm * 1.7 + 1) > -0.95); }
     if (own.includes('vaxter')) for (const ox of [232, 338]) list.push({ fy: 156, draw: () => drawOlive(ctx, ox, 156) });

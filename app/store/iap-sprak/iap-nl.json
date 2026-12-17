@@ -5,5 +5,6 @@
   "kassa1": ["Klein geldzakje", "1.000 kr in de kassa van je pizzeria"],
   "kassa2": ["Geldzak", "2.500 kr in de kassa van je pizzeria"],
   "kassa3": ["Kluis", "8.000 kr in de kassa van je pizzeria"],
-  "guldugn": ["Gouden oven", "Bakt 30 % sneller, 2 s extra voor aanbranden"]
+  "guldugn": ["Gouden oven", "Bakt 30 % sneller, 2 s extra voor aanbranden"],
+  "vinter": ["Seizoenspizza's", "Kersthesp, saffraan, vossenbessen + bord"]
 }

@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Rækker til pizzabageren",
     "Guldugnen": "Guldovnen",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30 % hurtigere, 2 s ekstra før den brænder",
+    "Julskinka": "Juleskinke",
+    "Saffran": "Safran",
+    "Lingon": "Tyttebær",
+    "Säsongspizzor": "Sæsonpizzaer",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Juleskinke, safran og tyttebær + et juleskilt på gaden",
+    "Extra": "Ekstra",
+    "Vinter": "Vinter",
   },
 };

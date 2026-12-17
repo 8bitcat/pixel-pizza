@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Assez pour le pizzaïolo",
     "Guldugnen": "Four doré",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Cuit 30 % plus vite, 2 s de plus avant de brûler",
+    "Julskinka": "Jambon de Noël",
+    "Saffran": "Safran",
+    "Lingon": "Airelles",
+    "Säsongspizzor": "Pizzas de saison",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Jambon, safran, airelles + déco de Noël",
+    "Extra": "Extra",
+    "Vinter": "Hiver",
   },
 };

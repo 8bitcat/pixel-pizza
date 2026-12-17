@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846673422';   // Pizzeria Tycoon: Pixel Pizza
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden pizza peel (cosmetic). Gourmet Toppings: four extra toppings in the pizza designer (Menu > New pizza > Gourmet) and at the wholesaler. More Menu Slots: +2 pizzas on the menu in every location. Golden Oven: the oven bakes 30% faster and pizzas take 2 extra seconds to burn; the oven gets gold trim (play a day to see it). Cash bags add in-game cash (kr) to the current game. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
+const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden pizza peel (cosmetic). Gourmet Toppings: four extra toppings in the pizza designer (Menu > New pizza > Gourmet) and at the wholesaler. More Menu Slots: +2 pizzas on the menu in every location. Golden Oven: the oven bakes 30% faster and pizzas take 2 extra seconds to burn; the oven gets gold trim (play a day to see it). Seasonal Pizzas: three winter toppings (Xmas ham, saffron, lingonberries) in the pizza designer (Menu > New pizza > Extra) and at the wholesaler, plus a Christmas sign, garland and wreath on the start screen street. Cash bags add in-game cash (kr) to the current game. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -52,6 +52,9 @@ const PRODUKTER = [
   // p5 (0.8.1): Guldugnen, eget inskick efter 1.2 (köp kan skickas in utan appversion när appen redan är ute)
   { sku: PFX + 'guldugn', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
     'en-US': ['Golden Oven', 'Bakes 30% faster, 2 s more before burning'], sv: ['Guldugnen', 'Gräddar 30 % fortare, 2 s extra innan bränt'] } },
+  // p6 (0.8.2): Säsongspizzor, eget inskick
+  { sku: PFX + 'vinter', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Seasonal Pizzas', 'Xmas ham, saffron, lingonberries + Xmas sign'], sv: ['Säsongspizzor', 'Julskinka, saffran, lingon + julskylt'] } },
   { sku: PFX + 'kassa1', typ: 'CONSUMABLE', usd: 1.99, loc: {
     'en-US': ['Small Cash Bag', '1,000 kr in your pizzeria cash'], sv: ['Liten kassapåse', '1 000 kr i pizzerians kassa'] } },
   { sku: PFX + 'kassa2', typ: 'CONSUMABLE', usd: 3.99, loc: {

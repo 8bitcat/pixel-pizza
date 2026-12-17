@@ -5,5 +5,6 @@
   "kassa1": ["Sacchetto piccolo", "1.000 kr nella cassa della pizzeria"],
   "kassa2": ["Sacchetto", "2.500 kr nella cassa della pizzeria"],
   "kassa3": ["La cassaforte", "8.000 kr nella cassa della pizzeria"],
-  "guldugn": ["Forno d'oro", "Cuoce il 30 % più veloce, 2 s in più"]
+  "guldugn": ["Forno d'oro", "Cuoce il 30 % più veloce, 2 s in più"],
+  "vinter": ["Pizze di stagione", "Prosciutto, zafferano, mirtilli + insegna"]
 }

@@ -6,7 +6,7 @@ import { personSprite, makeLook } from '../core/people.js';
 import { BIG, SMALL, textW } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, CHALK_DIM, GOLD, INK, TOMATO, dim, chalkboard, meter } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon, bubble, ICON } from '../pizza-art.js';
-import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
+import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, VINTER_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
 import { setMenuPizza, removeMenuPizza } from '../state.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas, contestParts, veckaAv, temaAv, veckanSlut } from '../taste.js';
@@ -218,21 +218,25 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       txt(ctx, t('Pålägg ({0}/{1})', p.tops.length, MAX_TOPS), 166, 77, '#3a2414');
       // två sidor pålägg: de vanliga och gourmetpåläggen (köp i appen); de låsta öppnar butiken
       btn(ctx, 'page:bas', 262, 74, 56, 12, t('Vanliga'), { style: 'dark', font: SMALL, sel: page === 'bas' });
-      btn(ctx, 'page:gourmet', 322, 74, 56, 12, t('Gourmet'), { style: 'dark', font: SMALL, sel: page === 'gourmet', icon: owns('gourmet') ? null : ICONS.lock });
+      // p6 (0.8.2): andra fliken heter Extra och har gourmetpåläggen på första raden och vinterpåläggen på andra.
+      // Ett låst pålägg är en papperslapp med ett hänglås i hörnet; den öppnar butiken.
+      const lasta = !owns('gourmet') && !owns('vinter');
+      btn(ctx, 'page:gourmet', 322, 74, 56, 12, t('Extra'), { style: 'dark', font: SMALL, sel: page === 'gourmet', icon: lasta ? ICONS.lock : null });
+      const topChip = (id, x, y) => {
+        const on = p.tops.includes(id);
+        chip(ctx, 'top:' + id, x, y, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
+      };
       if (page === 'bas') {
-        BASE_TOPS.forEach((id, i) => {
-          const on = p.tops.includes(id);
-          chip(ctx, 'top:' + id, 166 + (i % 4) * 54, 89 + (i >> 2) * 15, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
-        });
-      } else if (owns('gourmet')) {
-        GOURMET_TOPS.forEach((id, i) => {
-          const on = p.tops.includes(id);
-          chip(ctx, 'top:' + id, 166 + (i % 4) * 54, 89, 51, 14, fit(t(ING[id].name), 32), on, { data: id, icon: ingIcon(id), disabled: !on && p.tops.length >= MAX_TOPS });
-        });
-        txt(ctx, t('Bänken rymmer {0} sorters pålägg', BENCH_TOPS), 166, 107, '#4a2e18');
+        BASE_TOPS.forEach((id, i) => topChip(id, 166 + (i % 4) * 54, 89 + (i >> 2) * 15));
       } else {
-        GOURMET_TOPS.forEach((id, i) => btn(ctx, 'golock', 166 + (i % 4) * 54, 89, 51, 14, fit(t(ING[id].name), 32), { style: 'paper', font: SMALL, icon: ingIcon(id) }));
-        btn(ctx, 'golock', 166, 104, 212, 14, t('Lås upp i butiken'), { style: 'tomato', font: SMALL, icon: ICONS.lock });
+        [GOURMET_TOPS, VINTER_TOPS].forEach((rad, r) => rad.forEach((id, i) => {
+          const x = 166 + (i % 4) * 54, y = 89 + r * 15;
+          if (owns(ING[id].pack)) { topChip(id, x, y); return; }
+          btn(ctx, 'golock', x, y, 51, 14, fit(t(ING[id].name), 32), { style: 'paper', font: SMALL, icon: ingIcon(id), data: ING[id].pack });
+          ctx.drawImage(ICONS.lock, x + 51 - ICONS.lock.width + 2, y - 3);
+        }));
+        // fjärde platsen på vinterraden: «Vinter» som etikett
+        txt(ctx, fit(t('Vinter'), 40), 166 + 3 * 54 + 25, 93 + 15, '#2a5a8a', { align: 'center' });
       }
       // betyget per kundgrupp eller provpanelen
       if (!panel) {

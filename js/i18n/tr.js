@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Pizzacı için yeter",
     "Guldugnen": "Altın Fırın",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "%30 daha hızlı, yanmadan önce +2 sn",
+    "Julskinka": "Yılbaşı jambonu",
+    "Saffran": "Safran",
+    "Lingon": "Kırmızı yaban mersini",
+    "Säsongspizzor": "Mevsim pizzaları",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Jambon, safran, yaban mersini + tabela",
+    "Extra": "Ekstra",
+    "Vinter": "Kış",
   },
 };

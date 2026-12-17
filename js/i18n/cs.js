@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Stačí na pizzaře",
     "Guldugnen": "Zlatá pec",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Peče o 30 % rychleji, 2 s navíc před spálením",
+    "Julskinka": "Vánoční šunka",
+    "Saffran": "Šafrán",
+    "Lingon": "Brusinky",
+    "Säsongspizzor": "Sezónní pizzy",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Vánoční šunka, šafrán a brusinky + vánoční cedule",
+    "Extra": "Extra",
+    "Vinter": "Zima",
   },
 };

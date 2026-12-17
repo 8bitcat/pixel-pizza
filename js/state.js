@@ -123,7 +123,7 @@ export function benchTops(s) {
   const out = BASE_TOPS.slice(0, BENCH_TOPS);
   for (const t of used) {
     if (out.includes(t)) continue;
-    for (let i = out.length - 1; i >= 0; i--) if (!used.has(out[i]) && !ING[out[i]].gourmet) { out[i] = t; break; }
+    for (let i = out.length - 1; i >= 0; i--) if (!used.has(out[i]) && !ING[out[i]].pack) { out[i] = t; break; }
   }
   return out;
 }

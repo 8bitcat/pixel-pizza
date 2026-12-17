@@ -5,5 +5,6 @@
   "kassa1": ["Mała sakiewka", "1 000 kr w kasie twojej pizzerii"],
   "kassa2": ["Sakiewka", "2 500 kr w kasie twojej pizzerii"],
   "kassa3": ["Sejf", "8 000 kr w kasie twojej pizzerii"],
-  "guldugn": ["Złoty piec", "30 % szybciej, 2 s więcej przed spaleniem"]
+  "guldugn": ["Złoty piec", "30 % szybciej, 2 s więcej przed spaleniem"],
+  "vinter": ["Pizze sezonowe", "Szynka, szafran, borówki + szyld"]
 }

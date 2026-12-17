@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Reicht für den Pizzabäcker",
     "Guldugnen": "Goldofen",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Backt 30 % schneller, 2 s mehr bevor es verbrennt",
+    "Julskinka": "Weihnachtsschinken",
+    "Saffran": "Safran",
+    "Lingon": "Preiselbeeren",
+    "Säsongspizzor": "Saisonpizzen",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Schinken, Safran, Preiselbeeren + Weihnachtsdeko",
+    "Extra": "Extra",
+    "Vinter": "Winter",
   },
 };

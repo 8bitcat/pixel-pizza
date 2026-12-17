@@ -170,15 +170,21 @@ export function makeEvening(G, opts = {}) {
     txt(ctx, t('{0} portioner per förpackning', PACK), X0 + 100, Y0 + 6, CHALK_DIM);
     const used = menuIngredients(s);
     // gourmetpåläggen (köp i appen) står bara här när de är köpta; då blir raderna tätare (9 per kolumn)
-    const list = INGREDIENTS.filter((ing) => !ing.gourmet || owns('gourmet') || s.stock[ing.id] > 0);
-    const per = Math.ceil(list.length / 2), rh = per > 7 ? 16 : 21, bh = per > 7 ? 14 : 16;
+    const list = INGREDIENTS.filter((ing) => !ing.pack || owns(ing.pack) || s.stock[ing.id] > 0);   // p6: vinterpåläggen likadant
+    // p6: med båda paketen (fler än tio rader per kolumn) blir varje råvara en rad: namn, lagret som tal och knappen
+    const per = Math.ceil(list.length / 2), tat = per > 10, rh = tat ? 12 : per > 7 ? 16 : 21, bh = tat ? 11 : per > 7 ? 14 : 16;
     list.forEach((ing, i) => {
       const col = i < per ? 0 : 1, row = i % per, x = X0 + 2 + col * 140, y = Y0 + 18 + row * rh;
       const on = used.has(ing.id);
-      ctx.drawImage(ingIcon(ing.id), x, y + 1);
-      txt(ctx, fit(t(ing.name), 70), x + 15, y + 1, on ? '#fff4c0' : CHALK_DIM);
-      const n = s.stock[ing.id];
-      txt(ctx, t('I lager {0}', n), x + 15, y + 9, n <= 0 ? '#ff6a6a' : on && n < 6 ? GOLD : CHALK_DIM);
+      const n = s.stock[ing.id], ncol = n <= 0 ? '#ff6a6a' : on && n < 6 ? GOLD : CHALK_DIM;
+      ctx.drawImage(ingIcon(ing.id), x, tat ? y + 2 : y + 1);
+      if (tat) {
+        txt(ctx, fit(t(ing.name), 52), x + 15, y + 3, on ? '#fff4c0' : CHALK_DIM);
+        txt(ctx, String(n), x + 84, y + 3, ncol, { align: 'right' });
+      } else {
+        txt(ctx, fit(t(ing.name), 70), x + 15, y + 1, on ? '#fff4c0' : CHALK_DIM);
+        txt(ctx, t('I lager {0}', n), x + 15, y + 9, ncol);
+      }
       const pr = packPrice(ing.id);
       btn(ctx, 'buy:' + ing.id, x + 88, y, 46, bh, '+' + PACK + ' ' + kr(pr), { style: 'paper', font: SMALL, disabled: s.cash < pr, data: ing.id });
     });
@@ -378,7 +384,7 @@ export function makeEvening(G, opts = {}) {
   }
   // ett recept ur boken till en ny plats på menyn (designern öppnas med receptet)
   function bokTillMenyn(pz) {
-    if (pz.tops.some((id) => ING[id].gourmet) && !owns('gourmet')) { G.openShop?.('receptbok'); return; }
+    if (pz.tops.some((id) => ING[id].pack && !owns(ING[id].pack))) { G.openShop?.('receptbok'); return; }
     if (s.menu.length >= menuSlots(s)) { overlay = null; play('fel'); say(t('Menyn är full: byt ut en pizza med Ändra')); return; }
     play('click');
     G.goto('designer', { slot: s.menu.length, preset: pz });

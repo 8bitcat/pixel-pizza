@@ -45,6 +45,10 @@ export const TOPS = [
   { id: 'nduja', pal: { a: 0xff8a52, b: 0xd8441e, c: 0x8a2010 }, big: ['.a.', 'bbc'], mid: ['ab', 'bc'], tiny: ['b'], bin: 0xb03418 },
   { id: 'rucola', pal: { a: 0x9ad860, b: 0x4c9a2a, c: 0x2a5e18 }, big: ['a.b', 'bbc'], mid: ['ab', 'c.'], tiny: ['b'], bin: 0x3c7a22 },
   { id: 'fikon', pal: { a: 0xf4a8b8, b: 0xa83a6a, c: 0x5a1a3c }, big: ['bab', '.c.'], mid: ['ab', 'c.'], tiny: ['b'], bin: 0x7a2a52 },
+  // vinterpåläggen (p6): julskinka (skivor med senapsglaserad kant), saffran (orange trådar), lingon (små röda bär)
+  { id: 'julskinka', pal: { a: 0xf2a08a, b: 0xc8584a, c: 0x7a2a20, g: 0xe0a83a }, big: ['ggb', 'abc'], mid: ['gb', 'bc'], tiny: ['b'], bin: 0xa84a3a },
+  { id: 'saffran', pal: { a: 0xffc050, b: 0xf07a14, c: 0xb04a0a }, big: ['a.b', '.bc'], mid: ['ab', '.c'], tiny: ['b'], bin: 0xe0801c },
+  { id: 'lingon', pal: { a: 0xff9a9a, b: 0xd8202a, c: 0x7a0a14 }, big: ['ab.', '.bc'], mid: ['ab'], tiny: ['b'], bin: 0xb01a24 },
 ];
 export const TOP_IX = Object.fromEntries(TOPS.map((tp, i) => [tp.id, i]));
 export const SIZES = {

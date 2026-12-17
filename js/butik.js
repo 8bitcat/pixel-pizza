@@ -5,7 +5,7 @@
 import { ui, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
 import { grid, gset, outlined, gCanvas, cached, ingIcon, spadeSprite } from './pizza-art.js';
 import { PRODUCTS, ORDER, owns, starterSynlig, erbjudAktivt, erbjudKvar, klocka } from './kop.js';
-import { GOURMET_TOPS } from './data.js';
+import { GOURMET_TOPS, VINTER_TOPS } from './data.js';
 import { buy, restore, priceText, canBuy, finns } from './shop.js';
 import { play } from './sound.js';
 import { t, kr } from './i18n.js';
@@ -31,6 +31,9 @@ const SAFE_PAL = { a: 0x2a2e36, b: 0x8a94a4, c: 0x6a7484, d: 0x4a525e, e: 0xd8dc
 const COINS = ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'];
 const COIN_PAL = { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a };
 
+// p6: en liten gran med stjärna (Säsongspizzor)
+const GRANI = ['..a..', '..b..', '.bcb.', '..b..', '.bcbb', 'bbcbb', '.bbcb', 'bbbbb', '..d..'];
+const GRANI_PAL = { a: 0xffd23f, b: 0x2f6a3a, c: 0x4a9a4a, d: 0x6a4220 };
 // p5: Guldugnen – en liten stenugn med guldvalv och eld i munnen
 const UGN = [
   '.....aaaaa.....', '...aabbbbbaa...', '..abbbcbbbbba..', '.abbbbbbbbbbba.', '.abbbggggbbbba.', 'abbbgffffgbbbba',
@@ -55,6 +58,9 @@ export function drawIcon(ctx, k, cx, cy) {
   } else if (k === 'guldugn') {
     at(mapIcon('guldugn', UGN, UGN_PAL), 0, 0);
     at(coin, 11, -6);
+  } else if (k === 'vinter') {   // p6: vinterpåläggen och en liten gran med stjärna
+    VINTER_TOPS.forEach((id, i) => at(ingIcon(id), -14 + i * 13, (i & 1) ? 2 : -1));
+    at(mapIcon('gran', GRANI, GRANI_PAL), 22, -2);
   } else if (k === 'kassa1') at(mapIcon('pase1', BAG, BAG_PAL), 0, 0);
   else if (k === 'kassa2') { at(mapIcon('pase1', BAG, BAG_PAL), -7, 1); at(mapIcon('pase2', BIGBAG, BAG_PAL), 5, -1); }
   else if (k === 'kassa3') { at(mapIcon('skap', SAFE, SAFE_PAL), -4, 0); at(coin, 12, 5); at(coin, 15, 1); }
@@ -126,7 +132,7 @@ export function makeButik(G) {
       };
       rest.forEach((k, i) => {
         const p = PRODUCTS[k], cx = x + 10 + (i % perRow) * (cw + gap), cy = ry + ((i / perRow) | 0) * (ch + 4);
-        card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' || k === 'starter' || k === 'guldugn' ? 0xfbf0d8 : 0xfbf6ea });
+        card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' || k === 'starter' || k === 'guldugn' || k === 'vinter' ? 0xfbf0d8 : 0xfbf6ea });
         drawIcon(ctx, k, cx + (cw >> 1), cy + iy);
         const nm = wrap(t(p.name), cw - 6).slice(0, 2);
         nm.forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + ny + j * 7, '#9e1b22', { align: 'center' }));

@@ -27,13 +27,20 @@ export const INGREDIENTS = [
   { id: 'nduja', kind: 'top', name: 'Nduja', cost: 9, taste: [0, 1.2, 2, 1.6, 0], gourmet: true },
   { id: 'rucola', kind: 'top', name: 'Ruccola', cost: 4, taste: [0, 0.2, 0.6, 0, 2], gourmet: true },
   { id: 'fikon', kind: 'top', name: 'Fikon', cost: 8, taste: [1.8, 0, 0, 0.2, 0.8], gourmet: true },
+  // Säsongspizzor (köpet «vinter», p6 0.8.2): vinterpålägg, på samma sätt som gourmetpåläggen
+  { id: 'julskinka', kind: 'top', name: 'Julskinka', cost: 9, taste: [0.6, 1.4, 0.2, 1, 0], pack: 'vinter' },
+  { id: 'saffran', kind: 'top', name: 'Saffran', cost: 12, taste: [0.6, 0.2, 0.4, 0, 0.8], pack: 'vinter' },
+  { id: 'lingon', kind: 'top', name: 'Lingon', cost: 5, taste: [1.4, 0, 0, 0, 1.4], pack: 'vinter' },
 ];
+// köpet som låser upp en råvara (null = finns från start). Köpets nyckel i kop.js är samma som paketets namn.
+for (const i of INGREDIENTS) i.pack ||= i.gourmet ? 'gourmet' : null;
 export const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
 export const SAUCES = ['tomat', 'vit', 'bbq'];          // + null = ingen sås
 export const CHEESES = ['mozzarella', 'cheddar'];       // + null = ingen ost
 export const TOPPINGS = INGREDIENTS.filter((i) => i.kind === 'top').map((i) => i.id);
-export const BASE_TOPS = TOPPINGS.filter((id) => !ING[id].gourmet);       // de åtta på bänken från start
-export const GOURMET_TOPS = TOPPINGS.filter((id) => ING[id].gourmet);
+export const BASE_TOPS = TOPPINGS.filter((id) => !ING[id].pack);          // de åtta på bänken från start
+export const GOURMET_TOPS = TOPPINGS.filter((id) => ING[id].pack === 'gourmet');
+export const VINTER_TOPS = TOPPINGS.filter((id) => ING[id].pack === 'vinter');
 export const BENCH_TOPS = 8;                             // bänken rymmer åtta sorters pålägg
 export const MAX_TOPS = 5;
 export const PACK = 10;                                  // grossisten säljer tio portioner i taget

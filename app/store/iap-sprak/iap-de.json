@@ -5,5 +5,6 @@
   "kassa1": ["Kleiner Geldbeutel", "1.000 kr in deiner Pizzeriakasse"],
   "kassa2": ["Geldbeutel", "2.500 kr in deiner Pizzeriakasse"],
   "kassa3": ["Tresor", "8.000 kr in deiner Pizzeriakasse"],
-  "guldugn": ["Goldofen", "30 % schneller, 2 s mehr bis es verbrennt"]
+  "guldugn": ["Goldofen", "30 % schneller, 2 s mehr bis es verbrennt"],
+  "vinter": ["Saisonpizzen", "Schinken, Safran, Preiselbeeren + Deko"]
 }

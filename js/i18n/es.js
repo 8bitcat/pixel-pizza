@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Alcanza para el pizzero",
     "Guldugnen": "Horno dorado",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Hornea un 30 % más rápido, 2 s más antes de quemarse",
+    "Julskinka": "Jamón navideño",
+    "Saffran": "Azafrán",
+    "Lingon": "Arándano rojo",
+    "Säsongspizzor": "Pizzas de temporada",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Jamón, azafrán, arándano + adorno navideño",
+    "Extra": "Extra",
+    "Vinter": "Invierno",
   },
 };

@@ -561,4 +561,12 @@ export const EN = {
   // p5 Guldugnen
   'Guldugnen': 'Golden Oven',
   'Gräddar 30 % fortare och ger 2 s extra innan det bränns': 'Bakes 30% faster with 2 s extra before it burns',
+  // p6 Säsongspizzor
+  'Julskinka': 'Xmas ham',
+  'Saffran': 'Saffron',
+  'Lingon': 'Lingonberries',
+  'Säsongspizzor': 'Seasonal Pizzas',
+  'Julskinka, saffran och lingon + en julskylt på gatan': 'Xmas ham, saffron, lingonberries + Xmas sign',
+  'Extra': 'Extra',
+  'Vinter': 'Winter',
 };

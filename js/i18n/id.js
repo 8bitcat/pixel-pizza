@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Cukup untuk pembuat pizza",
     "Guldugnen": "Oven Emas",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30% lebih cepat, +2 dtk sebelum gosong",
+    "Julskinka": "Ham Natal",
+    "Saffran": "Saffron",
+    "Lingon": "Lingonberry",
+    "Säsongspizzor": "Pizza Musiman",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Ham Natal, saffron dan lingonberry + papan Natal",
+    "Extra": "Ekstra",
+    "Vinter": "Musim dingin",
   },
 };

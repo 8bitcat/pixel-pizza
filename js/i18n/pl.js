@@ -568,5 +568,12 @@ export default {
     "Räcker till pizzabagaren": "Wystarczy na pizzera",
     "Guldugnen": "Złoty piec",
     "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30 % szybciej, 2 s więcej przed spaleniem",
+    "Julskinka": "Szynka świąteczna",
+    "Saffran": "Szafran",
+    "Lingon": "Borówki",
+    "Säsongspizzor": "Pizze sezonowe",
+    "Julskinka, saffran och lingon + en julskylt på gatan": "Szynka, szafran i borówki + świąteczny szyld",
+    "Extra": "Ekstra",
+    "Vinter": "Zima",
   },
 };

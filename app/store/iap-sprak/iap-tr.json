@@ -5,5 +5,6 @@
   "kassa1": ["Küçük para kesesi", "Pizzacının kasasına 1.000 kr"],
   "kassa2": ["Para kesesi", "Pizzacının kasasına 2.500 kr"],
   "kassa3": ["Çelik kasa", "Pizzacının kasasına 8.000 kr"],
-  "guldugn": ["Altın Fırın", "%30 daha hızlı, yanmadan önce +2 sn"]
+  "guldugn": ["Altın Fırın", "%30 daha hızlı, yanmadan önce +2 sn"],
+  "vinter": ["Mevsim pizzaları", "Jambon, safran, yaban mersini + tabela"]
 }
