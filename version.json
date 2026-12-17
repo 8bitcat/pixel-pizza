@@ -1,6 +1,6 @@
 {
-  "version": "0.5.3",
-  "title": "Ändra på menykorten",
-  "zip": "app-paket/pixelpizza-0.5.3.zip",
-  "sha256": "8d707c529087bb0412f2bef057309f6d0f4b14bbcc548dd4d2471941e5bc91a4"
+  "version": "0.5.4",
+  "title": "Verkstadens flikar på egen rad",
+  "zip": "app-paket/pixelpizza-0.5.4.zip",
+  "sha256": "e70a04a9f5f6f60de2516ea3084dcd435f19b649849cc66863751dde4db256f0"
 }
