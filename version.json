@@ -1,6 +1,6 @@
 {
-  "version": "0.5.5",
-  "title": "Större bild på Plus och Pro Max",
-  "zip": "app-paket/pixelpizza-0.5.5.zip",
-  "sha256": "f51b43a6034e49f180371adc8c080acaa417651c97f92cfd2400c5d4dfc0f36b"
+  "version": "0.5.6",
+  "title": "Butiken: startpaketet först",
+  "zip": "app-paket/pixelpizza-0.5.6.zip",
+  "sha256": "2df7da9c0299f292a6a88ade2e701b8e30ffc7262944c085241dace2e7deec75"
 }
