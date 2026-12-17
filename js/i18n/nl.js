@@ -404,5 +404,9 @@ export default {
     "Bra jobbat!": "Goed gedaan!",
     "Nu öppnar vi på riktigt. Klockan går!": "Nu gaan we echt open. De klok loopt!",
     "Två fel i rad: pilen hjälper dig en stund": "Twee fouten op rij: de pijl helpt je even",
+    "Sista beställningen!": "Laatste bestelling!",
+    "Sista beställningen": "Laatste bestelling",
+    "Inga nya gäster. Vi stänger om 20 sekunder": "Geen nieuwe gasten. We sluiten over 20 seconden",
+    "Stängt: de som beställt får sin pizza": "Gesloten: wie besteld heeft, krijgt zijn pizza",
   },
 };

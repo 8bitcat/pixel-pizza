@@ -382,4 +382,9 @@ export const EN = {
   'Nu öppnar vi på riktigt. Klockan går!': 'Now we open for real. The clock is running!',
   // m14 hjälp efter två fel (0.5.10)
   'Två fel i rad: pilen hjälper dig en stund': 'Two mistakes in a row: the arrow will help for a while',
+  // m17 sista beställningen (0.5.12)
+  'Sista beställningen!': 'Last orders!',
+  'Sista beställningen': 'Last orders',
+  'Inga nya gäster. Vi stänger om 20 sekunder': 'No new guests. We close in 20 seconds',
+  'Stängt: de som beställt får sin pizza': 'Closed: those who ordered get their pizza',
 };

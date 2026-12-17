@@ -27,6 +27,7 @@ import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM
 // namnet (högst BUBBLE_W med ramen); BUBBLE_W används också för gångytan som bubblorna vid sidan tar.
 const BUBBLE_W = 50, BUBBLE_H = 21, SIDE_BUBBLE_Y = 28, BUB_IH = 19;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
+const OVERTIME = 40;     // m17 (0.5.12): så länge de som redan beställt får vänta på sin pizza efter 14:00
 const WHY = { wrong: 'Fel pizza!', burnt: 'Bränd! Halva priset', pale: 'Blek! Halva priset' };
 
 export const BAKER_LOOK = (() => {
@@ -125,7 +126,7 @@ export function makeDay(G, opts = {}) {
   // av och på med knappen Guide. Menytavlan öppnar receptkortet (alla pizzorna och vad som finns på dem).
   // «Visa guiden igen» i Meny (0.5.0) sätter s.guideAgain: då kommer guiden tillbaka vilken dag det än är.
   const tutQ = (s.day === 1 || s.guideAgain) && !s.guideDone && !G.noGuide && !gast ? menu.slice(0, 3).map((m, i) => ({ wish: i, take: i === 1 })) : [];
-  let doneCard = 0;
+  let doneCard = 0, lastSign = 0, lastShown = false, overtime = false, noOvertime = false;
   let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutSpawned = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
@@ -904,6 +905,24 @@ export function makeDay(G, opts = {}) {
     }
   }
   // pausrutan (0.5.0): Fortsätt, receptkortet, butiken, ljud, sorl och Till start (dagen börjar om från morgonen)
+  function drawLastOrder(ctx) {
+    if (lastSign > 0) {
+      const a = Math.min(1, lastSign / 0.4, (3.2 - lastSign) / 0.2), w = 220, h = 38, x = (FW - w) >> 1, y = 24;
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.drawImage(chalkboard(w, h), x, y);
+      txt(ctx, t('Sista beställningen!'), FW >> 1, y + 7, GOLD, { font: UBIG, align: 'center', shadow: '#3a2a10' });
+      txt(ctx, fit(t('Inga nya gäster. Vi stänger om 20 sekunder'), w - 12), FW >> 1, y + 23, '#f4dca0', { align: 'center' });
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (!lastShown) return;
+    // en liten skylt under remsan tills dagen är slut
+    const l = overtime ? t('Stängt: de som beställt får sin pizza') : t('Sista beställningen');
+    const w = textW(SMALL, l) + 10, x = (FW - w) >> 1, y = 21;
+    ctx.fillStyle = '#17151a'; ctx.fillRect(x, y, w, 11);
+    ctx.fillStyle = overtime ? '#7a1a22' : '#5a3a10'; ctx.fillRect(x + 1, y + 1, w - 2, 9);
+    ctxText(ctx, SMALL, l, x + 5, y + 3, overtime && (tm * 2 | 0) % 2 ? '#ffffff' : '#ffd23f');
+  }
   function drawDoneCard(ctx) {
     const a = Math.min(1, doneCard / 0.4, (3.4 - doneCard) / 0.2), w = 220, h = 38, x = (FW - w) >> 1, y = 24;
     ctx.globalAlpha = Math.max(0, a);
@@ -946,7 +965,14 @@ export function makeDay(G, opts = {}) {
       if (doneCard > 0) doneCard -= dt;
       if (tut) { tutT += dt; if (tutNext > 0) { tutNext -= dt; if (tutNext <= 0) spawnTut(false); } }
       if (outOfStockT > 0) outOfStockT -= dt;
-      if (dayT() >= DAY_SECONDS) {
+      // m17: skylten «Sista beställningen» 20 s före stängning
+      if (!lastShown && !tut && dayT() > DAY_SECONDS - LAST_ORDER) { lastShown = true; if (dayT() < DAY_SECONDS - 5) { lastSign = 3.2; play('bell'); } }
+      if (lastSign > 0) lastSign -= dt;
+      // efter 14:00 får gästerna som redan beställt vänta på sin pizza (bara när man bakar själv)
+      const waiting = customers.some((k) => k.state === 'sit' || k.state === 'walk');
+      if (dayT() >= DAY_SECONDS && waiting && !noOvertime && !others.length && !gast && !demo && dayT() < DAY_SECONDS + OVERTIME) {
+        if (!overtime) { overtime = true; lastSign = 0; play('bell'); G.st8?.('overtid'); }
+      } else if (dayT() >= DAY_SECONDS) {
         closing = true;
         // gäster som satt kvar när det stängde räknas för sig – de gick inte hem av sig själva
         for (const k of customers) if (k.state === 'sit' || k.state === 'walk') { res.closed++; leave(k); }
@@ -1124,6 +1150,7 @@ export function makeDay(G, opts = {}) {
       if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
       drawCoins(ctx, pz ? 357 : 380);
       if (doneCard > 0) drawDoneCard(ctx);
+      if (!closing && !card) drawLastOrder(ctx);
       for (const p of cashPops) {
         const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
         ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
@@ -1474,7 +1501,7 @@ export function makeDay(G, opts = {}) {
     forceBench(i = 0, nTops = 99) { const r = menu[i]; bench = { sauce: r.sauce, cheese: r.cheese, tops: r.tops.slice(0, nTops), bake: 0 }; },
     forceCarry(i = 0, on = 'tallrik') { const r = menu[i]; carry = { pz: { ...perfect(r), bake: 6, st: undefined, okT: 4, burnT: 9 }, on, mark: i + 1 }; },
     place(x, y, dir = 'down') { walker.stop(); walker.px = x; walker.py = y; walker.dir = dir; },
-    finishNow() { tm = DAY_SECONDS + tutT; },
+    finishNow() { noOvertime = true; tm = DAY_SECONDS + tutT; }, overtime: () => overtime, lastSign: () => lastSign,
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
     get paused() { return paused; }, cashIn: (n, x, y, tip) => { res.tips += n; cashIn(n, x, y, tip); }, coins: () => coins.length, shownCash: () => Math.floor(shownCash), earned: () => earned(),

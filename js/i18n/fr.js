@@ -404,5 +404,9 @@ export default {
     "Bra jobbat!": "Bravo !",
     "Nu öppnar vi på riktigt. Klockan går!": "On ouvre pour de vrai. L'horloge tourne !",
     "Två fel i rad: pilen hjälper dig en stund": "Deux erreurs d'affilée : la flèche t'aide un moment",
+    "Sista beställningen!": "Dernière commande !",
+    "Sista beställningen": "Dernière commande",
+    "Inga nya gäster. Vi stänger om 20 sekunder": "Plus de clients. On ferme dans 20 secondes",
+    "Stängt: de som beställt får sin pizza": "Fermé : ceux qui ont commandé sont servis",
   },
 };

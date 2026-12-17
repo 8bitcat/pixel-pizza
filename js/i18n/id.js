@@ -404,5 +404,9 @@ export default {
     "Bra jobbat!": "Kerja bagus!",
     "Nu öppnar vi på riktigt. Klockan går!": "Sekarang kita buka sungguhan. Jam berjalan!",
     "Två fel i rad: pilen hjälper dig en stund": "Dua kesalahan beruntun: panah membantu sebentar",
+    "Sista beställningen!": "Pesanan terakhir!",
+    "Sista beställningen": "Pesanan terakhir",
+    "Inga nya gäster. Vi stänger om 20 sekunder": "Tidak ada tamu baru. Tutup dalam 20 detik",
+    "Stängt: de som beställt får sin pizza": "Tutup: yang sudah pesan tetap dapat pizza",
   },
 };

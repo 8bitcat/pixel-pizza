@@ -404,5 +404,9 @@ export default {
     "Bra jobbat!": "Aferin!",
     "Nu öppnar vi på riktigt. Klockan går!": "Şimdi gerçekten açıyoruz. Saat işliyor!",
     "Två fel i rad: pilen hjälper dig en stund": "Üst üste iki hata: ok bir süre yardım edecek",
+    "Sista beställningen!": "Son siparişler!",
+    "Sista beställningen": "Son siparişler",
+    "Inga nya gäster. Vi stänger om 20 sekunder": "Yeni müşteri yok. 20 saniye sonra kapanıyoruz",
+    "Stängt: de som beställt får sin pizza": "Kapalı: sipariş verenler pizzasını alacak",
   },
 };

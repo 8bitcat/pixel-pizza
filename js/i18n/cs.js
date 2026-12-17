@@ -404,5 +404,9 @@ export default {
     "Bra jobbat!": "Výborně!",
     "Nu öppnar vi på riktigt. Klockan går!": "Teď otevíráme naostro. Hodiny běží!",
     "Två fel i rad: pilen hjälper dig en stund": "Dvě chyby za sebou: šipka chvíli pomůže",
+    "Sista beställningen!": "Poslední objednávky!",
+    "Sista beställningen": "Poslední objednávky",
+    "Inga nya gäster. Vi stänger om 20 sekunder": "Žádní noví hosté. Zavíráme za 20 sekund",
+    "Stängt: de som beställt får sin pizza": "Zavřeno: kdo objednal, dostane pizzu",
   },
 };
