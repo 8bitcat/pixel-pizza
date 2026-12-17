@@ -1,6 +1,6 @@
 {
-  "version": "0.6.5",
-  "title": "Glada gäster och stjärnregn",
-  "zip": "app-paket/pixelpizza-0.6.5.zip",
-  "sha256": "17c8ca5572c5c973665de075bd8620eb55b6ab425061a1f1768a2154362ed1c9"
+  "version": "0.7.0",
+  "title": "Trattorian",
+  "zip": "app-paket/pixelpizza-0.7.0.zip",
+  "sha256": "52cec166694b04e6aac1cfbf40139dbaddf138d5bf49288d64b3575ce38e9094"
 }
