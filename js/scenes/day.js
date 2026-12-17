@@ -728,8 +728,8 @@ export function makeDay(G, opts = {}) {
         return k.take ? { x: PASS.boxes, y: 59, msg: t('Ta med: packa den i en kartong'), lbl: t('Kartong') } : { x: PASS.plates, y: 59, msg: t('Äter här: lägg den på en tallrik'), lbl: t('Tallrik') };
       }
       if (kindOf(pz) !== k.wish) return trashT2(t('Fel pizza: släng den'));
-      const [bx0, by0, bx1] = bubbleRect(k);
-      return { x: (bx0 + bx1) >> 1, y: by0 - 1, msg: t('Ge pizzan till gästen'), lbl: t('Servera!') };
+      const [bx0, by0, bx1, by1] = bubbleRect(k);
+      return { x: (bx0 + bx1) >> 1, y: by0 - 1, below: by1, msg: t('Ge pizzan till gästen'), lbl: t('Servera!') };
     }
     // en gyllene eller bränd pizza i ugnen går före allt annat (annars bränns den medan bagaren gör nästa)
     const done = oven.findIndex((o) => o && stageOf(o) >= 3);
@@ -756,19 +756,36 @@ export function makeDay(G, opts = {}) {
     D.add('deg'); if (w.sauce) D.add(w.sauce); if (w.cheese) D.add(w.cheese); for (const x of w.tops) D.add(x);
     return D;
   }
-  function drawArrow(ctx, x, y, lbl = '') {
+  function drawArrow(ctx, x, y, lbl = '', below = null) {
     const b = Math.round(Math.abs(Math.sin(tm * 5)) * 3);
-    const rows = ['..XXX..', '..XOX..', '..XOX..', '..XOX..', 'XXXOXXX', '.XOOOX.', '..XOX..', '...X...'];
+    const w = Math.max(18, textW(SMALL, lbl) + 6), keep = guardRects();
+    const over = (cx, cy, cw, ch) => keep.some((r) => cx < r.x + r.w && cx + cw > r.x && cy < r.y + r.h && cy + ch > r.y);
+    const hit = (cx, cy) => cx < 1 || cx + w > FW - 1 || cy < 20 || over(cx, cy, w, 9);
+    // a2 (0.6.1): pilen och ordet läggs aldrig över menytavlans eller ugnens text. Ligger målet under tavlan (bubblan
+    // vid övre bordsraden) pekar pilen underifrån, annars hamnar ordet till vänster eller höger om pilen.
+    const up = below != null && over(x - 7, y - 16 - b, 14, 16);
+    const ay = up ? below + 1 : y - 16;   // pilens överkant
+    const rows = up ? ['...X...', '..XOX..', '.XOOOX.', 'XXXOXXX', '..XOX..', '..XOX..', '..XOX..', '..XXX..'] : ['..XXX..', '..XOX..', '..XOX..', '..XOX..', 'XXXOXXX', '.XOOOX.', '..XOX..', '...X...'];
     // dubbel storlek, så att den syns på telefonen
-    rows.forEach((row, j) => { for (let i = 0; i < 7; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = ch === 'X' ? '#17151a' : GOLD; ctx.fillRect(x - 7 + i * 2, y - 16 - b + j * 2, 2, 2); } });
-    // ett kort ord ovanför pilen (som i Café Tycoon); ordet och pilen är en knapp som gör samma sak som att trycka på målet
-    const w = Math.max(18, textW(SMALL, lbl) + 6), lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = Math.max(20, y - 27 - b);
+    rows.forEach((row, j) => { for (let i = 0; i < 7; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = ch === 'X' ? '#17151a' : GOLD; ctx.fillRect(x - 7 + i * 2, ay + (up ? b : -b) + j * 2, 2, 2); } });
+    // ett kort ord vid pilen (som i Café Tycoon); ordet och pilen är en knapp som gör samma sak som att trycka på målet
+    let lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = up ? ay + 18 + b : Math.max(20, y - 27 - b);
+    if (!up && hit(lx, ly)) {
+      const alt = [[x - 10 - w, y - 14 - b], [x + 10, y - 14 - b], [lx, y + 3]].find(([cx, cy]) => !hit(cx, cy));
+      if (alt) [lx, ly] = alt;
+    }
     const d = ui.pressed === 'guidestep' ? 1 : 0;
     ctx.fillStyle = 'rgba(23,21,26,.92)'; ctx.fillRect(lx, ly + d, w, 9);
     ctx.fillStyle = GOLD; ctx.fillRect(lx, ly + 8 + d, w, 1);
     ctxText(ctx, SMALL, lbl, lx + ((w - textW(SMALL, lbl)) >> 1), ly + 2 + d, GOLD);
-    ui.add('guidestep', Math.min(lx, x - 9), ly - 2, Math.max(w, 18) + 2, y - ly + 2);
+    // tryckytan täcker både pilen och ordet, var ordet än ligger
+    const rx0 = Math.min(lx, x - 9), ry0 = Math.min(ly - 2, ay - 2), rx1 = Math.max(lx + w, x + 9), ry1 = Math.max(ly + 9, ay + 16);
+    ui.add('guidestep', rx0, ry0, rx1 - rx0 + 2, ry1 - ry0 + 2);
   }
+  const guardRects = () => [
+    { x: MENU.x, y: MENU.y, w: MENU.w, h: menuHt },
+    slots === 1 ? { x: EL.x0 + 34, y: EL.top + 2, w: 32, h: 9 } : { x: OV.cx - 12, y: 31, w: 24, h: 10 },
+  ];
   const guideW = (l) => Math.max(40, textW(SMALL, l) + 8);   // «Rehber kapalı», «Samouczek wył.» är bredare än 40
   function drawGuide(ctx) {
     // Guide-knappen (0.5.2): uppe till vänster under remsan, 26 spelpixlar hög (43 punkter), ute ur hemlinjens zon
@@ -807,7 +824,7 @@ export function makeDay(G, opts = {}) {
       }
       if (step) ctxText(ctx, SMALL, step.msg, x0 + 6, y0 + h - 9, Math.sin(tm * 4) > -0.6 ? GOLD : '#c8a830');
     } else ctxText(ctx, SMALL, tut ? t('Nästa gäst är på väg in …') : t('Väntar på gäster …'), x0 + 6, y0 + 4, '#e8dcc0');
-    if (step) drawArrow(ctx, step.x, step.y, step.lbl);
+    if (step) drawArrow(ctx, step.x, step.y, step.lbl, step.below);
     if (tut) {
       const n = t('Gäst {0} av {1}', Math.min(tutServed + 1, tutQ.length), tutQ.length);
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');

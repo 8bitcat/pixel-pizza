@@ -113,7 +113,18 @@ export function createWalker({ W: WW = 384, H: WH = 216, left = 8, right = WW - 
 export function makePops() {
   const list = [];
   return {
-    add(x, y, txt, color) { list.push({ x, y, txt: String(txt), color, age: 0 }); },
+    // a2 (0.6.1): lappar som skulle hamna på varandra staplas, och alla hålls inne på skärmen
+    add(x, y, txt, color) {
+      const s = String(txt), w = textW(SMALL, s) + 4;
+      x = Math.max(1 + w / 2, Math.min(383 - w / 2, x));
+      y = Math.max(20, Math.min(196, y));
+      for (let n = 0; n < 6; n++) {
+        const o = list.find((p) => Math.abs(p.y - y) < 10 && Math.abs(p.x - x) < (w + textW(SMALL, p.txt) + 4) / 2);
+        if (!o) break;
+        y = o.y + 10 > 196 ? o.y - 10 : o.y + 10;
+      }
+      list.push({ x, y, txt: s, color, age: 0 });
+    },
     update(dt) { for (const p of list) { p.age += dt; p.y -= 14 * dt; } for (let i = list.length - 1; i >= 0; i--) if (list[i].age > 1.1) list.splice(i, 1); },
     draw(ctx) {
       for (const p of list) {

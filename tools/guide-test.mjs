@@ -42,7 +42,9 @@ try {
     if (/Vänta|Wait/.test(g.step.msg)) { await sleep(300); continue; }
     if (same > 12) throw new Error('fastnade på: ' + g.step.msg);
     // varannan gång: tryck på målet (strax under pilspetsen), varannan: tryck på själva pilen (den är en knapp)
-    if (i % 2) await click(g.step.x, g.step.y + 8); else await click(g.step.x, g.step.y - 6);
+    // pilen kan ligga under målet (0.6.1, när målet står under menytavlan): tryck mitt på pilens tryckyta
+    if (i % 2) await click(g.step.x, g.step.y + 8);
+    else { const r = await dbg(async () => (await import('/js/ui.js')).ui.all().find((q) => q.id === 'guidestep')); if (r) await click(r.x + (r.w >> 1), r.y + (r.h >> 1)); else await click(g.step.x, g.step.y - 6); }
     await page.waitForFunction(() => window.__pp.scene._debug.idle(), null, { timeout: 8000 }).catch(() => {});
     await sleep(350);
   }
