@@ -382,5 +382,9 @@ export default {
     "Integritet": "Personvern",
     "Visa guiden igen": "Vis guiden igjen",
     "Guiden visas nästa gång du spelar.": "Guiden vises neste gang du spiller.",
+    "Paus": "Pause",
+    "Receptkortet": "Oppskriftskortet",
+    "Till startskärmen": "Til startskjermen",
+    "Dagen börjar om från morgonen": "Dagen starter på nytt",
   },
 };

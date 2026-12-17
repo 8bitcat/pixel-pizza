@@ -352,4 +352,9 @@ export const EN = {
   'Integritet': 'Privacy',
   'Visa guiden igen': 'Show tutorial again',
   'Guiden visas nästa gång du spelar.': 'The tutorial starts the next time you play.',
+  // Paus under dagen (0.5.1)
+  'Paus': 'Paused',
+  'Receptkortet': 'Recipe card',
+  'Till startskärmen': 'Back to start screen',
+  'Dagen börjar om från morgonen': 'The day restarts from the morning',
 };

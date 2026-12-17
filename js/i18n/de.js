@@ -382,5 +382,9 @@ export default {
     "Integritet": "Datenschutz",
     "Visa guiden igen": "Tutorial erneut",
     "Guiden visas nästa gång du spelar.": "Das Tutorial startet beim nächsten Spielen.",
+    "Paus": "Pause",
+    "Receptkortet": "Rezeptkarte",
+    "Till startskärmen": "Zum Startbildschirm",
+    "Dagen börjar om från morgonen": "Der Tag beginnt neu am Morgen",
   },
 };

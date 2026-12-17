@@ -382,5 +382,9 @@ export default {
     "Integritet": "Confidentialité",
     "Visa guiden igen": "Revoir le tutoriel",
     "Guiden visas nästa gång du spelar.": "Le tutoriel démarre à ta prochaine partie.",
+    "Paus": "Pause",
+    "Receptkortet": "Fiche recettes",
+    "Till startskärmen": "Écran d'accueil",
+    "Dagen börjar om från morgonen": "La journée reprend au matin",
   },
 };

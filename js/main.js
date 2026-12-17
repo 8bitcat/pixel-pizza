@@ -137,7 +137,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = false; });
 window.addEventListener('blur', () => { for (const k in G.keys) G.keys[k] = false; });
-document.addEventListener('visibilitychange', () => { last = performance.now(); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) G.scene?.pause?.(); });   // appen i bakgrunden: dagen pausas (0.5.0)
 
 // ---------- ritning ----------
 const view = document.createElement('canvas');

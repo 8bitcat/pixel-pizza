@@ -382,5 +382,9 @@ export default {
     "Integritet": "Tietosuoja",
     "Visa guiden igen": "Näytä opas uudelleen",
     "Guiden visas nästa gång du spelar.": "Opas näytetään, kun pelaat seuraavan kerran.",
+    "Paus": "Tauko",
+    "Receptkortet": "Reseptikortti",
+    "Till startskärmen": "Aloitusnäyttöön",
+    "Dagen börjar om från morgonen": "Päivä alkaa alusta",
   },
 };

@@ -382,5 +382,9 @@ export default {
     "Integritet": "Privacy",
     "Visa guiden igen": "Uitleg opnieuw",
     "Guiden visas nästa gång du spelar.": "De uitleg begint de volgende keer dat je speelt.",
+    "Paus": "Pauze",
+    "Receptkortet": "Receptkaart",
+    "Till startskärmen": "Naar startscherm",
+    "Dagen börjar om från morgonen": "De dag begint opnieuw",
   },
 };

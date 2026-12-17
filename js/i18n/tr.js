@@ -382,5 +382,9 @@ export default {
     "Integritet": "Gizlilik",
     "Visa guiden igen": "Rehberi tekrar göster",
     "Guiden visas nästa gång du spelar.": "Rehber bir sonraki oyununda başlar.",
+    "Paus": "Duraklatıldı",
+    "Receptkortet": "Tarif kartı",
+    "Till startskärmen": "Başlangıç ekranı",
+    "Dagen börjar om från morgonen": "Gün sabahtan yeniden başlar",
   },
 };

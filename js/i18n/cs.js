@@ -382,5 +382,9 @@ export default {
     "Integritet": "Soukromí",
     "Visa guiden igen": "Znovu návod",
     "Guiden visas nästa gång du spelar.": "Návod se spustí, až budeš příště hrát.",
+    "Paus": "Pauza",
+    "Receptkortet": "Recepty",
+    "Till startskärmen": "Na úvodní obrazovku",
+    "Dagen börjar om från morgonen": "Den začne znovu od rána",
   },
 };

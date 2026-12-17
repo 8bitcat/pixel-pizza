@@ -382,5 +382,9 @@ export default {
     "Integritet": "Privasi",
     "Visa guiden igen": "Tutorial lagi",
     "Guiden visas nästa gång du spelar.": "Tutorial mulai saat kamu bermain lagi.",
+    "Paus": "Jeda",
+    "Receptkortet": "Kartu resep",
+    "Till startskärmen": "Ke layar awal",
+    "Dagen börjar om från morgonen": "Hari mulai lagi dari pagi",
   },
 };

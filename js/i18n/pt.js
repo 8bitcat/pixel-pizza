@@ -382,5 +382,9 @@ export default {
     "Integritet": "Privacidade",
     "Visa guiden igen": "Ver tutorial de novo",
     "Guiden visas nästa gång du spelar.": "O tutorial começa na próxima vez que jogares.",
+    "Paus": "Pausa",
+    "Receptkortet": "Receitas",
+    "Till startskärmen": "Ecrã inicial",
+    "Dagen börjar om från morgonen": "O dia recomeça de manhã",
   },
 };

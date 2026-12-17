@@ -17,7 +17,7 @@ import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
-import { play as playRaw, loop, music, crowdLevel } from '../sound.js';
+import { play as playRaw, loop, music, crowdLevel, isMuted, setMuted, isSorl, setSorl } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { DEMO_KOD } from '../config.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM, BIG as UBIG } from '../ui.js';
@@ -72,6 +72,20 @@ export function makeDay(G, opts = {}) {
   let customers = [], tm = 0, seq = 0, custIn = 2.5, carry = null, bench = null, parts = [];
   const oven = new Array(slots).fill(null);
   let workT = 0, trashT = 0, hover = null, closing = false, doneT = 0, finished = false, outOfStockT = 0;
+  // PAUS OCH KASSAN (0.5.0, rapporten u2): ⏸ i den svarta raden pausar dagen. Kassan räknar upp när gästen betalar
+  // (förut stod den still hela dagen och fick dagens pengar först vid stängning). Hyra och löner dras vid stängning.
+  let paused = false, shownCash = s.cash, cashBump = 0;
+  const cashPops = [];   // «+45» som dyker upp under kassan
+  const earned = () => s.cash + res.revenue + res.tips;
+  function tickCash(dt) {
+    const want = earned(), d = want - shownCash;
+    if (d > 0) shownCash = Math.min(want, shownCash + Math.max(1, d * dt * 5)); else shownCash = want;
+    if (cashBump > 0) cashBump = Math.max(0, cashBump - dt * 1.6);
+    for (const p of cashPops) p.age += dt;
+    while (cashPops.length && cashPops[0].age > 1.4) cashPops.shift();
+  }
+  function cashIn(n) { if (n > 0) { cashPops.push({ n, age: 0 }); cashBump = 1; } }
+  const canPause = () => !gast && !others.length && !closing;
   // GUIDEN (0.2.1, Carl 13 dec: «en guide som hjälper dig och visar vad kunder vill ha … för alla tre pizzor»).
   // Första dagen: tre gäster i tur och ordning, en för varje pizza på menyn (den andra tar med). Klockan och
   // tålamodet står still tills de tre har fått sina pizzor. Pilarna visar nästa tryck; rutan nere till vänster
@@ -391,11 +405,11 @@ export function makeDay(G, opts = {}) {
         tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0))));
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
-    res.guests++; res.revenue += pay; res.tips += tip;
+    res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay);
     if (happy) res.happy++;
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Grazie!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
-    if (tip) setTimeout(() => { pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250);
+    if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250); }
     if (msg) pops.add(k.x, popY(k) + 10, msg, '#ffb0a0');
     if (k.take) { k.box = item.mark || k.wish + 1; leave(k); } else { k.state = 'eat'; k.eat = 5; k.served = pz; }
     if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else tutNext = 2.2; }
@@ -747,10 +761,27 @@ export function makeDay(G, opts = {}) {
     const n = customers.filter((k) => k.state !== 'leave' && k.state !== 'gone').length;
     return n ? Math.min(1, 0.5 + 0.5 * n / 6) : 0;
   };
+  // pausrutan (0.5.0): Fortsätt, receptkortet, butiken, ljud, sorl och Till start (dagen börjar om från morgonen)
+  function drawPause(ctx) {
+    dim(ctx, 0.6);
+    ui.add('pausblock', 0, 0, FW, FH);
+    const w = 232, h = 170, x = (FW - w) >> 1, y = 28;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Paus'), x + 10, y + 9, GOLD, { font: UBIG });
+    txt(ctx, t('Dag {0}', s.day) + '  ' + clockText(), x + w - 10, y + 10, CHALK_DIM, { align: 'right' });
+    const bw = (w - 26) >> 1, c1 = x + 10, c2 = x + w - 10 - bw;
+    btn(ctx, 'p:fortsatt', c1, y + 26, w - 20, 27, t('Fortsätt'), { style: 'tomato', font: UBIG, icon: ICONS.arrow });
+    btn(ctx, 'p:recept', c1, y + 59, bw, 27, t('Receptkortet'), { style: 'paper', font: SMALL });
+    btn(ctx, 'p:butik', c2, y + 59, bw, 27, t('Butiken'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+    btn(ctx, 'p:ljud', c1, y + 92, bw, 27, isMuted() ? t('Ljud av') : t('Ljud på'), { style: 'paper', font: SMALL, icon: isMuted() ? ICONS.soundOff : ICONS.sound, sel: !isMuted() });
+    btn(ctx, 'p:sorl', c2, y + 92, bw, 27, isSorl() ? t('Sorl på') : t('Sorl av'), { style: 'paper', font: SMALL, icon: isSorl() ? ICONS.crowd : ICONS.crowdOff, sel: isSorl() });
+    btn(ctx, 'p:start', c1, y + 125, w - 20, 27, t('Till startskärmen'), { style: 'paper', font: SMALL, sub: t('Dagen börjar om från morgonen') });
+  }
   const api = {
     name: 'day',
     update(dt) {
-      if (card) { loop('fras', 0); return; }   // receptkortet pausar dagen
+      tickCash(dt);
+      if (card || paused) { loop('fras', 0); return; }   // receptkortet och pausen pausar dagen
       pops.update(dt); updParts(dt);
       loop('fras', !closing && oven.some((o) => o) ? 1 : 0);   // ugnen fräser medan något gräddas
       crowdLevel(crowdAt());
@@ -816,8 +847,10 @@ export function makeDay(G, opts = {}) {
       }
       customers = customers.filter((k) => k.state !== 'gone');
     },
-    move(x, y) { hover = closing || card ? null : onMenu(x, y) ? { k: 'meny', name: t('Menyn: tryck för recepten') } : stationAt(x, y); },
+    pause() { if (canPause() && !paused) { paused = true; card = null; hover = null; } },
+    move(x, y) { hover = closing || card || paused ? null : onMenu(x, y) ? { k: 'meny', name: t('Menyn: tryck för recepten') } : stationAt(x, y); },
     down(x, y) {
+      if (paused) return;
       if (card) { card = null; play('click'); return; }
       if (closing) return;
       if (badgeAt(x, y)) return;
@@ -825,11 +858,23 @@ export function makeDay(G, opts = {}) {
       tapAt(x, y);
     },
     click(r) {
+      if (paused) {
+        if (r.id === 'p:fortsatt') { paused = false; play('click'); }
+        else if (r.id === 'p:recept') { paused = false; card = { sel: 0 }; play('click'); }
+        else if (r.id === 'p:ljud') { setMuted(!isMuted()); play('click'); }
+        else if (r.id === 'p:sorl') { setSorl(!isSorl()); play('click'); }
+        else if (r.id === 'p:butik') { G.openShop?.('paus'); }
+        else if (r.id === 'p:start') { play('click'); G.st8?.('paus_till_start'); G.goto('start'); }
+        return;
+      }
+      if (r.id === 'paus') { api.pause(); play('click'); G.st8?.('paus'); return; }
       if (r.id === 'guide') { s.guide = !guideOn(); G.persist(); play('click'); }
       else if (r.id === 'skipguide') { endTut(true); play('click'); }
       else if (r.id === 'guidestep') { const k = focusCust(), st2 = k && guideStep(k); if (st2 && !/Vänta|Wait/.test(st2.msg)) api.down(st2.x, st2.y + 8); }
     },
     key(code) {
+      if (paused) { if (code === 'Escape' || code === 'KeyP') paused = false; return; }
+      if (code === 'Escape' || code === 'KeyP') { if (!card) { api.pause(); return; } }
       if (card) { card = null; return; }
       if (closing) return;
       if (code === 'Space' || code === 'KeyE' || code === 'Enter') interactNearest();
@@ -922,12 +967,22 @@ export function makeDay(G, opts = {}) {
         ctxText(ctx, SMALL, s2, ((FW - w) >> 1) + 4, 163, '#ffd23f');
         ctx.globalAlpha = 1;
       }
-      drawHud(ctx, s, { clock: clockText() });
+      const pz = canPause() || paused;
+      drawHud(ctx, s, { clock: clockText(), cash: Math.floor(shownCash), pause: pz, pauseDown: ui.pressed === 'paus', bump: cashBump });
+      if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
+      for (const p of cashPops) {
+        const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
+        ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
+        ctx.fillStyle = 'rgba(23,21,26,0.8)'; ctx.fillRect((pz ? 357 : 380) - w, y, w, 9);
+        ctxText(ctx, SMALL, sN, (pz ? 357 : 380) - w + 2, y + 2, '#8ee03c');
+        ctx.globalAlpha = 1;
+      }
       // tidsremsan under remsan
       const f = Math.min(1, dayT() / DAY_SECONDS);
       ctx.fillStyle = '#3a2a20'; ctx.fillRect(0, 18, FW, 1);
       ctx.fillStyle = f > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.fillRect(0, 18, Math.round(FW * f), 1);
       if (card) drawCard(ctx);
+      if (paused) drawPause(ctx);
       if (closing) {
         ctx.fillStyle = 'rgba(23,21,26,0.55)'; ctx.fillRect(0, 19, FW, FH - 19);
         const s3 = t('Stängt!'), w = textW(BIG, s3, 3);
@@ -1265,6 +1320,7 @@ export function makeDay(G, opts = {}) {
     finishNow() { tm = DAY_SECONDS + tutT; },
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
+    get paused() { return paused; }, shownCash: () => Math.floor(shownCash), earned: () => earned(),
     openCard(i = 0) { card = { sel: i }; },
     waiter: () => (waiter ? { st: waiter.st, x: Math.round(waiter.w.px), y: Math.round(waiter.w.py), item: !!waiter.item } : null),
     passItems: () => passItems.map((p) => (p ? kindOf(p.pz) : null)),

@@ -22,7 +22,9 @@ export function nextGoal(s) {
   return { title: t('Nästa: Trattorian (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
-export function drawHud(ctx, s, { clock = null } = {}) {
+// cash: kassan som visas (dagen räknar upp den när gästerna betalar, 0.5.0); pause: ⏸-knappen längst till höger
+// (dagen lägger själv tryckytan); bump: 0–1, kassan lyser grönt en stund efter en betalning
+export function drawHud(ctx, s, { clock = null, cash: shown = null, pause = false, pauseDown = false, bump = 0 } = {}) {
   ctx.fillStyle = INK; ctx.fillRect(0, 0, 384, HUD_H);
   ctx.fillStyle = '#7a1a22'; ctx.fillRect(0, HUD_H - 1, 384, 1);
   // rutig kant (pizzerians duk) längst ner på remsan
@@ -45,8 +47,18 @@ export function drawHud(ctx, s, { clock = null } = {}) {
     x += 56;
   }
   // kassan
-  const cash = kr(s.cash);
-  const w = txt(ctx, cash, 380, 2, s.cash < 0 ? '#ff6a6a' : '#fff4c0', { font: BIG, align: 'right', shadow: '#3a2a10' });
-  ctx.drawImage(ICONS.coin, 380 - w - 9, 2);
+  const val = shown ?? s.cash, right = pause ? 357 : 380;
+  const cash = kr(val);
+  const col = val < 0 ? '#ff6a6a' : bump > 0 ? '#8ee03c' : '#fff4c0';
+  const lift = bump > 0.6 ? 1 : 0;   // siffran hoppar en pixel när pengarna kommer
+  const w = txt(ctx, cash, right, 2 - lift, col, { font: BIG, align: 'right', shadow: '#3a2a10' });
+  ctx.drawImage(ICONS.coin, right - w - 9, 2 - lift);
+  if (pause) {
+    // ⏸: två gräddvita staplar på en mörk knapp
+    const o = pauseDown ? 1 : 0, bx = 362, by = 1;
+    ctx.fillStyle = '#3a3440'; ctx.fillRect(bx + o, by + o, 19, 15);
+    ctx.fillStyle = '#4a4452'; ctx.fillRect(bx + 1 + o, by + 1 + o, 17, 12);
+    ctx.fillStyle = '#fff4c0'; ctx.fillRect(bx + 6 + o, by + 3 + o, 2, 9); ctx.fillRect(bx + 11 + o, by + 3 + o, 2, 9);
+  }
 }
 export { SMALL };

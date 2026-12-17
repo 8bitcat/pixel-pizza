@@ -382,5 +382,9 @@ export default {
     "Integritet": "Prywatność",
     "Visa guiden igen": "Pokaż samouczek",
     "Guiden visas nästa gång du spelar.": "Samouczek pojawi się przy następnej grze.",
+    "Paus": "Pauza",
+    "Receptkortet": "Przepisy",
+    "Till startskärmen": "Ekran startowy",
+    "Dagen börjar om från morgonen": "Dzień zacznie się od nowa",
   },
 };
