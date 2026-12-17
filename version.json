@@ -1,6 +1,6 @@
 {
-  "version": "0.7.9",
-  "title": "Startpaketet som erbjudande",
-  "zip": "app-paket/pixelpizza-0.7.9.zip",
-  "sha256": "aee25eecea8b2248e89f31a006731ef572387e08f445acaf1a93eda41d597547"
+  "version": "0.8.0",
+  "title": "Saknas pengar?",
+  "zip": "app-paket/pixelpizza-0.8.0.zip",
+  "sha256": "50a2f56f6518b7ac795cc7c8dfaceaebb810113590d9606b801df7f72083fd41"
 }
