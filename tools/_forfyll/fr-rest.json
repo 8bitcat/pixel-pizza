@@ -234,5 +234,15 @@
  "Inredning": "Déco",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Visible dans la rue, clients plus patients : +{0} s",
  "+{0} s tålamod": "+{0} s de patience",
- "Köp för {0}": "Acheter {0}"
+ "Köp för {0}": "Acheter {0}",
+ "Kassör": "Caissier",
+ "Nästa: anställ en kassör": "Suite : embaucher un caissier",
+ "Anställ en kassör": "Embaucher un caissier",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Apporte les boîtes à la file à emporter. Ces clients attendent plus calmement.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "Un caissier apporte les boîtes à la file à emporter, le serveur s'occupe des tables. Ces clients attendent plus calmement.",
+ "Nästa: en kassör för Ta med-kön.": "Ensuite : un caissier pour la vente à emporter.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Pose les boîtes au passe - le caissier les apporte.",
+ "Snabb vid kassan.": "Rapide à la caisse.",
+ "Har jobbat i kiosk.": "A travaillé dans un kiosque.",
+ "Räknar fort i huvudet.": "Calcule vite de tête."
 }

@@ -234,5 +234,15 @@
  "Inredning": "Innredning",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Synes på gata og gir gjestene mer tålmodighet: +{0} s nå",
  "+{0} s tålamod": "+{0} s tålmodighet",
- "Köp för {0}": "Kjøp for {0}"
+ "Köp för {0}": "Kjøp for {0}",
+ "Kassör": "Kasserer",
+ "Nästa: anställ en kassör": "Neste: ansett en kasserer",
+ "Anställ en kassör": "Ansett en kasserer",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Tar eskene fra passet til Ta med-køen. De gjestene venter roligere.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "En kasserer tar eskene til Ta med-køen, så servitøren kan ta bordene. De gjestene venter roligere.",
+ "Nästa: en kassör för Ta med-kön.": "Neste: en kasserer for Ta med-køen.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Sett eskene på passet - kassereren tar dem.",
+ "Snabb vid kassan.": "Rask i kassa.",
+ "Har jobbat i kiosk.": "Har jobbet i kiosk.",
+ "Räknar fort i huvudet.": "Regner fort i hodet."
 }

@@ -10,7 +10,7 @@ export function nextGoal(s) {
   const st = stageReady(s), m = hireMeters(s);
   // först personalen i den lokal där man får anställa (servitören, sedan pizzabagaren), sedan nästa lokal (s2, 0.7.0)
   if (!m.locked && !m.full) return {
-    title: m.role === 'bagare' ? t('Nästa: anställ en pizzabagare') : t('Nästa: anställ en servitör'),
+    title: m.role === 'bagare' ? t('Nästa: anställ en pizzabagare') : m.role === 'kassor' ? t('Nästa: anställ en kassör') : t('Nästa: anställ en servitör'),
     a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
     b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
   };

@@ -234,5 +234,15 @@
  "Inredning": "Inrichting",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Zichtbaar op straat, gasten geduldiger: nu +{0} s",
  "+{0} s tålamod": "+{0} s geduld",
- "Köp för {0}": "Kopen voor {0}"
+ "Köp för {0}": "Kopen voor {0}",
+ "Kassör": "Kassier",
+ "Nästa: anställ en kassör": "Volgende: neem een kassier aan",
+ "Anställ en kassör": "Neem een kassier aan",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Brengt de dozen naar de afhaalrij. Afhaalgasten wachten rustiger.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "Een kassier brengt de dozen naar de afhaalrij, zodat de ober de tafels doet. Afhaalgasten wachten rustiger.",
+ "Nästa: en kassör för Ta med-kön.": "Hierna: een kassier voor afhalen.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Zet de dozen op de pass - de kassier brengt ze.",
+ "Snabb vid kassan.": "Snel achter de kassa.",
+ "Har jobbat i kiosk.": "Werkte in een kiosk.",
+ "Räknar fort i huvudet.": "Rekent snel uit het hoofd."
 }

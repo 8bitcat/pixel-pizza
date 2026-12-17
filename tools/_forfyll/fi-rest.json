@@ -234,5 +234,15 @@
  "Inredning": "Sisustus",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Näkyy kadulla ja lisää kärsivällisyyttä: nyt +{0} s",
  "+{0} s tålamod": "+{0} s kärsivällisyyttä",
- "Köp för {0}": "Osta {0}"
+ "Köp för {0}": "Osta {0}",
+ "Kassör": "Kassa",
+ "Nästa: anställ en kassör": "Seuraavaksi: palkkaa kassa",
+ "Anställ en kassör": "Palkkaa kassa",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Vie laatikot mukaan-jonoon. Ne asiakkaat odottavat rauhallisemmin.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "Kassa vie laatikot mukaan-jonoon, joten tarjoilija ehtii pöytiin. Ne asiakkaat odottavat rauhallisemmin.",
+ "Nästa: en kassör för Ta med-kön.": "Seuraavaksi: kassa mukaan-jonoon.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Laita laatikot tiskille - kassa vie ne.",
+ "Snabb vid kassan.": "Nopea kassalla.",
+ "Har jobbat i kiosk.": "On ollut kioskilla.",
+ "Räknar fort i huvudet.": "Laskee nopeasti päässä."
 }

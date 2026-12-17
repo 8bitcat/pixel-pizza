@@ -203,13 +203,16 @@ export function buyInred(s, id) {
   return true;
 }
 export const weekWage = (wage) => wage * 7;
-// vem man kan anställa härnäst (s2, 0.7.0): först en servitör, i Trattorian också en pizzabagare
+// vem man kan anställa härnäst: först en servitör, sedan en kassör för Ta med-kön (s7, 0.7.5) och i Trattorian
+// en pizzabagare (s2, 0.7.0)
 export function nextRole(s) {
-  if (!s.staff.some((e) => e.role === 'servitor')) return 'servitor';
-  if (stageOf(s).chef && !s.staff.some((e) => e.role === 'bagare')) return 'bagare';
+  const has = (r) => s.staff.some((e) => e.role === r);
+  if (!has('servitor')) return 'servitor';
+  if (!has('kassor')) return 'kassor';
+  if (stageOf(s).chef && !has('bagare')) return 'bagare';
   return null;
 }
-export const roleAvg = (role) => (role === 'bagare' ? 16 : HIRE_RULE.guestsAvg);
+export const roleAvg = (role) => (role === 'bagare' ? 16 : role === 'kassor' ? 14 : HIRE_RULE.guestsAvg);
 // Första lokalen i varje pizzeria (Hålet i väggen) är alltid solo: där kan man inte anställa alls.
 export const hireLocked = (s) => !!stageOf(s).solo;
 export const hireUnlockStage = (s) => STAGES.find((st) => st.n > s.stage && !st.solo) || null;

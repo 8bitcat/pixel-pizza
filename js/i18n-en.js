@@ -510,4 +510,15 @@ export const EN = {
   'Syns på gatan och ger gästerna mer tålamod: +{0} s nu': 'Shows on the street and makes guests more patient: +{0} s now',
   '+{0} s tålamod': '+{0} s patience',
   'Köp för {0}': 'Buy for {0}',
+  // s7 kassör
+  'Kassör': 'Cashier',
+  'Nästa: anställ en kassör': 'Next: hire a cashier',
+  'Anställ en kassör': 'Hire a cashier',
+  'Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.': 'Takes the boxes from the pass to the takeaway queue. Takeaway guests wait more calmly.',
+  'En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.': 'A cashier takes the boxes from the pass to the takeaway queue, so the waiter can handle the tables. Takeaway guests wait more calmly.',
+  'Nästa: en kassör för Ta med-kön.': 'Next: a cashier for the takeaway queue.',
+  'Lägg kartongerna på passet - kassören tar dem till Ta med-kön.': 'Put the boxes on the pass - the cashier takes them to the queue.',
+  'Snabb vid kassan.': 'Fast at the till.',
+  'Har jobbat i kiosk.': 'Worked at a kiosk.',
+  'Räknar fort i huvudet.': 'Quick at mental maths.',
 };

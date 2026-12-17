@@ -234,5 +234,15 @@
  "Inredning": "Dekor",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Sokakta görünür, misafirler daha sabırlı: şimdi +{0} sn",
  "+{0} s tålamod": "+{0} sn sabır",
- "Köp för {0}": "{0} karşılığı al"
+ "Köp för {0}": "{0} karşılığı al",
+ "Kassör": "Kasiyer",
+ "Nästa: anställ en kassör": "Sıradaki: kasiyer işe al",
+ "Anställ en kassör": "Kasiyer işe al",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Kutuları paket kuyruğuna götürür. O misafirler daha sakin bekler.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "Kasiyer kutuları paket kuyruğuna götürür, garson masalara bakar. O misafirler daha sakin bekler.",
+ "Nästa: en kassör för Ta med-kön.": "Sırada: paket için bir kasiyer.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Kutuları tezgâha koy - kasiyer götürür.",
+ "Snabb vid kassan.": "Kasada hızlı.",
+ "Har jobbat i kiosk.": "Büfede çalışmış.",
+ "Räknar fort i huvudet.": "Kafadan hızlı hesaplar."
 }

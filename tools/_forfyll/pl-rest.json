@@ -234,5 +234,15 @@
  "Inredning": "Wystrój",
  "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Widać na ulicy, goście cierpliwsi: teraz +{0} s",
  "+{0} s tålamod": "+{0} s cierpliwości",
- "Köp för {0}": "Kup za {0}"
+ "Köp för {0}": "Kup za {0}",
+ "Kassör": "Kasjer",
+ "Nästa: anställ en kassör": "Dalej: zatrudnij kasjera",
+ "Anställ en kassör": "Zatrudnij kasjera",
+ "Tar kartongerna på passet till Ta med-kön. Ta med-gästerna väntar lugnare.": "Zanosi pudełka do kolejki na wynos. Ci goście czekają spokojniej.",
+ "En kassör tar kartongerna på passet till Ta med-kön, så att servitören kan ta borden. Ta med-gästerna väntar lugnare.": "Kasjer zanosi pudełka do kolejki na wynos, a kelner zajmuje się stolikami. Ci goście czekają spokojniej.",
+ "Nästa: en kassör för Ta med-kön.": "Dalej: kasjer do kolejki na wynos.",
+ "Lägg kartongerna på passet - kassören tar dem till Ta med-kön.": "Odkładaj pudełka na wydawkę - kasjer je zaniesie.",
+ "Snabb vid kassan.": "Szybki przy kasie.",
+ "Har jobbat i kiosk.": "Pracował w kiosku.",
+ "Räknar fort i huvudet.": "Szybko liczy w pamięci."
 }

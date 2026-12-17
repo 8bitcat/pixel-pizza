@@ -39,6 +39,10 @@ export function waiterLook(seed) {
   const L = makeLook(seedRng(seed));
   return { ...L, kid: false, top: 'shirt', shirt: '#f4f1ea', accent: '#2f3440', hat: null, bag: null, phones: false, apron: true, pants: '#2b2b30' };
 }
+export function kassorLook(seed) {
+  const L = makeLook(seedRng(seed));
+  return { ...L, kid: false, top: 'vest', shirt: '#f4f1ea', accent: '#c9323a', hat: null, bag: null, phones: false, pants: '#2b2b30' };
+}
 export function bagareLook(seed) {
   const L = makeLook(seedRng(seed));
   return { ...L, kid: false, top: 'chef', shirt: '#f4f1ea', accent: '#2f8f46', hat: 'chef', cap: '#f4f1ea', bag: null, phones: false, pants: '#2b2b30', shoes: '#1c1c1c' };
@@ -166,6 +170,15 @@ export function makeDay(G, opts = {}) {
     waiter = { w: W, look: waiterLook(staff.lookSeed), name: nameOf(staff.nameIx), st: 'idle', item: null, target: null, wait: 0 };
   }
   const friendly = staff ? staff.friendly : 0;
+  if (waiter) { waiter.home = [258, 100]; waiter.onlyTake = false; }
+  // ---------- kassören (s7, 0.7.5): tar kartongerna på passet till Ta med-kön, och Ta med-gästerna väntar lugnare ----------
+  const kStaff = s.staff.find((e) => e.role === 'kassor');
+  let kassor = null;
+  if (kStaff) {
+    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [318, 190], speed: 44 + kStaff.speed * 6 });
+    W.setObstacles(obstacles);
+    kassor = { w: W, look: kassorLook(kStaff.lookSeed), name: nameOf(kStaff.nameIx), st: 'idle', item: null, target: null, wait: 0, home: [318, 190], onlyTake: true };
+  }
 
   // ---------- pizzabagaren (s2, Trattorian 0.7.0) ----------
   // står vid bänkens vänstra ände och lägger deg, sås och ost åt en gäst som väntar när bänken är tom
@@ -758,47 +771,50 @@ export function makeDay(G, opts = {}) {
   }
 
   // ---------- servitörens arbete ----------
-  function updWaiter(dt) {
-    if (!waiter) return;
-    const W = waiter.w;
+  // servitören och kassören (s7) är samma sorts löpare: R = { w, st, item, target, home, onlyTake }
+  function updWaiter(dt) { updRunner(kassor, dt); updRunner(waiter, dt); }
+  function updRunner(R, dt) {
+    if (!R) return;
+    const W = R.w;
     W.update(dt);
     if (W.path.length) return;
-    if (waiter.st === 'idle') {
-      // en pizza på passet som någon väntar på?
+    if (R.st === 'idle') {
+      // en pizza på passet som någon väntar på? (kassören tar bara kartonger till Ta med-gästerna)
       for (let i = 0; i < 2; i++) {
         const it = passItems[i];
-        if (!it) continue;
-        const k = matchFor(it);
-        if (k) { waiter.st = 'fetch'; waiter.target = k; W.walkTo(PASS_SPOTS[i], 97, () => pickUp(i)); return; }
+        if (!it || (it.by && it.by !== R) || (R.onlyTake && it.on !== 'kartong')) continue;
+        const k = matchFor(it, R.onlyTake);
+        if (k) { R.st = 'fetch'; R.target = k; it.by = R; W.walkTo(PASS_SPOTS[i], 97, () => pickUp(R, i)); return; }
       }
-      if (Math.hypot(W.px - 258, W.py - 100) > 3) W.walkTo(258, 100);
+      if (Math.hypot(W.px - R.home[0], W.py - R.home[1]) > 3) W.walkTo(R.home[0], R.home[1]);
     }
   }
-  function matchFor(it) {
+  function matchFor(it, onlyTake = false) {
     const kind = kindOf(it.pz);
     return customers.find((k) => k.state === 'sit' && k.wish === kind && k.take === (it.on === 'kartong') && !k.claimed)
-      || customers.find((k) => k.state === 'sit' && k.wish === kind && !k.claimed);
+      || (onlyTake ? null : customers.find((k) => k.state === 'sit' && k.wish === kind && !k.claimed));
   }
-  function pickUp(i) {
+  function pickUp(R, i) {
     const it = passItems[i];
-    if (!it) { waiter.st = 'idle'; return; }
-    let k = waiter.target;
-    if (!k || k.state !== 'sit') k = matchFor(it);
-    if (!k) { waiter.st = 'idle'; return; }
-    passItems[i] = null; waiter.item = it; waiter.st = 'carry'; k.claimed = true; waiter.target = k;
+    if (!it) { R.st = 'idle'; return; }
+    it.by = null;
+    let k = R.target;
+    if (!k || k.state !== 'sit') k = matchFor(it, R.onlyTake);
+    if (!k) { R.st = 'idle'; return; }
+    passItems[i] = null; R.item = it; R.st = 'carry'; k.claimed = true; R.target = k;
     const [sx, sy] = servePoint(k);
-    waiter.w.walkTo(sx, sy, () => deliver());
+    R.w.walkTo(sx, sy, () => deliver(R));
   }
-  function deliver() {
-    const k = waiter.target, it = waiter.item;
+  function deliver(R) {
+    const k = R.target, it = R.item;
     if (k) k.claimed = false;
-    if (k && k.state === 'sit') { serveTo(k, it, true); waiter.item = null; waiter.st = 'idle'; return; }
+    if (k && k.state === 'sit') { serveTo(k, it, true); R.item = null; R.st = 'idle'; return; }
     // kunden gick: hitta en annan, annars tillbaka till passet
-    const k2 = matchFor(it);
-    if (k2) { k2.claimed = true; waiter.target = k2; const [sx, sy] = servePoint(k2); waiter.w.walkTo(sx, sy, () => deliver()); return; }
+    const k2 = matchFor(it, R.onlyTake);
+    if (k2) { k2.claimed = true; R.target = k2; const [sx, sy] = servePoint(k2); R.w.walkTo(sx, sy, () => deliver(R)); return; }
     const free = passItems.findIndex((p) => !p);
-    waiter.st = 'back';
-    waiter.w.walkTo(PASS_SPOTS[Math.max(0, free)], 97, () => { const f = passItems.findIndex((p) => !p); if (f >= 0) passItems[f] = waiter.item; waiter.item = null; waiter.st = 'idle'; });
+    R.st = 'back';
+    R.w.walkTo(PASS_SPOTS[Math.max(0, free)], 97, () => { const f = passItems.findIndex((p) => !p); if (f >= 0) passItems[f] = R.item; R.item = null; R.st = 'idle'; });
   }
 
   // ---------- rita ----------
@@ -1333,7 +1349,7 @@ export function makeDay(G, opts = {}) {
       for (const k of customers) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
-          if (!k.tut) k.patience -= dt * pf;
+          if (!k.tut) k.patience -= dt * pf * (k.take && kassor ? 0.7 : 1);   // s7: Ta med-gästerna väntar lugnare hos kassören
           if (k.patience <= 0) { k.angry = true; leave(k); res.left++; if (k.vip === 'fotboll') vipServed(k, false, false); play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
@@ -1393,6 +1409,7 @@ export function makeDay(G, opts = {}) {
       personDrawable(ctx, walker, BAKER_LOOK, !!carry || workT > 0, list);
       if (carry) drawCarry(ctx, walker, carry, list);
       if (bagare) personDrawable(ctx, bagare.w, bagare.look, bagare.workT > 0, list);
+      if (kassor) { personDrawable(ctx, kassor.w, kassor.look, !!kassor.item, list); if (kassor.item) drawCarry(ctx, kassor.w, kassor.item, list); }
       if (waiter) { personDrawable(ctx, waiter.w, waiter.look, !!waiter.item, list); if (waiter.item) drawCarry(ctx, waiter.w, waiter.item, list); }
       for (const b of others) { personDrawable(ctx, b.w, b.look, !!b.carry || b.workT > 0, list); if (b.carry) drawCarry(ctx, b.w, b.carry, list); }
       // de som tittar in (främlingar, rollen gast): står vid dörren på gästernas sida och tittar in
@@ -1841,6 +1858,8 @@ export function makeDay(G, opts = {}) {
     picker: () => picker,
     mopedTap: () => mopedTap(), pickKv: (kv) => pickKv(kv),
     deliveryOn: () => deliveryOn(), phoneSign() { phoneSign = 4.5; },
+    toPass(i = 0, on = 'kartong') { const r = menu[i]; const f = passItems.findIndex((x) => !x); if (f >= 0) passItems[f] = { pz: { ...perfect(r), bake: 6, okT: 4, burnT: 9 }, on, mark: i + 1 }; return f; },
+    kassor: () => (kassor ? { st: kassor.st, x: Math.round(kassor.w.px), y: Math.round(kassor.w.py), item: !!kassor.item } : null),
     bagare: () => (bagare ? { t: +bagare.t.toFixed(2), delay: bagare.delay, bench: !!bench } : null),
     waiter: () => (waiter ? { st: waiter.st, x: Math.round(waiter.w.px), y: Math.round(waiter.w.py), item: !!waiter.item } : null),
     passItems: () => passItems.map((p) => (p ? kindOf(p.pz) : null)),
