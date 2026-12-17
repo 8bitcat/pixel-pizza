@@ -31,6 +31,8 @@ const SPEED = process.argv.includes('--fart') ? +process.argv[process.argv.index
 const MIN_SERVED = 3;
 const WAITER = process.argv.includes('--servitor');
 const KVARTER = process.argv.includes('--kvarter');
+const GULD = process.argv.includes('--guldugn');   // p5: spela med Guldugnen köpt
+const guldOk = [];
 const SKILLED = KVARTER || process.argv.includes('--skicklig');
 const DAYS = process.argv.includes('--dagar') ? +process.argv[process.argv.indexOf('--dagar') + 1] : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,6 +53,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });   // vilken fil som saknas
   await page.addInitScript(() => { try { if (!sessionStorage.getItem('pt')) { sessionStorage.setItem('pt', '1'); localStorage.removeItem('pixelpizza.save'); } if (!location.search.includes('lang=')) localStorage.setItem('pixelpizza.lang', 'sv'); } catch { /* */ } });
+  if (GULD) await page.addInitScript(() => { try { localStorage.setItem('pixelpizza.kop', JSON.stringify({ own: { guldugn: true } })); } catch { /* */ } });
   if (STATS) await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));   // stats8 tiger annars i automatiska tester
   if (STATS) await page.route('https://stats.8bitcat.io/**', (r) => { try { const b = JSON.parse(r.request().postData() || '{}'); for (const h of b.h || b.handelser || []) statsH.push(typeof h === 'string' ? h : h.n || h.namn || JSON.stringify(h)); statsH.push('#' + Object.keys(b).join(',')); } catch { /* */ } r.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
@@ -153,6 +156,8 @@ try {
       await tapGame(sp[0], sp[1]);
       if (!await until('d.oven()[0]')) { log('  pizzan kom inte in i ugnen'); continue; }
       const ov = await D('d.oven()[0]');
+      // --guldugn (p5): Guldugnen gräddar 30 % fortare och fönstret är 2 s längre än vanligt
+      if (GULD) guldOk.push(KVARTER ? Math.abs(ov.okT - 3.15) < 0.02 && Math.abs(ov.burnT - 12.65) < 0.02 : ov.okT < 3.93 && ov.burnT - ov.okT >= 5.4);
       // vänta på gyllene och ta ut
       if (!await until('d.oven()[0] && d.oven()[0].stage === 3', null, 20000)) { log('  blev aldrig gyllene'); continue; }
       await tapGame(sp[0], sp[1]);
@@ -228,6 +233,7 @@ try {
       const ov = await D('d.oven()');
       const i = ov.findIndex((o) => o && o.stage === 3 && o.bake > o.okT + 0.2);
       if (i < 0) return false;
+      if (GULD) guldOk.push(Math.abs(ov[i].okT - 3.15) < 0.02 && Math.abs(ov[i].burnT - 12.65) < 0.02);
       if (await D('d.carrying()')) return false;
       const sp = await ovenSpot(i); await tapGame(sp[0], sp[1]);
       await until('d.idle() && d.carrying()', null, 6000);
@@ -339,6 +345,7 @@ try {
     checks.push(['stats8: intro_klar', statsH.includes('intro_klar')]);
     if (res.row.profit > 0) checks.push(['stats8: forsta_vinst', statsH.includes('forsta_vinst')]);
   }
+  if (GULD) checks.push([`Guldugnen: 30 % fortare och 2 s extra (${guldOk.filter(Boolean).length}/${guldOk.length} pizzor)`, guldOk.length > 0 && guldOk.every(Boolean)]);
   for (const [n, v] of checks) log(`${v ? 'OK  ' : 'FEL '} ${n}`);
   ok = checks.every(([, v]) => v);
   const video = page.video();

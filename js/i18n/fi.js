@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Riittää tarjoilijaan",
     "Räcker till kassören": "Riittää kassaan",
     "Räcker till pizzabagaren": "Riittää pizzaleipuriin",
+    "Guldugnen": "Kultauuni",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30 % nopeampi, 2 s lisää ennen palamista",
   },
 };

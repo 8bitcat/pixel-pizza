@@ -4,5 +4,6 @@
   "menu": ["Víc míst v menu", "+2 pizzy v menu v každém podniku"],
   "kassa1": ["Malý váček peněz", "1 000 kr v kase tvé pizzerie"],
   "kassa2": ["Váček peněz", "2 500 kr v kase tvé pizzerie"],
-  "kassa3": ["Trezor", "8 000 kr v kase tvé pizzerie"]
+  "kassa3": ["Trezor", "8 000 kr v kase tvé pizzerie"],
+  "guldugn": ["Zlatá pec", "Peče o 30 % rychleji, 2 s navíc do spálení"]
 }

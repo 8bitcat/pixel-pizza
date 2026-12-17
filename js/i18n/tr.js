@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Garson için yeter",
     "Räcker till kassören": "Kasiyer için yeter",
     "Räcker till pizzabagaren": "Pizzacı için yeter",
+    "Guldugnen": "Altın Fırın",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "%30 daha hızlı, yanmadan önce +2 sn",
   },
 };

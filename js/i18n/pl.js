@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Wystarczy na kelnera",
     "Räcker till kassören": "Wystarczy na kasjera",
     "Räcker till pizzabagaren": "Wystarczy na pizzera",
+    "Guldugnen": "Złoty piec",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30 % szybciej, 2 s więcej przed spaleniem",
   },
 };

@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Assez pour le serveur",
     "Räcker till kassören": "Assez pour le caissier",
     "Räcker till pizzabagaren": "Assez pour le pizzaïolo",
+    "Guldugnen": "Four doré",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Cuit 30 % plus vite, 2 s de plus avant de brûler",
   },
 };

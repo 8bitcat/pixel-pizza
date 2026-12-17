@@ -4,5 +4,6 @@
   "menu": ["Mais vagas no menu", "+2 pizzas no cardápio em cada local"],
   "kassa1": ["Saquinho de grana", "1.000 kr no caixa da sua pizzaria"],
   "kassa2": ["Saco de grana", "2.500 kr no caixa da sua pizzaria"],
-  "kassa3": ["O cofre", "8.000 kr no caixa da sua pizzaria"]
+  "kassa3": ["O cofre", "8.000 kr no caixa da sua pizzaria"],
+  "guldugn": ["Forno dourado", "Assa 30 % mais rápido, +2 s antes de queimar"]
 }

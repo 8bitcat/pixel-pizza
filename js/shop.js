@@ -15,6 +15,9 @@ const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ 
 const st8Kop = (k) => { st8('kop'); const p = PRODUCTS[k]; if (p) st8(`kop:${k}:${String(p.usd).replace(/[^0-9.]/g, '')}`); };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+// p5: ett nytt köp (ny: true) visas i appen först när StoreKit har svarat med det, så att ingen trycker på ett köp
+// som ännu inte är godkänt. Det som redan är köpt visas alltid. Webben och testerna visar allt.
+export const finns = (k) => !PRODUCTS[k]?.ny || !!prices[k] || kop.own[k] || !plug();
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

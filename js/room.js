@@ -145,7 +145,7 @@ function floor2(x, y) {                                      // skurade terrakot
   return c;
 }
 
-export function paintRoom(stage, menu) {
+export function paintRoom(stage, menu, guld = false) {
   const P = new Pix(FW, FH);
   const s2 = stage >= 2;
   // taket/bjälken
@@ -174,6 +174,7 @@ export function paintRoom(stage, menu) {
   P.darken(PASS.x0, PASS.base, PASS.x1 - PASS.x0, 1, 0.7);
   paintShelves(P, s2);
   if (s2) { paintPeels(P); paintStoneOven(P); } else { paintFuseBox(P); paintElOven(P); }
+  if (guld) paintGuld(P, s2);
   paintPass(P);
   paintTrash(P);
   paintDining(P, s2, menu);
@@ -301,6 +302,38 @@ function paintElOven(P) {
   P.rect(x0 + 10, door1 - 4, x1 - x0 - 20, 2, 0xeef3f6); P.hl(x0 + 10, door1 - 3, x1 - x0 - 20, 0x6a747e);
   P.px(x0 + 9, door1 - 4, 0x3e434b); P.px(x1 - 11, door1 - 4, 0x3e434b);
 }
+// p5 (0.8.1): Guldugnen – samma ugn med guld: stenugnens valvbåge och skylt, elugnens lucka och handtag.
+// Guldrampen (ljus uppe till vänster) är samma som myntets.
+const GULD = [0xfff0a0, 0xf0c040, 0xd8a030, 0xb8801c, 0x7a5010];
+function paintGuld(P, s2) {
+  if (s2) {
+    const { cx, by } = OV;
+    const inArch = (x, y, g) => x >= OV.mx0 - g && x < OV.mx1 + g && y < by && (y >= OV.mSpring || inEll(x, y, cx, OV.mSpring, 22 + g, 8 + g));
+    for (let y = OV.mTop - 5; y < by; y++) for (let x = OV.mx0 - 5; x < OV.mx1 + 5; x++) {
+      if (inMouth(x, y) || !inArch(x, y, 3)) continue;
+      const seg = y < OV.mSpring ? Math.floor((Math.atan2(y + 0.5 - OV.mSpring, x + 0.5 - cx) + Math.PI) / (Math.PI / 9)) : 20 + ((y - OV.mSpring) >> 2) + (x < cx ? 0 : 7);
+      let i = seg & 1 ? 1 : 2;
+      if (!inArch(x, y, 2)) i = 3;
+      else if (x < cx - 8 && y < OV.mSpring + 2) i -= 1;     // ljuset från vänster
+      P.px(x, y, GULD[i]);
+    }
+    // skylten över valvet blir en guldplåt
+    for (let y = 22; y < 29; y++) for (let x = cx - 5; x < cx + 6; x++) {
+      const k = x - (cx - 5);
+      P.px(x, y, k === 0 || k === 10 ? GULD[4] : k === 2 ? GULD[0] : k < 4 ? GULD[1] : k < 8 ? GULD[2] : GULD[3]);
+    }
+    for (let x = cx - 7; x < cx + 8; x++) { P.px(x, 29, x === cx - 7 || x === cx + 7 ? GULD[4] : x < cx - 3 ? GULD[0] : GULD[2]); P.px(x, 30, GULD[4]); }
+    P.px(cx - 2, 24, 0xfff8ec); P.px(cx - 1, 23, 0xfff8ec);   // glans
+    return;
+  }
+  const { x0, x1, door0, door1 } = EL;
+  // guldram runt luckan, guldhandtag och en guldlist överst
+  for (let x = x0 + 3; x < x1 - 3; x++) { P.px(x, door0, GULD[x < x0 + 20 ? 0 : 1]); P.px(x, door1 - 1, GULD[3]); }
+  for (let y = door0; y < door1; y++) { P.px(x0 + 3, y, GULD[1]); P.px(x1 - 4, y, GULD[3]); }
+  P.rect(x0 + 10, door1 - 4, x1 - x0 - 20, 2, GULD[1]); P.hl(x0 + 10, door1 - 4, x1 - x0 - 20, GULD[0]); P.hl(x0 + 10, door1 - 3, x1 - x0 - 20, GULD[3]);
+  P.hl(x0 + 1, EL.top + 1, x1 - x0 - 2, GULD[1]);
+}
+
 // glaset i elugnen (för klippning av det som ritas inne i ugnen)
 export const EL_GLASS = { x0: EL.x0 + 7, y0: EL.door0 + 3, x1: EL.x1 - 7, y1: EL.door0 + 18 };
 

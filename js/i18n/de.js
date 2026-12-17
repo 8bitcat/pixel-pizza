@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Reicht für den Kellner",
     "Räcker till kassören": "Reicht für den Kassierer",
     "Räcker till pizzabagaren": "Reicht für den Pizzabäcker",
+    "Guldugnen": "Goldofen",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Backt 30 % schneller, 2 s mehr bevor es verbrennt",
   },
 };

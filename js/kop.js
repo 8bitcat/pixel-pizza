@@ -9,11 +9,13 @@ export const PRODUCTS = {
   starter: { once: true, usd: '$1.99', cash: 1500, name: 'Startpaketet', desc: '1 500 kr i kassan och en guldspade' },
   gourmet: { once: true, usd: '$2.99', name: 'Gourmetpålägg', desc: 'Tryffel, nduja, ruccola och fikon i designern' },
   menu: { once: true, usd: '$1.99', name: 'Fler menyplatser', desc: '+2 pizzor på menyn i varje lokal' },
+  // ny: true = visas i appen först när App Store har svarat med produkten (köpet kan vara under granskning)
+  guldugn: { once: true, ny: true, usd: '$2.99', name: 'Guldugnen', desc: 'Gräddar 30 % fortare och ger 2 s extra innan det bränns' },
   kassa1: { usd: '$1.99', cash: 1000, name: 'Liten kassapåse', desc: '1 000 kr i kassan' },
   kassa2: { usd: '$3.99', cash: 2500, name: 'Kassapåse', desc: '2 500 kr i kassan' },
   kassa3: { usd: '$9.99', cash: 8000, name: 'Kassaskåpet', desc: '8 000 kr i kassan' },
 };
-export const ORDER = ['starter', 'gourmet', 'menu', 'kassa1', 'kassa2', 'kassa3'];
+export const ORDER = ['starter', 'gourmet', 'menu', 'guldugn', 'kassa1', 'kassa2', 'kassa3'];
 
 function read() {
   try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], cash: k.cash || 0, erbjud: k.erbjud || 0 }; } catch { return { own: {}, tx: [], cash: 0, erbjud: 0 }; }

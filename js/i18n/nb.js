@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Holder til servitøren",
     "Räcker till kassören": "Holder til kassereren",
     "Räcker till pizzabagaren": "Holder til pizzabakeren",
+    "Guldugnen": "Gullovnen",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Steker 30 % raskere, 2 s ekstra før den brenner",
   },
 };

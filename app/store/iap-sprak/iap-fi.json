@@ -4,5 +4,6 @@
   "menu": ["Lisää menupaikkoja", "+2 pizzaa menuun joka paikassa"],
   "kassa1": ["Pieni rahapussi", "1 000 kr pizzeriasi kassaan"],
   "kassa2": ["Rahapussi", "2 500 kr pizzeriasi kassaan"],
-  "kassa3": ["Kassakaappi", "8 000 kr pizzeriasi kassaan"]
+  "kassa3": ["Kassakaappi", "8 000 kr pizzeriasi kassaan"],
+  "guldugn": ["Kultauuni", "30 % nopeampi, 2 s lisää ennen palamista"]
 }

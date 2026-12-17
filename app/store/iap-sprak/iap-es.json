@@ -4,5 +4,6 @@
   "menu": ["Más huecos menú", "+2 pizzas en el menú de cada local"],
   "kassa1": ["Monedero pequeño", "1.000 kr en la caja de tu pizzería"],
   "kassa2": ["Monedero", "2.500 kr en la caja de tu pizzería"],
-  "kassa3": ["La caja fuerte", "8.000 kr en la caja de tu pizzería"]
+  "kassa3": ["La caja fuerte", "8.000 kr en la caja de tu pizzería"],
+  "guldugn": ["Horno dorado", "30 % más rápido y 2 s más antes de quemar"]
 }

@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Basta per il cameriere",
     "Räcker till kassören": "Basta per il cassiere",
     "Räcker till pizzabagaren": "Basta per il pizzaiolo",
+    "Guldugnen": "Forno d'oro",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Cuoce il 30 % più veloce, 2 s in più prima di bruciare",
   },
 };

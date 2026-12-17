@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Genoeg voor de ober",
     "Räcker till kassören": "Genoeg voor de kassier",
     "Räcker till pizzabagaren": "Genoeg voor de pizzabakker",
+    "Guldugnen": "Gouden oven",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30 % sneller, 2 s extra voor hij verbrandt",
   },
 };

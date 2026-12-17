@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Stačí na číšníka",
     "Räcker till kassören": "Stačí na pokladní",
     "Räcker till pizzabagaren": "Stačí na pizzaře",
+    "Guldugnen": "Zlatá pec",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Peče o 30 % rychleji, 2 s navíc před spálením",
   },
 };

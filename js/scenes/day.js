@@ -152,7 +152,7 @@ export function makeDay(G, opts = {}) {
   const dayT = () => tm - tutT;          // dagens klocka (står still under guiden); tm driver animationerna
   let flick = 0, flickT = 3, tubeOff = -1;
   const cache = {};
-  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu));
+  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, owns('guldugn')));
   const benchImg = () => (cache.bench ||= paintBench(stageN));
   const tableImg = () => (cache.table ||= paintTable(stageN));
   const chairImg = () => (cache.chair ||= paintChair(stageN));
@@ -615,6 +615,8 @@ export function makeDay(G, opts = {}) {
       pz.okT = 3.6 + Math.random() * 2;
       pz.burnT = pz.okT + 3.4 + Math.random() * 1.2;
     } else { pz.okT = T_OK; pz.burnT = T_BURN; }
+    // p5 (0.8.1): Guldugnen gräddar 30 % fortare och ger 2 sekunder extra innan pizzan bränns
+    if (owns('guldugn')) { const win = pz.burnT - pz.okT; pz.okT *= 0.7; pz.burnT = pz.okT + win + 2; }
     oven[sIx] = pz; carry = null; play('ovenin'); work();
     // m6 (0.5.7): medan ugnen gräddar kommer nästa guidegäst in, så att bagaren kan börja på nästa deg
     if (tut && tutNext <= 0 && tutSpawned < tutQ.length && tutSpawned - tutServed < 2) tutNext = 0.8;
@@ -1382,6 +1384,7 @@ export function makeDay(G, opts = {}) {
       else if (r.id.startsWith('kv:')) pickKv(+r.id.slice(3));
       else if (r.id === 'guidestep') { const k = focusCust(), st2 = k && guideStep(k); if (st2 && !/Vänta|Wait/.test(st2.msg)) api.down(st2.x, st2.y + 8); }
     },
+    onPurchase() { cache.bg = null; },   // Guldugnen syns direkt
     key(code) {
       if (paused) { if (code === 'Escape' || code === 'KeyP') paused = false; return; }
       if (code === 'Escape' || code === 'KeyP') { if (!card) { api.pause(); return; } }

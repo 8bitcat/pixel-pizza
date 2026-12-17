@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Cukup untuk pelayan",
     "Räcker till kassören": "Cukup untuk kasir",
     "Räcker till pizzabagaren": "Cukup untuk pembuat pizza",
+    "Guldugnen": "Oven Emas",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "30% lebih cepat, +2 dtk sebelum gosong",
   },
 };

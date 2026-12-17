@@ -4,5 +4,6 @@
   "menu": ["Slot menu tambahan", "+2 pizza di menu tiap tempat"],
   "kassa1": ["Kantong uang kecil", "1.000 kr di kas pizzeriamu"],
   "kassa2": ["Kantong uang", "2.500 kr di kas pizzeriamu"],
-  "kassa3": ["Brankas", "8.000 kr di kas pizzeriamu"]
+  "kassa3": ["Brankas", "8.000 kr di kas pizzeriamu"],
+  "guldugn": ["Oven Emas", "30% lebih cepat, +2 dtk sebelum gosong"]
 }

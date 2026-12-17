@@ -558,4 +558,7 @@ export const EN = {
   'Räcker till servitören': 'Enough for the waiter',
   'Räcker till kassören': 'Enough for the cashier',
   'Räcker till pizzabagaren': 'Enough for the pizza baker',
+  // p5 Guldugnen
+  'Guldugnen': 'Golden Oven',
+  'Gräddar 30 % fortare och ger 2 s extra innan det bränns': 'Bakes 30% faster with 2 s extra before it burns',
 };

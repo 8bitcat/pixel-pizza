@@ -566,5 +566,7 @@ export default {
     "Räcker till servitören": "Chega para o garçom",
     "Räcker till kassören": "Chega para o caixa",
     "Räcker till pizzabagaren": "Chega para o pizzaiolo",
+    "Guldugnen": "Forno dourado",
+    "Gräddar 30 % fortare och ger 2 s extra innan det bränns": "Assa 30 % mais rápido, +2 s antes de queimar",
   },
 };

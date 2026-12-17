@@ -4,5 +4,6 @@
   "menu": ["Flere menyplasser", "+2 pizzaer på menyen i hvert lokale"],
   "kassa1": ["Liten pengepose", "1 000 kr i kassen på pizzeriaen din"],
   "kassa2": ["Pengepose", "2 500 kr i kassen på pizzeriaen din"],
-  "kassa3": ["Safen", "8 000 kr i kassen på pizzeriaen din"]
+  "kassa3": ["Safen", "8 000 kr i kassen på pizzeriaen din"],
+  "guldugn": ["Gullovnen", "Steker 30 % raskere, 2 s ekstra før brent"]
 }
