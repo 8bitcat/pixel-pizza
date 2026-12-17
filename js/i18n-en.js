@@ -380,4 +380,6 @@ export const EN = {
   // m12 guidens slut (0.5.9)
   'Bra jobbat!': 'Well done!',
   'Nu öppnar vi på riktigt. Klockan går!': 'Now we open for real. The clock is running!',
+  // m14 hjälp efter två fel (0.5.10)
+  'Två fel i rad: pilen hjälper dig en stund': 'Two mistakes in a row: the arrow will help for a while',
 };

@@ -403,5 +403,6 @@ export default {
     "Vänta tills ugnen är ledig": "Odota, että uuni vapautuu",
     "Bra jobbat!": "Hienoa!",
     "Nu öppnar vi på riktigt. Klockan går!": "Nyt avataan tosissaan. Kello käy!",
+    "Två fel i rad: pilen hjälper dig en stund": "Kaksi virhettä peräkkäin: nuoli auttaa hetken",
   },
 };

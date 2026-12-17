@@ -403,5 +403,6 @@ export default {
     "Vänta tills ugnen är ledig": "Tunggu sampai oven kosong",
     "Bra jobbat!": "Kerja bagus!",
     "Nu öppnar vi på riktigt. Klockan går!": "Sekarang kita buka sungguhan. Jam berjalan!",
+    "Två fel i rad: pilen hjälper dig en stund": "Dua kesalahan beruntun: panah membantu sebentar",
   },
 };

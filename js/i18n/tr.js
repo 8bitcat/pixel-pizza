@@ -403,5 +403,6 @@ export default {
     "Vänta tills ugnen är ledig": "Fırın boşalana kadar bekle",
     "Bra jobbat!": "Aferin!",
     "Nu öppnar vi på riktigt. Klockan går!": "Şimdi gerçekten açıyoruz. Saat işliyor!",
+    "Två fel i rad: pilen hjälper dig en stund": "Üst üste iki hata: ok bir süre yardım edecek",
   },
 };

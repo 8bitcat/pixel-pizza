@@ -403,5 +403,6 @@ export default {
     "Vänta tills ugnen är ledig": "Warte, bis der Ofen frei ist",
     "Bra jobbat!": "Gut gemacht!",
     "Nu öppnar vi på riktigt. Klockan går!": "Jetzt öffnen wir richtig. Die Uhr läuft!",
+    "Två fel i rad: pilen hjälper dig en stund": "Zwei Fehler in Folge: Der Pfeil hilft dir kurz",
   },
 };

@@ -403,5 +403,6 @@ export default {
     "Vänta tills ugnen är ledig": "Počkej, až bude pec volná",
     "Bra jobbat!": "Výborně!",
     "Nu öppnar vi på riktigt. Klockan går!": "Teď otevíráme naostro. Hodiny běží!",
+    "Två fel i rad: pilen hjälper dig en stund": "Dvě chyby za sebou: šipka chvíli pomůže",
   },
 };

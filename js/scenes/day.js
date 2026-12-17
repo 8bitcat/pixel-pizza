@@ -129,6 +129,16 @@ export function makeDay(G, opts = {}) {
   let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutSpawned = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
+  // m14 (0.5.10): när guiden är av kommer pilen tillbaka som hjälp efter två fel i rad, tills nästa nöjda gäst.
+  // Varje pizza räknas som högst ett fel (fel pålägg + släng den = ett fel).
+  let slips = 0;
+  const helpOn = () => !guideOn() && !gast && slips >= 2;
+  function slip(pz) {
+    if (pz && pz.slipped) return;
+    if (pz) pz.slipped = true;
+    slips++;
+    if (slips === 2 && !guideOn() && !gast) G.st8?.('guide_hjalp');
+  }
   const dayT = () => tm - tutT;          // dagens klocka (står still under guiden); tm driver animationerna
   let flick = 0, flickT = 3, tubeOff = -1;
   const cache = {};
@@ -308,6 +318,7 @@ export function makeDay(G, opts = {}) {
     else if (kind === 'ost') { bench.cheese = id; sprinkle(b.x, 110, id === 'mozzarella' ? [0xfffcf4, 0xf0e2c2, 0xf6e8c6] : [0xffe8a0, 0xf8cc5c, 0xe8a83a], 16); }
     else { bench.tops.push(id); const pal = TOPS[TOP_IX[id]].pal; sprinkle(b.x, 110, [pal.b, pal.a, pal.c], 10); }
     pops.add(WS.x, 96, '+' + binName(id), '#f4f1ea');
+    if (!customers.some((c) => (c.state === 'sit' || c.state === 'walk') && fits(bench, menu[c.wish]))) slip(bench);
     work(); play(kind === 'sas' ? 'sauce' : kind === 'ost' ? 'cheese' : 'sprinkle');
   }
   function actBench() {
@@ -374,7 +385,7 @@ export function makeDay(G, opts = {}) {
   }
   function actTrash() {
     if (!carry) { hint(t('Inget att slänga'), 12, 72); return; }
-    carry = null; trashT = 0.6; play('trash');
+    slip(carry.pz); carry = null; trashT = 0.6; play('trash');
     pops.add(14, 72, t('Slängd'), '#d8d2c0');
   }
   function stationAt(x, y) {
@@ -433,7 +444,7 @@ export function makeDay(G, opts = {}) {
   function serveTo(k, item, byWaiter) {
     const pz = item.pz, kind = kindOf(pz), g = stageOf(pz), m = menu[k.wish];
     if (kind !== k.wish) {
-      res.wrong++; k.patience = Math.max(3, k.patience - 8);
+      res.wrong++; k.patience = Math.max(3, k.patience - 8); if (!byWaiter) slip(pz);
       play('fel'); play('sad', { delay: 0.15 }); pops.add(k.x, popY(k), t(WHY.wrong), '#ff6a6a');
       return false;
     }
@@ -451,6 +462,7 @@ export function makeDay(G, opts = {}) {
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
     res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
     if (happy) res.happy++;
+    if (!byWaiter) { if (happy) slips = 0; else slip(pz); }
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Grazie!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
     if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip, k.x, popY(k) + 10, true); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); }, 250); }
@@ -736,7 +748,8 @@ export function makeDay(G, opts = {}) {
   const guideW = (l) => Math.max(40, textW(SMALL, l) + 8);   // «Rehber kapalı», «Samouczek wył.» är bredare än 40
   function drawGuide(ctx) {
     // Guide-knappen (0.5.2): uppe till vänster under remsan, 26 spelpixlar hög (43 punkter), ute ur hemlinjens zon
-    if (!guideOn()) { btn(ctx, 'guide', 3, 22, guideW(t('Guide av')) + 8, 26, t('Guide av'), { style: 'paper', font: SMALL }); return; }
+    const help = helpOn();
+    if (!guideOn() && !help) { btn(ctx, 'guide', 3, 22, guideW(t('Guide av')) + 8, 26, t('Guide av'), { style: 'paper', font: SMALL }); return; }
     const k = focusCust();
     let step = null;
     if (k) step = guideStep(k);
@@ -777,6 +790,9 @@ export function makeDay(G, opts = {}) {
       const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 10);
       btn(ctx, 'skipguide', 3, 22, sw, 26, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
       txt(ctx, t('Klockan står still under guiden'), x0 + 2, y0 + h + 3, '#fff4c0', { shadow: '#17151a' });
+    } else if (help) {
+      btn(ctx, 'guide', 3, 22, guideW(t('Guide av')) + 8, 26, t('Guide av'), { style: 'paper', font: SMALL });
+      txt(ctx, t('Två fel i rad: pilen hjälper dig en stund'), x0 + 2, y0 + h + 3, '#fff4c0', { shadow: '#17151a' });
     } else btn(ctx, 'guide', 3, 22, guideW(t('Guide på')) + 8, 26, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
   }
   // receptkortet: alla pizzorna på menyn och vad som finns på dem
@@ -1414,6 +1430,7 @@ export function makeDay(G, opts = {}) {
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
   api._debug = {
+    slips: () => slips, setSlips(n) { slips = n; },
     endGuide: () => { tut = true; endTut(false); }, doneCard: () => doneCard,
     res, stock,
     time: () => tm,
