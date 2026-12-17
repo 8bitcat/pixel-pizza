@@ -390,5 +390,9 @@ export default {
     "Äter här": "Täällä",
     "Tryck = recept": "Napauta = reseptit",
     "Tar med": "Mukaan",
+    "Ändra": "Muokkaa",
+    "Ta bort": "Poista",
+    "Säker?": "Varmasti?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menu täynnä: vaihda Muokkaa",
   },
 };

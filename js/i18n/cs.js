@@ -390,5 +390,9 @@ export default {
     "Äter här": "Tady",
     "Tryck = recept": "Klepni = recepty",
     "Tar med": "S sebou",
+    "Ändra": "Upravit",
+    "Ta bort": "Odebrat",
+    "Säker?": "Opravdu?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menu je plné: vyměň přes Upravit",
   },
 };

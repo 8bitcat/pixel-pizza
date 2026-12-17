@@ -390,5 +390,9 @@ export default {
     "Äter här": "Burada",
     "Tryck = recept": "Dokun = tarifler",
     "Tar med": "Paket",
+    "Ändra": "Düzenle",
+    "Ta bort": "Kaldır",
+    "Säker?": "Emin misin?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menü dolu: Düzenle ile değiştir",
   },
 };

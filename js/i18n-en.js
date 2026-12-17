@@ -363,4 +363,9 @@ export const EN = {
   'Tryck = recept': 'Tap = recipes',
   // Bubblan: kort text (0.5.2)
   'Tar med': 'To go',
+  // Menyn: Ändra och Ta bort (0.5.3)
+  'Ändra': 'Edit',
+  'Ta bort': 'Remove',
+  'Säker?': 'Sure?',
+  'Menyn är full: byt ut en pizza med Ändra': 'Menu full: swap a pizza with Edit',
 };

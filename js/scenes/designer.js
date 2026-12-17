@@ -3,11 +3,11 @@
 // i designerns storlek och i bubblans storlek. Smakprofilen ger betyg per kundgrupp, och en
 // provpanel på tre gäster säger vad de tycker.
 import { personSprite, makeLook } from '../core/people.js';
-import { BIG, SMALL } from '../core/floor-pix.js';
+import { BIG, SMALL, textW } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, GOLD, INK, TOMATO } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon, bubble, ICON } from '../pizza-art.js';
 import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
-import { setMenuPizza } from '../state.js';
+import { setMenuPizza, removeMenuPizza } from '../state.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
@@ -31,7 +31,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   let ideas = nameIdeas(p), ideaIx = 0, named = !!old, priced = !!old;
   if (!named) p.name = ideaText(ideas[0]);
   if (!priced) p.price = suggestPrice(p);
-  let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas';
+  let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas', delT = 0;
   const say = (m) => { flash = m; flashT = 2.4; };
   function changed() {
     ideas = nameIdeas(p);
@@ -59,7 +59,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
 
   return {
     name: 'designer',
-    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; },
+    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; if (delT > 0) delT -= dt; },
     draw(ctx) {
       ctx.drawImage(woodBench(384, 216), 0, 0);
       // ---------- vänster: förhandsvisningen ----------
@@ -73,9 +73,12 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       const big = pizzaSprite(perfect(p), 'D');
       ctx.drawImage(big, 78 - (big.width >> 1), 46 - (big.height >> 1));
       // bubblan: så ser kunden beställa den
-      const [bx, by] = bubble(ctx, 143, 62, 30, 21);
-      ctx.drawImage(pizzaSprite(perfect(p), 'B'), bx, by + 1);
-      ctx.drawImage(ICON.plate, bx + 20, by + 6);
+      // samma bubbla som gästerna har (0.5.2): namnet och «Äter här»
+      { const nm = fit(p.name || '?', 42), l3 = t('Äter här'), iw = Math.max(30, Math.min(44, Math.max(textW(SMALL, nm), ICON.plate.width + 3 + textW(SMALL, l3)) + 4));
+        const [bx, by] = bubble(ctx, 139, 62, iw, 19);
+        txt(ctx, nm, bx + (iw >> 1), by + 2, '#2a1c1e', { align: 'center' });
+        const w3 = ICON.plate.width + 3 + textW(SMALL, l3), x3 = bx + ((iw - w3) >> 1);
+        ctx.drawImage(ICON.plate, x3, by + 9); txt(ctx, l3, x3 + ICON.plate.width + 3, by + 9, '#1f5f8f'); }
       // namnet
       ui.add('name', 6, 70, 130, 17);
       card(ctx, 6, 70, 130, 17, { tape: false, line: false });
@@ -166,9 +169,12 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         });
         btn(ctx, 'closepanel', 362, 116, 13, 12, '', { style: 'paper', icon: ICONS.cross });
       }
-      btn(ctx, 'cancel', 166, 194, 70, 18, t('Avbryt'), { style: 'paper', font: SMALL });
-      btn(ctx, 'save', 252, 194, 126, 18, t('Spara på menyn'), { style: 'tomato', font: SMALL });
-      if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(192 - (w >> 1), 176, w, 11); txt(ctx, flash, 192, 179, GOLD, { align: 'center' }); }
+      // knapparna ligger ovanför hemlinjen (0.5.3). «Ta bort från menyn» bor här i stället för ett litet ✕ på kortet.
+      const canDel = !!old && s.menu.length > 1;
+      btn(ctx, 'cancel', 166, 186, canDel ? 56 : 70, 24, t('Avbryt'), { style: 'paper', font: SMALL });
+      if (canDel) btn(ctx, 'del', 226, 186, 64, 24, delT > 0 ? t('Säker?') : t('Ta bort'), { style: delT > 0 ? 'tomato' : 'paper', font: SMALL, icon: delT > 0 ? null : ICONS.cross });
+      btn(ctx, 'save', canDel ? 294 : 252, 186, canDel ? 84 : 126, 24, t('Spara på menyn'), { style: 'tomato', font: SMALL });
+      if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(192 - (w >> 1), 172, w, 11); txt(ctx, flash, 192, 175, GOLD, { align: 'center' }); }
       drawHud(ctx, s);
       // rubriken (vad vi gör just nu) uppe till vänster, ovanför skärbrädan
       const title = old ? t('Ändra pizza {0}', slot + 1) : t('Ny pizza');
@@ -195,6 +201,10 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       else if (id === 'panel') runPanel();
       else if (id === 'closepanel') panel = null;
       else if (id === 'cancel') { play('click'); G.goto('evening', { tab: 'meny' }); }
+      else if (id === 'del') {
+        if (delT > 0) { removeMenuPizza(s, slot); G.persist(); play('chalk'); G.goto('evening', { tab: 'meny' }); }
+        else { delT = 2.5; play('tap'); }
+      }
       else if (id === 'save') {
         if (!p.name.trim()) p.name = ideaText(ideas[0]);
         const ok = setMenuPizza(s, slot, p);

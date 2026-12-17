@@ -390,5 +390,9 @@ export default {
     "Äter här": "Spise her",
     "Tryck = recept": "Trykk = oppskrift",
     "Tar med": "Tar med",
+    "Ändra": "Endre",
+    "Ta bort": "Fjern",
+    "Säker?": "Sikker?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menyen er full: bytt med Endre",
   },
 };

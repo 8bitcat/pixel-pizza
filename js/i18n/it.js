@@ -390,5 +390,9 @@ export default {
     "Äter här": "Al tavolo",
     "Tryck = recept": "Tocca = ricette",
     "Tar med": "Asporto",
+    "Ändra": "Modifica",
+    "Ta bort": "Rimuovi",
+    "Säker?": "Sicuro?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menù pieno: cambia con Modifica",
   },
 };

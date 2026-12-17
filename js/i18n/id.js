@@ -390,5 +390,9 @@ export default {
     "Äter här": "Di sini",
     "Tryck = recept": "Ketuk = resep",
     "Tar med": "Bungkus",
+    "Ändra": "Ubah",
+    "Ta bort": "Hapus",
+    "Säker?": "Yakin?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menu penuh: tukar dengan Ubah",
   },
 };

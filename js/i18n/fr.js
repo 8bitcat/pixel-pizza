@@ -390,5 +390,9 @@ export default {
     "Äter här": "Sur place",
     "Tryck = recept": "Touche = recettes",
     "Tar med": "Emporter",
+    "Ändra": "Modifier",
+    "Ta bort": "Retirer",
+    "Säker?": "Sûr ?",
+    "Menyn är full: byt ut en pizza med Ändra": "Menu plein : change avec Modifier",
   },
 };
