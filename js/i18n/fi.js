@@ -399,5 +399,7 @@ export default {
     "Lika mycket som {0} dagars vinst": "Yhtä paljon kuin {0} päivän voitto",
     "Bara en gång": "Vain kerran",
     "Populärast": "Suosituin",
+    "Medan ugnen gräddar: börja på nästa": "Kun uuni paistaa: aloita seuraava",
+    "Vänta tills ugnen är ledig": "Odota, että uuni vapautuu",
   },
 };

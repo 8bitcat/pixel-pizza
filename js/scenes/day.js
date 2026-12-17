@@ -98,7 +98,7 @@ export function makeDay(G, opts = {}) {
   // av och på med knappen Guide. Menytavlan öppnar receptkortet (alla pizzorna och vad som finns på dem).
   // «Visa guiden igen» i Meny (0.5.0) sätter s.guideAgain: då kommer guiden tillbaka vilken dag det än är.
   const tutQ = (s.day === 1 || s.guideAgain) && !s.guideDone && !G.noGuide && !gast ? menu.slice(0, 3).map((m, i) => ({ wish: i, take: i === 1 })) : [];
-  let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutT = 0;
+  let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutSpawned = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
   const dayT = () => tm - tutT;          // dagens klocka (står still under guiden); tm driver animationerna
@@ -299,6 +299,8 @@ export function makeDay(G, opts = {}) {
       pz.burnT = pz.okT + 3.4 + Math.random() * 1.2;
     } else { pz.okT = T_OK; pz.burnT = T_BURN; }
     oven[sIx] = pz; carry = null; play('ovenin'); work();
+    // m6 (0.5.7): medan ugnen gräddar kommer nästa guidegäst in, så att bagaren kan börja på nästa deg
+    if (tut && tutNext <= 0 && tutSpawned < tutQ.length && tutSpawned - tutServed < 2) tutNext = 0.8;
     puff(SLOT_X[sIx], 58, [0xffc040, 0xff7a1c, 0xfff0a0], 6, 6);
     return true;
   }
@@ -426,7 +428,7 @@ export function makeDay(G, opts = {}) {
     if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250); }
     if (msg) pops.add(k.x, popY(k) + 10, msg, '#ffb0a0');
     if (k.take) { k.box = item.mark || k.wish + 1; leave(k); } else { k.state = 'eat'; k.eat = 5; k.served = pz; }
-    if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else tutNext = 2.2; }
+    if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else if (tutSpawned <= tutServed && tutNext <= 0) tutNext = 2.2; }
     return true;
   }
 
@@ -510,20 +512,21 @@ export function makeDay(G, opts = {}) {
     for (let i = 0; i < 4; i++) ctx.fillRect(x0 + 6 + i * 11, y0 + 1, 2, y1 - y0 - 1);
     if (oven[0] && stageOf(oven[0]) === 4 && Math.random() < 0.3) smoke(SLOT_X[0], EL.top - 2);
   }
+  // stapeln (m6, 0.5.7): större, med en ljusgrön zon där pizzan är gyllene och en vit markör som visar hur långt den kommit
   function drawGauge(ctx, sIx) {
-    const pz = oven[sIx], x = SLOT_X[sIx] - 9, y = slots === 1 ? EL.door1 + 1 : 64;
+    const pz = oven[sIx], W = slots === 1 ? 28 : 20, x = SLOT_X[sIx] - (W >> 1), y = slots === 1 ? EL.door1 + 1 : 64;
     const TMAX = (pz?.burnT ?? T_BURN) + 2;
-    ctx.fillStyle = '#2a1812'; ctx.fillRect(x - 1, y - 1, 20, 4);
-    if (!pz) { ctx.fillStyle = '#4a3a30'; ctx.fillRect(x, y, 18, 2); return; }
-    const ok = Math.round(18 * pz.okT / TMAX), burn = Math.round(18 * pz.burnT / TMAX);
-    ctx.fillStyle = '#5a4a24'; ctx.fillRect(x, y, ok, 2);
-    ctx.fillStyle = '#28502c'; ctx.fillRect(x + ok, y, burn - ok, 2);
-    ctx.fillStyle = '#5a2620'; ctx.fillRect(x + burn, y, 18 - burn, 2);
-    const g = stageOf(pz), p = Math.min(18, Math.round(18 * pz.bake / TMAX));
-    const blink = g === 3 && (tm * 4 | 0) % 2;
-    ctx.fillStyle = g < 3 ? '#f0c040' : g === 3 ? (blink ? '#b8ffb0' : '#5ee06a') : '#ff5a3a';
-    ctx.fillRect(x, y, p, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.min(17, p), y - 1, 1, 4);
+    const g = pz ? stageOf(pz) : 0, blink = g === 3 && (tm * 4 | 0) % 2;
+    ctx.fillStyle = blink ? '#b8ffb0' : '#2a1812'; ctx.fillRect(x - 1, y - 1, W + 2, 5);
+    if (!pz) { ctx.fillStyle = '#4a3a30'; ctx.fillRect(x, y, W, 3); return; }
+    const ok = Math.round(W * pz.okT / TMAX), burn = Math.round(W * pz.burnT / TMAX);
+    ctx.fillStyle = '#7a6a3a'; ctx.fillRect(x, y, ok, 3);
+    ctx.fillStyle = '#44c050'; ctx.fillRect(x + ok, y, burn - ok, 3);
+    ctx.fillStyle = '#a83a2a'; ctx.fillRect(x + burn, y, W - burn, 3);
+    const p = Math.min(W, Math.round(W * pz.bake / TMAX));
+    ctx.fillStyle = g < 3 ? '#f0c040' : g === 3 ? (blink ? '#e8ffe0' : '#8ef09a') : '#ff5a3a';
+    ctx.fillRect(x, y, p, 2);   // den nedersta raden visar alltid zonerna
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.min(W - 1, p), y - 1, 1, 5);
   }
   function drawSteam(ctx, x, y, seed) {
     for (let i = 0; i < 3; i++) {
@@ -605,7 +608,7 @@ export function makeDay(G, opts = {}) {
   // ---------- guiden och receptkortet ----------
   const ML = menuLayout(menu), menuPitch = ML.pitch, menuHt = ML.h;   // som paintDining i room.js
   const onMenu = (x, y) => x >= MENU.x && x < MENU.x + MENU.w && y >= MENU.y && y < MENU.y + menuHt;
-  function spawnTut(now) { const q = tutQ[tutServed]; if (!q) return; const k = spawn(now, q.wish, q.take); if (k) k.tut = true; else tutNext = 1; }
+  function spawnTut(now) { const q = tutQ[tutSpawned]; if (!q) return; const k = spawn(now, q.wish, q.take); if (k) { k.tut = true; tutSpawned++; } else tutNext = 1; }
   function endTut(skipped) {
     if (!tut) return;
     tut = false; tutNext = 0; s.guideDone = true; s.guideAgain = false; G.persist();
@@ -618,16 +621,33 @@ export function makeDay(G, opts = {}) {
   const fits = (pz, r) => (!pz.sauce || pz.sauce === r.sauce) && (!pz.cheese || pz.cheese === r.cheese) && pz.tops.every((x) => r.tops.includes(x));
   const complete = (pz, r) => pz.sauce === r.sauce && pz.cheese === r.cheese && r.tops.every((x) => pz.tops.includes(x)) && pz.tops.length === r.tops.length;
   // gästen guiden hjälper till med: den som väntar på det du redan gör, annars den som har minst tålamod kvar
+  // gästerna som redan har en pizza i ugnen (m6): en pizza per gäst, den med minst tålamod först
+  function coveredSet(sit) {
+    const C = new Set();
+    for (const o of oven) {
+      if (!o) continue;
+      const k = sit.find((c) => !C.has(c) && kindOf(o) === c.wish);
+      if (k) C.add(k);
+    }
+    return C;
+  }
   function focusCust() {
     const sit = customers.filter((k) => k.state === 'sit').sort((a, b) => a.patience / a.pmax - b.patience / b.pmax);
     if (!sit.length) return null;
-    const w = carry?.pz || bench || oven.find(Boolean);
-    if (w) {
-      const packed = carry && carry.on !== 'spade';
+    const C = coveredSet(sit);
+    if (carry) {
+      const w = carry.pz, packed = carry.on !== 'spade';
       const ok = (k) => (w.bake > 0 ? kindOf(w) === k.wish : fits(w, menu[k.wish]));
       return sit.find((k) => ok(k) && (!packed || k.take === (carry.on === 'kartong'))) || sit.find(ok) || sit[0];
     }
-    return sit[0];
+    if (bench) {
+      const ok = (k) => fits(bench, menu[k.wish]);
+      return sit.find((k) => ok(k) && !C.has(k)) || sit.find(ok) || sit[0];
+    }
+    // ingen pizza i händerna eller på bänken: en färdig pizza i ugnen går först, annars nästa gäst utan pizza
+    const done = oven.find((o) => o && stageOf(o) >= 3);
+    if (done) return sit.find((k) => kindOf(done) === k.wish) || sit[0];
+    return sit.find((k) => !C.has(k)) || sit[0];
   }
   function guideStep(k) {
     const r = menu[k.wish];
@@ -646,19 +666,23 @@ export function makeDay(G, opts = {}) {
       const [bx0, by0, bx1] = bubbleRect(k);
       return { x: (bx0 + bx1) >> 1, y: by0 - 1, msg: t('Ge pizzan till gästen'), lbl: t('Servera!') };
     }
-    const inOven = oven.findIndex(Boolean);
-    if (inOven >= 0) {
-      const g = stageOf(oven[inOven]);
-      return ovenT(g === 3 ? t('Gyllene! Tryck på ugnen nu') : g === 4 ? t('Bränd! Ta ut den') : t('Vänta tills stapeln blir grön'), g >= 3 ? t('Ta ut!') : t('Vänta …'));
+    // en gyllene eller bränd pizza i ugnen går före allt annat (annars bränns den medan bagaren gör nästa)
+    const done = oven.findIndex((o) => o && stageOf(o) >= 3);
+    if (done >= 0) return ovenT(stageOf(oven[done]) === 3 ? t('Gyllene! Tryck på ugnen nu') : t('Bränd! Ta ut den'), t('Ta ut!'));
+    if (bench) {
+      if (!fits(bench, r)) return { x: WS.x, y: 103, msg: t('Fel pålägg: ta pizzan och släng den'), lbl: t('Ta pizzan') };
+      if (r.sauce && !bench.sauce) return binT(r.sauce);
+      if (r.cheese && !bench.cheese) return binT(r.cheese);
+      const miss = r.tops.find((x) => !bench.tops.includes(x));
+      if (miss) return binT(miss);
+      return oven.some((o) => !o) ? ovenT(t('Klar! Tryck på ugnen')) : ovenT(t('Vänta tills ugnen är ledig'), t('Vänta …'));
     }
-    if (!bench) return binT('deg', t('Ta en deg'));
-    if (!fits(bench, r)) return { x: WS.x, y: 103, msg: t('Fel pålägg: ta pizzan och släng den'), lbl: t('Ta pizzan') };
-    if (r.sauce && !bench.sauce) return binT(r.sauce);
-    if (r.cheese && !bench.cheese) return binT(r.cheese);
-    const miss = r.tops.find((x) => !bench.tops.includes(x));
-    if (miss) return binT(miss);
-    return ovenT(t('Klar! Tryck på ugnen'));
+    const baking = oven.some(Boolean);
+    const sit = customers.filter((c) => c.state === 'sit');
+    if (!coveredSet(sit).has(k)) return binT('deg', baking ? t('Medan ugnen gräddar: börja på nästa') : t('Ta en deg'));
+    return ovenT(t('Vänta tills stapeln blir grön'), t('Vänta …'));
   }
+
   // vilka ingredienser som redan är på (för bockarna i rutan)
   function doneSet(k) {
     const r = menu[k.wish], D = new Set();

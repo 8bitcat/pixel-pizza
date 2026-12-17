@@ -374,4 +374,7 @@ export const EN = {
   'Lika mycket som {0} dagars vinst': 'As much as {0} days of profit',
   'Bara en gång': 'One time only',
   'Populärast': 'Most popular',
+  // m6 ugnen (0.5.7)
+  'Medan ugnen gräddar: börja på nästa': 'While it bakes: start the next one',
+  'Vänta tills ugnen är ledig': 'Wait until the oven is free',
 };

@@ -399,5 +399,7 @@ export default {
     "Lika mycket som {0} dagars vinst": "Autant que {0} jours de bénéfice",
     "Bara en gång": "Une seule fois",
     "Populärast": "Populaire",
+    "Medan ugnen gräddar: börja på nästa": "Pendant la cuisson : lance la suivante",
+    "Vänta tills ugnen är ledig": "Attends que le four soit libre",
   },
 };

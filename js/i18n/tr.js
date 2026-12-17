@@ -399,5 +399,7 @@ export default {
     "Lika mycket som {0} dagars vinst": "{0} günlük kâr kadar",
     "Bara en gång": "Yalnızca bir kez",
     "Populärast": "En popüler",
+    "Medan ugnen gräddar: börja på nästa": "Pişerken: sıradakine başla",
+    "Vänta tills ugnen är ledig": "Fırın boşalana kadar bekle",
   },
 };
