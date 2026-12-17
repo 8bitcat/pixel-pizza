@@ -1,6 +1,6 @@
 {
-  "version": "0.4.3",
-  "title": "Skylten och guideknappen på alla språk",
-  "zip": "app-paket/pixelpizza-0.4.3.zip",
-  "sha256": "054497c97c9c264cdd8d0b1794b443f5ec32a5a09bd1d5eeb59039d942da841e"
+  "version": "0.5.0",
+  "title": "Meny på startskärmen",
+  "zip": "app-paket/pixelpizza-0.5.0.zip",
+  "sha256": "3f5a70fb2d82accafa0be3cd5ff4f2efd2162e0c6699a4eb8fd6de766f3c3a7a"
 }
