@@ -370,6 +370,151 @@ export function makeDay(G, opts = {}) {
     puff(WS.x, WS.y - 1, [0xfffcf4, 0xf4ecdc, 0xffffff], 14, 13);
     pops.add(WS.x, 96, t('{0} lade degen', bagare.name), '#bfe8c4');
   }
+  // ---------- hemkörning med moped (s3, 0.7.1) ----------
+  // Från Kvarterspizzerian ringer telefonen ibland: en lapp med pizzan och kvarteret hamnar vid mopeden nere till
+  // vänster. Baka pizzan, packa den i kartong och tryck på mopeden, välj kvarteret på lappen, och mopeden kör iväg.
+  // Pengarna (pizzan + köravgift + dricks) kommer när mopeden är tillbaka. En moped, så en körning i taget.
+  const KV = [{ name: 'Torget', trip: 8, fee: 10 }, { name: 'Norr', trip: 12, fee: 15 }, { name: 'Söder', trip: 12, fee: 15 }, { name: 'Hamnen', trip: 16, fee: 20 }];
+  const MOPED = { x: 3, y: 190 }, TICKET = { x: 1, y: 142, w: 46, h: 21 }, PHONE_PAT = 85;
+  const phones = [];          // { id, wish, kv, pat, pmax }
+  let moped = null, picker = null, phoneIn = 28 + Math.random() * 20, phoneSeq = 0, phoneSign = 0;
+  const deliveryOn = () => stageN >= 2 && !gast && !tut && !others.length;
+  function updDelivery(dt) {
+    if (phoneSign > 0) phoneSign -= dt;
+    if (moped) {
+      moped.t += dt;
+      if (moped.t >= moped.trip) mopedHome();
+    }
+    if (!deliveryOn()) return;
+    for (const o of phones) o.pat -= dt;
+    for (let i = phones.length - 1; i >= 0; i--) {
+      if (phones[i].pat > 0) continue;
+      const o = phones.splice(i, 1)[0]; res.left++;
+      pops.add(TICKET.x + 30, TICKET.y + 4, t('Avbokad: {0}', menu[o.wish]?.name || ''), '#ff6a6a'); play('sad');
+      if (picker && !phones.length) picker = null;
+    }
+    if (closing || lastShown) return;
+    phoneIn -= dt;
+    if (phoneIn > 0) return;
+    phoneIn = 40 + Math.random() * 35;
+    if (phones.length >= 2 || dayT() > DAY_SECONDS - LAST_ORDER - 25) return;
+    const wish = Math.floor(Math.random() * menu.length), kv = Math.floor(Math.random() * KV.length);
+    phones.push({ id: ++phoneSeq, wish, kv, pat: PHONE_PAT, pmax: PHONE_PAT });
+    play('door'); play('door', { delay: 0.25 });
+    pops.add(TICKET.x + 32, TICKET.y - 4, t('Ring ring! Hemkörning'), '#ffd23f');
+    if ((s.phoneTips || 0) < 3) { s.phoneTips = (s.phoneTips || 0) + 1; phoneSign = 4.5; }
+    G.st8?.('telefon');
+  }
+  function onMoped(x, y) { return deliveryOn() && x >= 0 && x < 46 && y >= TICKET.y - 2 && y < FH; }
+  function mopedTap() {
+    if (moped) { hint(t('Mopeden är ute och kör'), 30, MOPED.y - 6); return; }
+    if (!phones.length) { hint(t('Ingen har ringt än'), 30, MOPED.y - 6); return; }
+    if (!carry || carry.on !== 'kartong') { hint(t('Packa pizzan i kartong först'), 34, MOPED.y - 6); return; }
+    const kind = kindOf(carry.pz);
+    if (!phones.some((o) => o.wish === kind)) { hint(t('Ingen har ringt om {0}', menu[kind]?.name || t('den pizzan')), 40, MOPED.y - 6); play('fel'); return; }
+    // tre kvarter att välja bland: de som beställt just den här pizzan och sedan fler i fast ordning
+    const opts = [...new Set(phones.filter((o) => o.wish === kind).map((o) => o.kv))];
+    for (let i = 0; opts.length < 3; i++) if (!opts.includes(i)) opts.push(i);
+    opts.sort((a, b) => a - b);
+    picker = { kind, opts };
+    play('click');
+  }
+  function pickKv(kv) {
+    if (!picker || !carry || carry.on !== 'kartong') { picker = null; return; }
+    const ix = phones.findIndex((o) => o.wish === picker.kind && o.kv === kv);
+    if (ix < 0) {
+      const o = phones.find((p) => p.wish === picker.kind);
+      hint(t('Fel kvarter! Lappen säger {0}', t(KV[o.kv].name)), 120, 172); play('fel');
+      return;
+    }
+    const o = phones.splice(ix, 1)[0], g = stageOf(carry.pz), m = menu[o.wish];
+    const happy = g === 3, pay = (happy ? m.price : Math.round(m.price / 2)) + KV[kv].fee;
+    const tip = happy ? Math.max(2, Math.round(m.price * (0.06 + 0.16 * Math.max(0, o.pat / o.pmax)))) : 0;
+    moped = { t: 0, trip: KV[kv].trip, pay, tip, happy, kv, m, g, mark: carry.mark };
+    carry = null; picker = null; work();
+    play('box');
+    pops.add(40, MOPED.y - 10, t('Mopeden kör till {0}', t(KV[kv].name)), '#f4f1ea');
+  }
+  function mopedHome() {
+    const d = moped; moped = null;
+    res.guests++; res.revenue += d.pay; res.tips += d.tip;
+    cashIn(d.pay, 20, MOPED.y - 4);
+    if (d.tip) cashIn(d.tip, 26, MOPED.y - 10, true);
+    if (d.happy) { res.happy++; slips = 0; }
+    pops.add(30, MOPED.y - 8, t('Hemkörning') + ' +' + kr(d.pay), d.happy ? '#8ee03c' : '#ffd23f');
+    if (!d.happy) pops.add(30, MOPED.y + 2, t(d.g === 4 ? WHY.burnt : WHY.pale), '#ffb0a0');
+    questsAfterServe({ x: 24, y: MOPED.y }, d.m, d.happy, d.tip);
+    play('cash'); if (d.tip) play('coin', { delay: 0.3 });
+    G.st8?.('hemkorning');
+  }
+  // mopeden: röd med en låda baktill; t = hur långt körningen kommit (kör ut åt vänster och tillbaka)
+  function drawMopedAt(ctx, x, y, rider) {
+    const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + xx, y + yy, w, h); };
+    R('rgba(42,28,30,.35)', 2, 19, 28, 2);                     // markskugga
+    R('#2a1c1e', 3, 13, 8, 8); R('#2a1c1e', 21, 13, 8, 8);     // hjulen
+    R('#5a5056', 5, 15, 4, 4); R('#5a5056', 23, 15, 4, 4);
+    R('#c4ccd4', 6, 16, 2, 2); R('#c4ccd4', 24, 16, 2, 2);
+    R('#7a1a22', 4, 9, 22, 6); R('#c9323a', 5, 8, 20, 5); R('#e8606a', 6, 8, 12, 1);   // karossen
+    R('#2b2b30', 9, 6, 10, 3);                                  // sadeln
+    R('#7a1a22', 23, 2, 3, 8); R('#2a1c1e', 21, 1, 7, 2);      // styret
+    R('#ffe07a', 27, 4, 2, 2);                                  // lyktan
+    R('#8a4a10', 1, 0, 9, 8); R('#c8873a', 2, 1, 7, 6); R('#f4f1ea', 4, 3, 3, 2);   // pizzalådan
+    if (rider) {
+      R('#2f3440', 12, -6, 6, 9); R('#e8b48a', 13, -10, 4, 4); R('#c9323a', 12, -12, 6, 3); R('#f4f1ea', 13, -12, 4, 1);
+    }
+  }
+  function drawDelivery(ctx) {
+    if (!deliveryOn() && !moped) return;
+    // mopedens plats
+    if (!moped) drawMopedAt(ctx, MOPED.x, MOPED.y, false);
+    else {
+      const p = moped.t, back = moped.trip - p, X = p < 1 ? MOPED.x - p * 46 : back < 1 ? MOPED.x - back * 46 : null;
+      ctx.fillStyle = '#c8b89c'; for (let i = 0; i < 26; i += 3) { ctx.fillRect(MOPED.x + 2 + i, MOPED.y + 20, 2, 1); }
+      if (X !== null) drawMopedAt(ctx, Math.round(X), MOPED.y, true);
+      else {
+        const l = t('Ute {0} s', Math.ceil(back)), w = textW(SMALL, l) + 6;
+        ctx.fillStyle = '#17151a'; ctx.fillRect(MOPED.x + 1, MOPED.y + 8, w, 9);
+        ctxText(ctx, SMALL, l, MOPED.x + 4, MOPED.y + 10, '#ffd23f');
+      }
+    }
+    // telefonlapparna
+    phones.slice(0, 2).forEach((o, i) => {
+      const x = TICKET.x, y = TICKET.y + i * (TICKET.h + 2), w = TICKET.w, h = TICKET.h, m = menu[o.wish];
+      const hotT = !!carry && carry.on === 'kartong' && kindOf(carry.pz) === o.wish;
+      const warn = o.pat < 12 && (tm * 3 | 0) % 2;
+      ctx.fillStyle = warn ? '#d9433b' : hotT ? '#e8b230' : '#17151a'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = warn ? '#ffe0d8' : '#fff8ec'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      ctx.fillStyle = '#c9323a'; ctx.fillRect(x + 1, y + 1, w - 2, 1);
+      // telefonluren
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 3, y + 3, 2, 2); ctx.fillRect(x + 4, y + 4, 4, 1); ctx.fillRect(x + 7, y + 3, 2, 2);
+      const n1 = String(o.wish + 1), nx = x + 11 + textW(SMALL, n1) + 1, nm = fit(m?.name || '?', x + w - 2 - nx);
+      ctxText(ctx, SMALL, n1, x + 11, y + 3, '#b8281e');
+      ctxText(ctx, SMALL, nm, nx, y + 3, '#2a1c1e');
+      const bx = x + 3, kx = bx + ICON.box.width + 2;
+      ctx.drawImage(ICON.box, bx, y + 10 + ((5 - ICON.box.height) >> 1));
+      ctxText(ctx, SMALL, fit(t(KV[o.kv].name), x + w - 2 - kx), kx, y + 10, '#8a4a10');
+      const left = Math.max(0, o.pat / o.pmax), bw = w - 4;
+      ctx.fillStyle = '#cfc6b2'; ctx.fillRect(x + 2, y + h - 3, bw, 1);
+      ctx.fillStyle = left > 0.5 ? '#45b964' : left > 0.27 ? '#f0b429' : '#d9433b'; ctx.fillRect(x + 2, y + h - 3, Math.max(1, Math.round(bw * left)), 1);
+    });
+    if (phones.length > 2) ctxText(ctx, SMALL, '+' + (phones.length - 2), TICKET.x + TICKET.w + 2, TICKET.y + 2 * (TICKET.h + 2) - 8, '#ffd23f');
+    // kvartersvalet
+    if (picker) {
+      const x = 50, y = 176, w = 146, h = 32;
+      ctx.drawImage(chalkboard(w, h), x, y);
+      txt(ctx, fit(t('Vilket kvarter?'), w - 8), x + 5, y + 4, GOLD);
+      picker.opts.forEach((kv, i) => btn(ctx, 'kv:' + kv, x + 4 + i * 47, y + 14, 44, 14, t(KV[kv].name), { style: 'paper', font: SMALL }));
+    }
+  }
+  function drawPhoneSign(ctx) {
+    if (phoneSign <= 0) return;
+    const a = Math.min(1, phoneSign / 0.4, (4.5 - phoneSign) / 0.2), w = 250, h = 38, x = (FW - w) >> 1, y = 24;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Hemkörning!'), FW >> 1, y + 7, GOLD, { font: UBIG, align: 'center', shadow: '#3a2a10' });
+    txt(ctx, fit(t('Baka pizzan på lappen, packa i kartong och tryck på mopeden'), w - 12), FW >> 1, y + 23, '#f4dca0', { align: 'center' });
+    ctx.globalAlpha = 1;
+  }
   function actBench() {
     if (!carry && bench) { carry = { pz: bench, on: 'spade' }; bench = null; work(); play('click'); return; }
     if (!carry && !bench) { actDough(); return; }
@@ -916,6 +1061,8 @@ export function makeDay(G, opts = {}) {
   }
   // ett tryck i köket: gäst, station eller golv (för värden själv och för en besökares tryck via withB)
   function tapAt(x, y) {
+    if (picker) { picker = null; }
+    if (onMoped(x, y) && !customerAt(x, y)) { walker.walkTo(30, 184, mopedTap); return; }
     const k = customerAt(x, y);
     if (k) { serveWalk(k); return; }
     const sn = stationAt(x, y);
@@ -928,6 +1075,7 @@ export function makeDay(G, opts = {}) {
     if (finished) return;
     finished = true;
     if (demo) { G.goto('flerspelare', { msg: t('Bra bakat! Dagen hos {0} är slut', demo.namn) }); return; }
+    if (moped) mopedHome();   // s3: mopeden som är ute när dagen tar slut lämnar pizzan och pengarna räknas
     const row = endDay(s, { ...res, stock });
     const quests = !gast && row.day >= 2 ? questDayEnd(s, row) : [];
     for (const q of quests) G.st8?.('uppdrag_' + q.id);
@@ -1067,6 +1215,7 @@ export function makeDay(G, opts = {}) {
       walker.update(dt);
       updWaiter(dt);
       updBagare(dt);
+      updDelivery(dt);
       if (workT > 0) workT -= dt;
       if (trashT > 0) trashT -= dt;
       // ugnen gräddar
@@ -1132,6 +1281,7 @@ export function makeDay(G, opts = {}) {
       if (r.id === 'paus') { api.pause(); play('click'); G.st8?.('paus'); return; }
       if (r.id === 'guide') { s.guide = !guideOn(); G.persist(); play('click'); }
       else if (r.id === 'skipguide') { endTut(true); play('click'); }
+      else if (r.id.startsWith('kv:')) pickKv(+r.id.slice(3));
       else if (r.id === 'guidestep') { const k = focusCust(), st2 = k && guideStep(k); if (st2 && !/Vänta|Wait/.test(st2.msg)) api.down(st2.x, st2.y + 8); }
     },
     key(code) {
@@ -1199,6 +1349,7 @@ export function makeDay(G, opts = {}) {
       drawParts(ctx);
       for (const k of customers) if (k.state === 'sit') drawOrderBubble(ctx, k);
       drawParts(ctx, true);
+      drawDelivery(ctx);
       // lysrören: tända (med ett blink då och då) – steg 1
       if (stageN === 1) {
         TUBES.forEach((tb, i) => {
@@ -1237,7 +1388,7 @@ export function makeDay(G, opts = {}) {
       if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
       drawCoins(ctx, pz ? 357 : 380);
       if (doneCard > 0) drawDoneCard(ctx);
-      if (!closing && !card) drawLastOrder(ctx);
+      if (!closing && !card) { drawLastOrder(ctx); if (lastSign <= 0) drawPhoneSign(ctx); }
       for (const p of cashPops) {
         const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
         ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
@@ -1600,6 +1751,12 @@ export function makeDay(G, opts = {}) {
     closeCard() { card = null; },
     get paused() { return paused; }, cashIn: (n, x, y, tip) => { res.tips += n; cashIn(n, x, y, tip); }, coins: () => coins.length, shownCash: () => Math.floor(shownCash), earned: () => earned(),
     openCard(i = 0) { card = { sel: i }; },
+    phone(wish = 0, kv = 1) { phones.push({ id: ++phoneSeq, wish, kv, pat: PHONE_PAT, pmax: PHONE_PAT }); },
+    phones: () => phones.map((o) => ({ wish: o.wish, kv: o.kv, pat: Math.round(o.pat) })),
+    moped: () => (moped ? { t: +moped.t.toFixed(1), trip: moped.trip, pay: moped.pay } : null),
+    picker: () => picker,
+    mopedTap: () => mopedTap(), pickKv: (kv) => pickKv(kv),
+    deliveryOn: () => deliveryOn(), phoneSign() { phoneSign = 4.5; },
     bagare: () => (bagare ? { t: +bagare.t.toFixed(2), delay: bagare.delay, bench: !!bench } : null),
     waiter: () => (waiter ? { st: waiter.st, x: Math.round(waiter.w.px), y: Math.round(waiter.w.py), item: !!waiter.item } : null),
     passItems: () => passItems.map((p) => (p ? kindOf(p.pz) : null)),

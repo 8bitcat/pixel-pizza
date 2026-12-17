@@ -84,6 +84,9 @@ try {
     await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   }
   await sleep(500);   // låt startskärmen rita sina knappar en gång
+  // sparat läge från dag 2: dagens gåva öppnar sig själv på startskärmen (0.6.0) – stäng den innan Spela
+  await page.evaluate(() => window.__pp.scene?._debug?.closeDaily?.());
+  await sleep(150);
 
   // klick i spelpixlar → riktig mus/touch i fönstret
   async function tapGame(x, y) {
