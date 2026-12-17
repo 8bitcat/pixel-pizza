@@ -1,6 +1,6 @@
 {
-  "version": "0.5.9",
-  "title": "Tydligt slut på guiden",
-  "zip": "app-paket/pixelpizza-0.5.9.zip",
-  "sha256": "03c477a735552a51d0b4841f7e0d9f7d5eae2fe624a3c6767d4be8741d076610"
+  "version": "0.5.10",
+  "title": "Hjälp efter två fel i rad",
+  "zip": "app-paket/pixelpizza-0.5.10.zip",
+  "sha256": "fa6f0f4e33c1964e07f11d8845f5a042114f0623405798b80fae1a6ee483022c"
 }
