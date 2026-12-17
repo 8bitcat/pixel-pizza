@@ -16,11 +16,21 @@ export const PRODUCTS = {
 export const ORDER = ['starter', 'gourmet', 'menu', 'kassa1', 'kassa2', 'kassa3'];
 
 function read() {
-  try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], cash: k.cash || 0 }; } catch { return { own: {}, tx: [], cash: 0 }; }
+  try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], cash: k.cash || 0, erbjud: k.erbjud || 0 }; } catch { return { own: {}, tx: [], cash: 0, erbjud: 0 }; }
 }
 export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }
 export const owns = (k) => !!kop.own[k];
+
+// STARTPAKETET SOM ERBJUDANDE (p3, 0.7.9): visas en gång på kvällsresultatet efter första dagen med vinst (från dag 2)
+// och finns sedan i 48 timmar. Efter det försvinner det ur butiken (nedräkningen är sann). Priset är oförändrat.
+// Tiden sparas med köpen (pixelpizza.kop), så att «Börja om» inte visar erbjudandet igen.
+export const ERBJUD_MS = 48 * 3600e3;
+export const erbjudKvar = (nu = Date.now()) => (kop.erbjud ? Math.max(0, kop.erbjud + ERBJUD_MS - nu) : null);
+export const erbjudAktivt = () => !owns('starter') && (erbjudKvar() || 0) > 0;
+export const starterSynlig = () => owns('starter') || erbjudKvar() === null || erbjudKvar() > 0;
+export function startaErbjud(nu = Date.now()) { if (!kop.erbjud) { kop.erbjud = nu; persistKop(); } }
+export const klocka = (ms) => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
 
 // main.js kopplar in den pågående sparfilen
 let getSave = () => null, saveNow = () => {};

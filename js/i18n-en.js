@@ -545,4 +545,11 @@ export const EN = {
   'Fyra grönsaker, inget kött.': 'Four vegetables, no meat.',
   'Tre sorters kött och cheddar.': 'Three kinds of meat and cheddar.',
   'Tryffel och svamp på vit sås.': 'Truffle and mushrooms on white sauce.',
+  // p3 startpaketet som erbjudande
+  'Grattis till vinsten!': 'Congrats on the profit!',
+  'Erbjudande: {0}': 'Offer: {0}',
+  'Finns bara i 48 timmar.': 'Only available for 48 hours.',
+  'Kvar: {0}': 'Left: {0}',
+  'Inte nu': 'Not now',
+  'Erbjudandet slutar om {0}': 'Offer ends in {0}',
 };

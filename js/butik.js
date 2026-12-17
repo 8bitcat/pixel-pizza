@@ -4,7 +4,7 @@
 // Inget köp ger personal eller intäkter när appen är stängd; Hålet i väggen förblir solo.
 import { ui, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
 import { grid, gset, outlined, gCanvas, cached, ingIcon, spadeSprite } from './pizza-art.js';
-import { PRODUCTS, ORDER, owns } from './kop.js';
+import { PRODUCTS, ORDER, owns, starterSynlig, erbjudAktivt, erbjudKvar, klocka } from './kop.js';
 import { GOURMET_TOPS } from './data.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { play } from './sound.js';
@@ -31,7 +31,7 @@ const SAFE_PAL = { a: 0x2a2e36, b: 0x8a94a4, c: 0x6a7484, d: 0x4a525e, e: 0xd8dc
 const COINS = ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'];
 const COIN_PAL = { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a };
 
-function drawIcon(ctx, k, cx, cy) {
+export function drawIcon(ctx, k, cx, cy) {
   const coin = mapIcon('mynt', COINS, COIN_PAL);
   const at = (img, dx, dy) => ctx.drawImage(img, Math.round(cx + dx - img.width / 2), Math.round(cy + dy - img.height / 2));
   if (k === 'starter') {
@@ -64,6 +64,7 @@ export function makeButik(G) {
   const say = (m) => { flash = m; flashT = 3; };
   const B = {
     get open() { return open; },
+    worth: () => starterWorth(),   // p3: erbjudandet på kvällen visar samma rad
     show(src = '') { open = true; from = src; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
     hide() { open = false; play('click'); G.scene?.onShopClosed?.(); },
     update(dt) { if (flashT > 0) flashT -= dt; },
@@ -85,16 +86,18 @@ export function makeButik(G) {
         else btn(ctx, 'shop:buy:' + k, bx, by, bw, bh, busy ? '...' : priceText(k), { style: 'tomato', font: BIG, data: k, disabled: busy });
       };
       // startpaketet först, på en egen rad, med vad pengarna räcker till
+      // p3: när erbjudandets 48 timmar har gått finns startpaketet inte längre
       const rest = ORDER.filter((k) => k !== 'starter' || owns('starter'));
       let ry = y + 28;
-      if (!owns('starter')) {
+      if (!owns('starter') && starterSynlig()) {
         const p = PRODUCTS.starter, cx = x + 10, cw = w - 20, ch = 50;
         card(ctx, cx, ry, cw, ch, { tape: true, line: false, tint: 0xfbf0d8 });
         drawIcon(ctx, 'starter', cx + 30, ry + 25);
         txt(ctx, t(p.name), cx + 62, ry + 6, '#9e1b22', { font: BIG });
         txt(ctx, fit(t(p.desc), cw - 160), cx + 62, ry + 17, INK);
         txt(ctx, fit(starterWorth(), cw - 160), cx + 62, ry + 27, '#1d5a2c');
-        txt(ctx, fit(t('Bara en gång'), cw - 160), cx + 62, ry + 37, '#6a6050');
+        if (erbjudAktivt()) txt(ctx, fit(t('Erbjudandet slutar om {0}', klocka(erbjudKvar())), cw - 160), cx + 62, ry + 37, '#c9323a');
+        else txt(ctx, fit(t('Bara en gång'), cw - 160), cx + 62, ry + 37, '#6a6050');
         price('starter', cx + cw - 92, ry + 14, 84, 24);
         ry += ch + 6;
       }

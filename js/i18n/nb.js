@@ -555,5 +555,11 @@ export default {
     "Fyra grönsaker, inget kött.": "Fire grønnsaker, ikke kjøtt.",
     "Tre sorters kött och cheddar.": "Tre slags kjøtt og cheddar.",
     "Tryffel och svamp på vit sås.": "Trøffel og sopp på hvit saus.",
+    "Grattis till vinsten!": "Gratulerer med overskuddet!",
+    "Erbjudande: {0}": "Tilbud: {0}",
+    "Finns bara i 48 timmar.": "Finnes bare i 48 timer.",
+    "Kvar: {0}": "Igjen: {0}",
+    "Inte nu": "Ikke nå",
+    "Erbjudandet slutar om {0}": "Tilbudet slutter om {0}",
   },
 };

@@ -7,7 +7,9 @@ import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars,
 import { pizzaSprite, perfect, ingIcon } from '../pizza-art.js';
 import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, costOf, PACK, suggestPrice } from '../data.js';
 import { HEMLIGA, HEMLIG_BONUS, bok, fyllFranMenyn, provadeLista } from '../recept.js';
-import { owns } from '../kop.js';
+import { owns, kop, PRODUCTS, erbjudAktivt, erbjudKvar, startaErbjud, klocka } from '../kop.js';
+import { buy as kopIApp, priceText, canBuy } from '../shop.js';
+import { drawIcon } from '../butik.js';
 import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage, hasInred, buyInred, inredPatience } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
@@ -33,6 +35,8 @@ export function makeEvening(G, opts = {}) {
   const fresh = !!opts.row, COUNT0 = 0.35, COUNT = 1.2, STAR0 = COUNT0 + COUNT + 0.15, STARDT = 0.28;
   const countF = () => { if (!fresh) return 1; const k = Math.max(0, Math.min(1, (tm - COUNT0) / COUNT)); return 1 - (1 - k) * (1 - k) * (1 - k); };
   let starSnd = 0, rainT = 0;   // a6 (0.6.5): stjärnregn när dagen fick 5 stjärnor
+  // p3 (0.7.9): startpaketet som erbjudande, en gång, efter första dagen med vinst (från dag 2) – när siffrorna har räknats upp
+  let erbjudVantar = fresh && opts.row.profit > 0 && opts.row.day >= 2 && !owns('starter') && !kop.erbjud && canBuy(), erbjudBusy = false;
   const starsShown = (n) => (fresh ? Math.max(0, Math.min(n, Math.floor((tm - STAR0) / STARDT) + 1)) : n);
   // uppdrag som blev klara när dagen tog slut (0.6.0)
   if (opts.hemlig) { flash = fit(opts.hemlig, 280); flashT = 4; play('fanfare'); }
@@ -350,6 +354,21 @@ export function makeEvening(G, opts = {}) {
     G.goto('designer', { slot: s.menu.length, preset: pz });
   }
 
+  function drawErbjud(ctx) {
+    dim(ctx, 0.65);
+    const x = 52, y = 34, w = 280, h = 150, p = PRODUCTS.starter, kvar = erbjudKvar() || 0;
+    card(ctx, x, y, w, h, { tape: true, tint: 0xfff6dc });
+    txt(ctx, t('Grattis till vinsten!'), x + w / 2, y + 9, '#1d5a2c', { font: BIG, align: 'center' });
+    txt(ctx, t('Erbjudande: {0}', t(p.name)), x + w / 2, y + 23, '#9e1b22', { font: BIG, align: 'center' });
+    drawIcon(ctx, 'starter', x + 46, y + 62);
+    txt(ctx, fit(t(p.desc), w - 96), x + 86, y + 44, INK);
+    txt(ctx, fit(G.shop?.worth?.() || '', w - 96), x + 86, y + 55, '#1d5a2c');
+    txt(ctx, fit(t('Finns bara i 48 timmar.'), w - 96), x + 86, y + 66, '#4a4038');
+    txt(ctx, t('Kvar: {0}', klocka(kvar)), x + 86, y + 78, '#c9323a', { font: BIG });
+    btn(ctx, 'erbjud:kop', x + 16, y + h - 48, w - 32, 22, erbjudBusy ? '...' : t('Köp för {0}', priceText('starter')), { style: 'tomato', font: BIG, disabled: erbjudBusy || kvar <= 0 });
+    btn(ctx, 'erbjud:nej', x + w / 2 - 50, y + h - 23, 100, 19, t('Inte nu'), { style: 'paper', font: SMALL });
+  }
+
   function drawInred(ctx) {
     dim(ctx, 0.6);
     const x = 26, y = 24, w = 332, h = 186;
@@ -572,6 +591,7 @@ export function makeEvening(G, opts = {}) {
     name: 'evening',
     update(dt) {
       tm += dt; if (flashT > 0) flashT -= dt; if (rainT > 0) rainT -= dt;
+      if (erbjudVantar && !overlay && !G.shop?.open && tm > STAR0 + 5 * STARDT + 0.8) { erbjudVantar = false; startaErbjud(); overlay = { kind: 'erbjud' }; play('coin'); G.st8?.('erbjud_visat'); }
       if (fresh && tab === 'dagen' && s.last?.stars) {   // en ton per stjärna som tänds
         const n = starsShown(s.last.stars);
         if (n > starSnd) { starSnd = n; play(n === s.last.stars && n >= 4 ? 'happy' : 'coin'); if (n === 5) { rainT = 3.2; play('fanfare', { delay: 0.25 }); } }
@@ -590,6 +610,12 @@ export function makeEvening(G, opts = {}) {
       // flikar
       TABS.forEach(([id, label], i) => btn(ctx, 'tab:' + id, 10, 28 + i * 17, 78, 15, t(label), { style: 'dark', font: SMALL, sel: tab === id && !overlay }));
       btn(ctx, 'shop:tab', 10, 96, 78, 15, t('Butiken'), { style: 'dark', font: SMALL, icon: ICONS.coin });   // köp i appen (js/butik.js)
+      if (erbjudAktivt()) {   // p3: märket med timmarna kvar på erbjudandet
+        const l = Math.ceil(erbjudKvar() / 3600e3) + 'h', bw = tw(l) + 5;
+        ctx.fillStyle = INK; ctx.fillRect(87 - bw, 93, bw + 2, 10);
+        ctx.fillStyle = '#d9433b'; ctx.fillRect(88 - bw, 94, bw, 8);
+        txt(ctx, l, 88 - bw / 2, 96, '#fff8ec', { align: 'center' });
+      }
       drawHireCard(ctx, 10, 116);
       btn(ctx, 'next', 10, 180, 78, 26, t('Nästa dag'), { style: 'tomato', font: SMALL, icon: ICONS.arrow });
       // skiljelinje av krita
@@ -603,6 +629,7 @@ export function makeEvening(G, opts = {}) {
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'inred') drawInred(ctx);
       else if (overlay?.kind === 'recept') drawBok(ctx);
+      else if (overlay?.kind === 'erbjud') drawErbjud(ctx);
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       if (rainT > 0 && !overlay) {
@@ -624,7 +651,17 @@ export function makeEvening(G, opts = {}) {
         return;
       }
       if (overlay) {
-        if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
+        if (id === 'closehire' || id === 'closeov' || id === 'erbjud:nej') { overlay = null; play('click'); }
+        else if (id === 'erbjud:kop') {
+          if (erbjudBusy) return;
+          erbjudBusy = true; play('click');
+          kopIApp('starter').then((res) => {
+            erbjudBusy = false;
+            if (res === 'ok') { play('buy'); G.onPurchase?.('starter'); overlay = null; say(t('Tack! {0} i kassan', kr(PRODUCTS.starter.cash))); }
+            else if (res === 'pending') say(t('Köpet väntar på godkännande'));
+            else if (res !== 'cancel') { play('fel'); say(t('Något gick fel. Försök igen.')); }
+          });
+        }
         else if (id === 'rbprev') { overlay.sida = Math.max(0, (overlay.sida || 0) - 1); play('tap'); }
         else if (id === 'rbnext') { overlay.sida = (overlay.sida || 0) + 1; play('tap'); }
         else if (id.startsWith('rb:')) { const e = r.data; bokTillMenyn({ name: e.n, sauce: e.sauce, cheese: e.cheese, tops: [...e.tops], price: e.price }); }
@@ -658,7 +695,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { rain: () => rainT, setTab(v) { tab = v; }, openInred() { overlay = { kind: 'inred' }; }, openBok() { fyllFranMenyn(s); overlay = { kind: 'recept', sida: 0 }; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { rain: () => rainT, setTab(v) { tab = v; }, openInred() { overlay = { kind: 'inred' }; }, openErbjud() { startaErbjud(); overlay = { kind: 'erbjud' }; }, erbjudVantar: () => erbjudVantar, openBok() { fyllFranMenyn(s); overlay = { kind: 'recept', sida: 0 }; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

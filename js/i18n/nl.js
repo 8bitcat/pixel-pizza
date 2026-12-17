@@ -555,5 +555,11 @@ export default {
     "Fyra grönsaker, inget kött.": "Vier groenten, geen vlees.",
     "Tre sorters kött och cheddar.": "Drie soorten vlees en cheddar.",
     "Tryffel och svamp på vit sås.": "Truffel en champignons op witte saus.",
+    "Grattis till vinsten!": "Gefeliciteerd met de winst!",
+    "Erbjudande: {0}": "Aanbieding: {0}",
+    "Finns bara i 48 timmar.": "Alleen 48 uur te koop.",
+    "Kvar: {0}": "Nog: {0}",
+    "Inte nu": "Niet nu",
+    "Erbjudandet slutar om {0}": "Aanbieding eindigt over {0}",
   },
 };

@@ -555,5 +555,11 @@ export default {
     "Fyra grönsaker, inget kött.": "Neljä kasvista, ei lihaa.",
     "Tre sorters kött och cheddar.": "Kolmea lihaa ja cheddaria.",
     "Tryffel och svamp på vit sås.": "Tryffeliä ja sieniä valkokastikkeella.",
+    "Grattis till vinsten!": "Onnea voitosta!",
+    "Erbjudande: {0}": "Tarjous: {0}",
+    "Finns bara i 48 timmar.": "Saatavilla vain 48 tuntia.",
+    "Kvar: {0}": "Jäljellä: {0}",
+    "Inte nu": "Ei nyt",
+    "Erbjudandet slutar om {0}": "Tarjous päättyy {0} kuluttua",
   },
 };

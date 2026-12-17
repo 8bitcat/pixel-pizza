@@ -555,5 +555,11 @@ export default {
     "Fyra grönsaker, inget kött.": "Empat sayuran, tanpa daging.",
     "Tre sorters kött och cheddar.": "Tiga jenis daging dan cheddar.",
     "Tryffel och svamp på vit sås.": "Truffle dan jamur, saus putih.",
+    "Grattis till vinsten!": "Selamat atas untungnya!",
+    "Erbjudande: {0}": "Penawaran: {0}",
+    "Finns bara i 48 timmar.": "Hanya tersedia 48 jam.",
+    "Kvar: {0}": "Sisa: {0}",
+    "Inte nu": "Nanti saja",
+    "Erbjudandet slutar om {0}": "Penawaran berakhir dalam {0}",
   },
 };
