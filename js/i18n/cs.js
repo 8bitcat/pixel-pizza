@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Recepty",
     "Till startskärmen": "Na úvodní obrazovku",
     "Dagen börjar om från morgonen": "Den začne znovu od rána",
+    "{0} tomma": "{0} prázdné",
+    "Äter här": "Tady",
+    "Tryck = recept": "Klepni = recepty",
+    "Tar med": "S sebou",
   },
 };

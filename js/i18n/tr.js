@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Tarif kartı",
     "Till startskärmen": "Başlangıç ekranı",
     "Dagen börjar om från morgonen": "Gün sabahtan yeniden başlar",
+    "{0} tomma": "{0} boş",
+    "Äter här": "Burada",
+    "Tryck = recept": "Dokun = tarifler",
+    "Tar med": "Paket",
   },
 };

@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Reseptikortti",
     "Till startskärmen": "Aloitusnäyttöön",
     "Dagen börjar om från morgonen": "Päivä alkaa alusta",
+    "{0} tomma": "{0} tyhjää",
+    "Äter här": "Täällä",
+    "Tryck = recept": "Napauta = reseptit",
+    "Tar med": "Mukaan",
   },
 };

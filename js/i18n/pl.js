@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Przepisy",
     "Till startskärmen": "Ekran startowy",
     "Dagen börjar om från morgonen": "Dzień zacznie się od nowa",
+    "{0} tomma": "{0} pustych",
+    "Äter här": "Tutaj",
+    "Tryck = recept": "Dotknij = przepisy",
+    "Tar med": "Na wynos",
   },
 };

@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Receitas",
     "Till startskärmen": "Ecrã inicial",
     "Dagen börjar om från morgonen": "O dia recomeça de manhã",
+    "{0} tomma": "{0} vazios",
+    "Äter här": "Aqui",
+    "Tryck = recept": "Toca = receitas",
+    "Tar med": "Levar",
   },
 };

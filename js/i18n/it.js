@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Ricettario",
     "Till startskärmen": "Schermata iniziale",
     "Dagen börjar om från morgonen": "La giornata riparte dal mattino",
+    "{0} tomma": "{0} vuoti",
+    "Äter här": "Al tavolo",
+    "Tryck = recept": "Tocca = ricette",
+    "Tar med": "Asporto",
   },
 };

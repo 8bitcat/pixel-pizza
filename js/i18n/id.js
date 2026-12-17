@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Kartu resep",
     "Till startskärmen": "Ke layar awal",
     "Dagen börjar om från morgonen": "Hari mulai lagi dari pagi",
+    "{0} tomma": "{0} kosong",
+    "Äter här": "Di sini",
+    "Tryck = recept": "Ketuk = resep",
+    "Tar med": "Bungkus",
   },
 };

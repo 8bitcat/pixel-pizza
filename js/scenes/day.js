@@ -9,7 +9,7 @@ import { SMALL, BIG, ctxText, textW, css, hash } from '../core/floor-pix.js';
 import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import { pizzaSprite, spadeSprite, plateSprite, boxSprite, tablePlate, ICON, perfect, stageOf, bubble, bubbleSide, TOPS, TOP_IX, T_OK, T_BURN } from '../pizza-art.js';
 import {
-  FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES, MENU,
+  FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, BENCH_FIELDS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES, MENU,
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout, signW,
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
@@ -22,7 +22,10 @@ import { t, kr } from '../i18n.js';
 import { DEMO_KOD } from '../config.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM, BIG as UBIG } from '../ui.js';
 
-const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
+// pratbubblan (0.5.2, rapporten u3 + m9): «1 MARGHERITA» och «Äter här»/«Ta med» i text med tallrik eller kartong
+// (förut en bild av pizzan och en siffra). Lika hög som förut, så att den inte täcker menytavlan. Bredden följer
+// namnet (högst BUBBLE_W med ramen); BUBBLE_W används också för gångytan som bubblorna vid sidan tar.
+const BUBBLE_W = 50, BUBBLE_H = 21, SIDE_BUBBLE_Y = 28, BUB_IH = 19;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
 const WHY = { wrong: 'Fel pizza!', burnt: 'Bränd! Halva priset', pale: 'Blek! Halva priset' };
 
@@ -48,7 +51,9 @@ export function makeDay(G, opts = {}) {
   const play = (n, o) => { playRaw(n, o); if (net.on) net.ev.push(['s', n, o || 0]); };
   const menu = s.menu.map((p, i) => ({ ...p, i, key: recipeKey(p) }));
   const stock = { ...s.stock };
-  setBench(benchTops(s));   // dagens påläggsbackar (gourmetpålägg på menyn tar en vanlig backe)
+  // dagens påläggsbackar (gourmetpålägg på menyn tar en vanlig backe). Det som är slut på morgonen hamnar i ett grått
+  // fält (0.5.2). Besökaren räknar fram samma fält ur värdens sparfil, så att facken står på samma ställe hos båda.
+  setBench(benchTops(s), Object.keys(s.stock || {}).filter((id) => id !== 'deg' && (s.stock[id] || 0) <= 0));
   const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
   const slots = st.ovenSlots;
@@ -186,10 +191,19 @@ export function makeDay(G, opts = {}) {
   const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); };
   const lowRow = (k) => k.take || k.table.y > AISLE_Y;
   const tipOf = (k) => Math.round(k.y) - (k.take ? 40 : 36);
+  const sideX1 = (k) => (k.take ? Math.round(k.x) - 8 : k.table.x - 2);
+  function bubbleDims(k) {
+    const r = menu[k.wish], n1 = String(k.wish + 1), l3 = k.take ? t('Tar med') : t('Äter här');
+    const icw = (k.take ? ICON.box : ICON.plate).width;
+    let iw = Math.max(30, Math.min(BUBBLE_W - 2, Math.max(textW(SMALL, n1) + 1 + textW(SMALL, r.name) + 3, icw + 3 + textW(SMALL, l3) + 3)));
+    if (lowRow(k)) iw = Math.min(iw, sideX1(k) - 1);
+    return { iw, ih: BUB_IH, n1, name: r.name, l3 };
+  }
   function bubbleRect(k) {
-    if (!lowRow(k)) { const cx = Math.round(k.x), tip = tipOf(k); return [cx - (BUBBLE_W >> 1), tip - 2 - BUBBLE_H, cx + (BUBBLE_W >> 1), tip]; }
-    const x1 = k.take ? Math.round(k.x) - 8 : k.table.x - 2, y0 = Math.round(k.y) - SIDE_BUBBLE_Y;
-    return [x1 - BUBBLE_W, y0, x1 + 2, y0 + BUBBLE_H];
+    const { iw, ih } = bubbleDims(k), W = iw + 2, H = ih + 2;
+    if (!lowRow(k)) { const cx = Math.round(k.x), tip = tipOf(k); return [cx - (W >> 1), tip - 2 - H, cx - (W >> 1) + W, tip]; }
+    const x1 = sideX1(k), y0 = Math.round(k.y) - SIDE_BUBBLE_Y;
+    return [x1 - W, y0, x1 + 2, y0 + H];
   }
   const popY = (k) => (lowRow(k) ? Math.round(k.y) - 50 : tipOf(k) - 32);
   function customerAt(x, y) {
@@ -547,17 +561,24 @@ export function makeDay(G, opts = {}) {
     const hot = !!carry && carry.on !== 'spade' && kindOf(carry.pz) === k.wish && (carry.on === 'kartong') === k.take && stageOf(carry.pz) === 3;
     const nudge = hot && (tm * 4 | 0) % 2 ? 1 : 0;
     let ix, iy;
-    if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, 30, 21, hot); }
-    else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, 30, 21, hot);
-    ctx.drawImage(pizzaSprite(perfect(menu[k.wish]), 'B'), ix, iy + 1);
-    ctx.drawImage(k.take ? ICON.box : ICON.plate, ix + 20, iy + 6);
-    ctxText(ctx, SMALL, String(k.wish + 1), ix + 23, iy, '#b8281e');
-    const left = Math.max(0, Math.min(1, k.patience / k.pmax));
-    ctx.fillStyle = '#cfc6b2'; ctx.fillRect(ix + 2, iy + 18, 26, 2);
+    const D = bubbleDims(k), iw = D.iw;
+    if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, iw, D.ih, hot); }
+    else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, iw, D.ih, hot);
+    // «1 MARGHERITA»
+    const w1 = textW(SMALL, D.n1), gap = w1 + 2 + textW(SMALL, D.name) + 2 <= iw ? 2 : 1, nm = fit(D.name, iw - w1 - gap - 2), wn = w1 + gap + textW(SMALL, nm), x1 = ix + ((iw - wn) >> 1);
+    ctxText(ctx, SMALL, D.n1, x1, iy + 2, '#b8281e');
+    ctxText(ctx, SMALL, nm, x1 + w1 + gap, iy + 2, '#2a1c1e');
+    // «Äter här» med tallrik eller «Ta med» med kartong
+    const ic = k.take ? ICON.box : ICON.plate, l3 = fit(D.l3, iw - ic.width - 5), w3 = textW(SMALL, l3);
+    const x3 = ix + ((iw - ic.width - 3 - w3) >> 1);
+    ctx.drawImage(ic, x3, iy + 9 + ((5 - ic.height) >> 1));
+    ctxText(ctx, SMALL, l3, x3 + ic.width + 3, iy + 9, k.take ? '#8a4a10' : '#1f5f8f');
+    const left = Math.max(0, Math.min(1, k.patience / k.pmax)), bw = iw - 4;
+    ctx.fillStyle = '#cfc6b2'; ctx.fillRect(ix + 2, iy + 16, bw, 2);
     ctx.fillStyle = left > 0.5 ? '#45b964' : left > 0.27 ? '#f0b429' : '#d9433b';
-    ctx.fillRect(ix + 2, iy + 18, Math.max(1, Math.round(26 * left)), 2);
+    ctx.fillRect(ix + 2, iy + 16, Math.max(1, Math.round(bw * left)), 2);
     if (k.patience < 9 && Math.sin(tm * 6) > 0) {
-      const mx = lowRow(k) ? ix - 4 : ix + 29;
+      const mx = lowRow(k) ? ix - 4 : ix + iw - 1;
       ctx.fillStyle = '#17151a'; ctx.fillRect(mx, iy - 4, 5, 10);
       ctx.fillStyle = '#d9433b'; ctx.fillRect(mx + 1, iy - 3, 3, 5); ctx.fillRect(mx + 1, iy + 3, 3, 2);
     }
@@ -661,7 +682,8 @@ export function makeDay(G, opts = {}) {
   }
   const guideW = (l) => Math.max(40, textW(SMALL, l) + 8);   // «Rehber kapalı», «Samouczek wył.» är bredare än 40
   function drawGuide(ctx) {
-    if (!guideOn()) { btn(ctx, 'guide', 4, 203, guideW(t('Guide av')), 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
+    // Guide-knappen (0.5.2): uppe till vänster under remsan, 26 spelpixlar hög (43 punkter), ute ur hemlinjens zon
+    if (!guideOn()) { btn(ctx, 'guide', 3, 22, guideW(t('Guide av')) + 8, 26, t('Guide av'), { style: 'paper', font: SMALL }); return; }
     const k = focusCust();
     let step = null;
     if (k) step = guideStep(k);
@@ -699,9 +721,10 @@ export function makeDay(G, opts = {}) {
     if (tut) {
       const n = t('Gäst {0} av {1}', Math.min(tutServed + 1, tutQ.length), tutQ.length);
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');
-      btn(ctx, 'skipguide', 4, 203, 76, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
-      txt(ctx, t('Klockan står still under guiden'), 84, 206, '#fff4c0', { shadow: '#17151a' });
-    } else btn(ctx, 'guide', 4, 203, guideW(t('Guide på')), 11, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
+      const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 10);
+      btn(ctx, 'skipguide', 3, 22, sw, 26, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
+      txt(ctx, t('Klockan står still under guiden'), x0 + 2, y0 + h + 3, '#fff4c0', { shadow: '#17151a' });
+    } else btn(ctx, 'guide', 3, 22, guideW(t('Guide på')) + 8, 26, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
   }
   // receptkortet: alla pizzorna på menyn och vad som finns på dem
   function drawCard(ctx) {
@@ -761,6 +784,44 @@ export function makeDay(G, opts = {}) {
     const n = customers.filter((k) => k.state !== 'leave' && k.state !== 'gone').length;
     return n ? Math.min(1, 0.5 + 0.5 * n / 6) : 0;
   };
+  // NAMN OCH LAGER PÅ FACKEN (0.5.2, rapporten u3): lagret står på facket (rött kryss när det är slut) och namnet
+  // på bänkfronten under. Får namnen inte plats bredvid varandra står vartannat på en andra rad. De tomma facken
+  // står i ett grått fält med «N tomma» och var man köper (grossisten i kvällsmenyn).
+  function drawBenchLabels(ctx) {
+    const front = ISL.front;
+    const vis = BINS.filter((b) => !b.tom).sort((a, b) => a.x - b.x);
+    const names = vis.map((b) => binName(b.id));
+    const fieldsL = (x) => Math.max(ISL.x0 + 1, ...BENCH_FIELDS.filter((f) => f.x1 <= x).map((f) => f.x1 + 1));
+    const fieldsR = (x) => Math.min(ISL.x1 - 1, ...BENCH_FIELDS.filter((f) => f.x0 >= x).map((f) => f.x0 - 1));
+    const room = (i, step) => {
+      const b = vis[i], L = vis[i - step], R = vis[i + step];
+      const l = Math.max(fieldsL(b.x), L ? (L.x + b.x) / 2 : -1e9), r = Math.min(fieldsR(b.x), R ? (R.x + b.x) / 2 : 1e9);
+      return Math.floor(2 * Math.min(b.x - l, r - b.x)) - 1;
+    };
+    const single = vis.every((b, i) => textW(SMALL, names[i]) <= room(i, 1));
+    vis.forEach((b, i) => {
+      const nm = fit(names[i], room(i, single ? 1 : 2)), w = textW(SMALL, nm);
+      const y = single ? front + 5 : front + 2 + (i % 2) * 7;
+      const x = Math.round(b.x - w / 2);
+      ctx.fillStyle = 'rgba(20,12,10,.55)'; ctx.fillRect(x - 1, y - 1, w + 2, 7);
+      ctxText(ctx, SMALL, nm, x, y, '#f4e8cc');
+      // lagret på facket
+      const n = stock[b.id], col = n <= 0 ? '#ff6a6a' : n < 4 ? '#ffd23f' : '#fff8ec';
+      const sN = String(Math.min(99, Math.max(0, n))), sw = textW(SMALL, sN);
+      const by = b.id === 'deg' ? 116 : 115;
+      ctx.fillStyle = 'rgba(23,21,26,.82)'; ctx.fillRect(b.x - (sw >> 1) - 1, by, sw + 2, 7);
+      ctxText(ctx, SMALL, sN, b.x - (sw >> 1), by + 1, col);
+      if (n <= 0) { ctx.fillStyle = 'rgba(200,40,40,.85)'; for (let d = 0; d < 7; d++) { ctx.fillRect(b.x - 3 + d, 108 + d, 1, 1); ctx.fillRect(b.x + 3 - d, 108 + d, 1, 1); } }
+    });
+    for (const f of BENCH_FIELDS) {
+      const cx = (f.x0 + f.x1) >> 1, inner = f.x1 - f.x0 - 2;
+      const a = fit(t('{0} tomma', f.ids.length), inner), b2 = fit(t('Grossisten'), f.x1 - f.x0 + 6);
+      ctxText(ctx, SMALL, a, cx - (textW(SMALL, a) >> 1), 113, '#3a3630');
+      const w2 = textW(SMALL, b2), y2 = front + 5;
+      ctx.fillStyle = 'rgba(20,12,10,.55)'; ctx.fillRect(cx - (w2 >> 1) - 1, y2 - 1, w2 + 2, 7);
+      ctxText(ctx, SMALL, b2, cx - (w2 >> 1), y2, '#c8bca0');
+    }
+  }
   // pausrutan (0.5.0): Fortsätt, receptkortet, butiken, ljud, sorl och Till start (dagen börjar om från morgonen)
   function drawPause(ctx) {
     dim(ctx, 0.6);
@@ -906,14 +967,7 @@ export function makeDay(G, opts = {}) {
       list.push({ fy: ISL.base, draw: () => {
         ctx.drawImage(benchImg(), 0, 0);
         if (bench) { const sp = pizzaSprite(bench, 'L'); ctx.drawImage(sp, WS.x - (sp.width >> 1), WS.y - 7); }
-        // lagret syns på bänkfronten: siffran under varje back, rött kryss när det är slut
-        for (const b of BINS) {
-          const n = stock[b.id], col = n <= 0 ? '#ff6a6a' : n < 4 ? '#ffd23f' : '#e8dcc0';
-          const sN = String(Math.min(99, n)), w = textW(SMALL, sN);
-          ctx.fillStyle = 'rgba(20,12,10,.55)'; ctx.fillRect(b.x - (w >> 1) - 1, ISL.front + 2, w + 2, 7);
-          ctxText(ctx, SMALL, sN, b.x - (w >> 1), ISL.front + 3, col);
-          if (n <= 0) { ctx.fillStyle = 'rgba(200,40,40,.85)'; for (let d = 0; d < 7; d++) { ctx.fillRect(b.x - 3 + d, 111 + d, 1, 1); ctx.fillRect(b.x + 3 - d, 111 + d, 1, 1); } }
-        }
+        drawBenchLabels(ctx);
       } });
       const D = decor();
       list.push({ fy: SIGN.y, draw: () => ctx.drawImage(D.sign, D.signAt[0], D.signAt[1]) });
@@ -955,6 +1009,11 @@ export function makeDay(G, opts = {}) {
         const x0 = Math.max(1, Math.min(FW - w - 1, Math.round(hx - w / 2)));
         ctx.fillStyle = 'rgba(23,21,26,0.88)'; ctx.fillRect(x0, hy, w, 9);
         ctxText(ctx, SMALL, hover.name, x0 + 2, hy + 2, '#ffd23f');
+      }
+      // «Tryck = recept» längst ner på menytavlan när det finns plats (0.5.2): tavlan är receptkortets knapp
+      if (!closing && ML.cols === 1 && 14 + ML.rows * ML.pitch <= menuHt - 9) {
+        const hs = fit(t('Tryck = recept'), MENU.w - 8), hw = textW(SMALL, hs);
+        ctxText(ctx, SMALL, hs, MENU.x + ((MENU.w - hw) >> 1), MENU.y + menuHt - 9, Math.sin(tm * 2) > -0.3 ? '#ffd23f' : '#c8a830');
       }
       drawBadges(ctx);
       pops.draw(ctx);

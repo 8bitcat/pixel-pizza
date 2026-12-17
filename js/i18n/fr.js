@@ -386,5 +386,9 @@ export default {
     "Receptkortet": "Fiche recettes",
     "Till startskärmen": "Écran d'accueil",
     "Dagen börjar om från morgonen": "La journée reprend au matin",
+    "{0} tomma": "{0} vides",
+    "Äter här": "Sur place",
+    "Tryck = recept": "Touche = recettes",
+    "Tar med": "Emporter",
   },
 };

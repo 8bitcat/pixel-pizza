@@ -357,4 +357,10 @@ export const EN = {
   'Receptkortet': 'Recipe card',
   'Till startskärmen': 'Back to start screen',
   'Dagen börjar om från morgonen': 'The day restarts from the morning',
+  // Facken, bubblan och menytavlan (0.5.2)
+  '{0} tomma': '{0} empty',
+  'Äter här': 'Eat in',
+  'Tryck = recept': 'Tap = recipes',
+  // Bubblan: kort text (0.5.2)
+  'Tar med': 'To go',
 };

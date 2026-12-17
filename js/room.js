@@ -29,9 +29,31 @@ const FIXED_BINS = [
   { id: 'mozzarella', x: 100 }, { id: 'cheddar', x: 114 },
 ];
 export const BINS = [];
-export function setBench(tops) {
-  BINS.length = 0;
-  BINS.push(...FIXED_BINS, ...tops.slice(0, 8).map((id, i) => ({ id, x: 168 + i * 12 })));
+// Tomma fack (0.5.2, rapporten u3): det som är slut på morgonen samlas i ett grått fält i slutet av sin del av
+// bänken, så att facken som går att använda blir bredare. empty = id:n som ligger i fältet. Utan tomma fack står
+// allt som förut. BENCH_FIELDS: [{ x0, x1, ids }] (dagen skriver «N tomma» i fältet).
+export const BENCH_FIELDS = [];
+const ZONES = [{ ids: ['tomat', 'vit', 'bbq', 'mozzarella', 'cheddar'], x0: 56, x1: 126 }, { ids: null, x0: 159, x1: 262 }];
+export const FIELD_W = 30;
+export function setBench(tops, empty = []) {
+  BINS.length = 0; BENCH_FIELDS.length = 0;
+  const tp = tops.slice(0, 8);
+  BINS.push(FIXED_BINS[0]);
+  ZONES.forEach((z, zi) => {
+    const ids = z.ids || tp;
+    const tomma = ids.filter((id) => empty.includes(id)), fulla = ids.filter((id) => !empty.includes(id));
+    if (!tomma.length) {   // som förut
+      if (zi === 0) BINS.push(...FIXED_BINS.slice(1)); else BINS.push(...tp.map((id, i) => ({ id, x: 168 + i * 12 })));
+      return;
+    }
+    const fw = Math.max(FIELD_W, Math.min(44, textW(SMALL, t('{0} tomma', tomma.length)) + 6));
+    const fx1 = z.x1, fx0 = fx1 - fw;
+    const room = fx0 - 3 - z.x0, p = fulla.length ? Math.min(22, Math.floor(room / fulla.length)) : 0;
+    const start = z.x0 + Math.floor((room - p * fulla.length) / 2) + (p >> 1);
+    fulla.forEach((id, i) => BINS.push({ id, x: start + i * p }));
+    tomma.forEach((id, i) => BINS.push({ id, x: fx0 + 4 + Math.round((fw - 8) * (tomma.length > 1 ? i / (tomma.length - 1) : 0.5)), tom: true }));
+    BENCH_FIELDS.push({ x0: fx0, x1: fx1, ids: tomma });
+  });
 }
 setBench(['skinka', 'ananas', 'champinjoner', 'kebab', 'salami', 'oliver', 'paprika', 'lok']);
 export const AISLE_Y = 168;
@@ -589,11 +611,12 @@ export function paintBench(stage) {
   }
   P.box(21, 108, 33, 14, 0x3a2414); P.erase(21, 108, 1, 1); P.erase(53, 108, 1, 1);
   // såserna
-  for (const id of ['tomat', 'vit', 'bbq']) pot(P, BINS.find((b) => b.id === id).x, id);
+  for (const id of ['tomat', 'vit', 'bbq']) { const b = BINS.find((q) => q.id === id); if (!b.tom) pot(P, b.x, id); }
   // ostarna
   const shred = (cols) => (x, y) => (hash(x, y, 111) < 0.45 ? cols[0] : hash(x, y, 113) < 0.5 ? cols[1] : cols[2]);
-  pan(P, 100, shred([0xfffcf4, 0xf2e2b8, 0xe8d49a]), 12);
-  pan(P, 114, shred([0xffe8a0, 0xf8cc5c, 0xe8a83a]), 12);
+  const mz = BINS.find((b) => b.id === 'mozzarella'), ch = BINS.find((b) => b.id === 'cheddar');
+  if (!mz.tom) pan(P, mz.x, shred([0xfffcf4, 0xf2e2b8, 0xe8d49a]), 12);
+  if (!ch.tom) pan(P, ch.x, shred([0xffe8a0, 0xf8cc5c, 0xe8a83a]), 12);
   // påläggen
   const piece = (id) => {
     const tp = TOPS[TOP_IX[id]], pat = tp.big, pw = pat[0].length, ph = pat.length;
@@ -603,7 +626,14 @@ export function paintBench(stage) {
       return ch && ch !== '.' ? tp.pal[ch] : tp.bin;
     };
   };
-  for (const b of BINS) if (TOP_IX[b.id] !== undefined) pan(P, b.x, piece(b.id), 10);
+  for (const b of BINS) if (TOP_IX[b.id] !== undefined && !b.tom) pan(P, b.x, piece(b.id), 10);
+  // de tomma facken: ett grått fält med streckad kant (texten ritas av dagen)
+  for (const f of BENCH_FIELDS) {
+    P.rect(f.x0, 109, f.x1 - f.x0, 13, 0x8e8a80);
+    P.rect(f.x0 + 1, 110, f.x1 - f.x0 - 2, 11, 0xa8a296);
+    for (let x = f.x0; x < f.x1; x += 2) { P.px(x, 109, 0x5e5a52); P.px(x, 121, 0x5e5a52); }
+    for (let y = 109; y < 122; y += 2) { P.px(f.x0, y, 0x5e5a52); P.px(f.x1 - 1, y, 0x5e5a52); }
+  }
   return P.flush();
 }
 
