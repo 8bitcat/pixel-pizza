@@ -1176,7 +1176,8 @@ export function makeDay(G, opts = {}) {
     for (const q of quests) G.st8?.('uppdrag_' + q.id);
     G.persist();
     // statistik: första dagen är introduktionen (intro_klar), första dagen med vinst är första vinsten (forsta_vinst)
-    if (s.day === 2) { G.st8?.('intro_klar'); G.st8?.('dag_1_klar'); }
+    if (s.day === 2) G.st8?.('intro_klar');
+    if (s.day >= 2 && s.day <= 8) G.st8?.('dag_' + (s.day - 1) + '_klar');   // p2: hela första veckan (dag_1_klar … dag_7_klar)
     if (row.profit > 0 && !s.wonOnce) { if (s.history.filter((r) => r.profit > 0).length === 1) G.st8?.('forsta_vinst'); s.wonOnce = true; G.persist(); }
     if (row.stars === 5 && s.fiveStarDays === 1) { G.st8?.('fem_stjarnor'); G.happy?.('5stjarnor'); }   // glatt ögonblick: första 5-stjärniga dagen
     G.dayDone?.(row);   // notiserna: dagar i rad, och lov att skicka notiser efter första dagen med vinst (js/notify.js)
@@ -1350,7 +1351,7 @@ export function makeDay(G, opts = {}) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           if (!k.tut) k.patience -= dt * pf * (k.take && kassor ? 0.7 : 1);   // s7: Ta med-gästerna väntar lugnare hos kassören
-          if (k.patience <= 0) { k.angry = true; leave(k); res.left++; if (k.vip === 'fotboll') vipServed(k, false, false); play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
+          if (k.patience <= 0) { k.angry = true; leave(k); res.left++; if (!gast) G.st8?.('gast_gick_hem'); if (k.vip === 'fotboll') vipServed(k, false, false); play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');

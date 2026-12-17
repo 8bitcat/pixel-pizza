@@ -11,6 +11,8 @@ const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? windo
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+// p2: köpet med produkt och pris (reservpriset i dollar, samma för alla länder): kop:gourmet:2.99
+const st8Kop = (k) => { st8('kop'); const p = PRODUCTS[k]; if (p) st8(`kop:${k}:${String(p.usd).replace(/[^0-9.]/g, '')}`); };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
 
@@ -33,12 +35,12 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
+  if (!NP) { if (TEST) { grantProduct(k); st8Kop(k); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
     if (!book(tx) && !tx?.transactionId) grantProduct(k);
-    st8('kop');
+    st8Kop(k);
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
@@ -61,7 +63,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8Kop(k); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {});

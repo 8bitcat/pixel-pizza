@@ -27,6 +27,7 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
   music('kvall');
   const s = G.save;
   fyllFranMenyn(s);
+  G.st8?.('designer_oppnad');
   const old = s.menu[slot];
   // preset (s8): ett recept ur receptboken som läggs på en ny plats
   const src = old || preset;

@@ -643,7 +643,7 @@ export function makeEvening(G, opts = {}) {
       }
       if (id.startsWith('tab:')) { tab = id.slice(4); flashT = 0; play('chalk'); }   // «Köpt för …» följer inte med till nästa flik (0.5.3)
       else if (id.startsWith('shop:')) G.openShop?.(id === 'shop:meny' ? 'meny' : 'kvall');
-      else if (id === 'slot') { if (buySlot(s)) { G.persist(); play('cash'); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
+      else if (id === 'slot') { if (buySlot(s)) { G.persist(); play('cash'); G.st8?.('menyplats'); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
       else if (id === 'next') { play('click'); G.goto('day'); }
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
       else if (id === 'receptbok') { fyllFranMenyn(s); G.persist(); overlay = { kind: 'recept', sida: 0 }; play('click'); G.st8?.('receptbok'); }
