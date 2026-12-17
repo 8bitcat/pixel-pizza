@@ -6,7 +6,8 @@ import { makeStreet } from './gata.js';
 import { BAKER_LOOK } from './day.js';
 import { play, isMuted, setMuted, isSorl, setSorl, music } from '../sound.js';
 import { t, LANG, LANGS, setLang, langName } from '../i18n.js';
-import { VERSION } from '../config.js';
+import { VERSION, WEB } from '../config.js';
+const PRIVACY = WEB + 'privacy.html';
 
 // «Fler spel från 8bitcat»: allt som är ute i App Store (samma lista som Santa Surfer, 2026-12-12), namnen i App
 // Store på svenska och engelska och ikonerna i img/more/<id>.jpg (ligger i appen, så rutan fungerar utan nät).
@@ -46,7 +47,7 @@ const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=pix
 
 export function makeStart(G) {
   music('kvall');
-  let tm = 0, confirmNew = 0, more = false, langs = false;
+  let tm = 0, confirmNew = 0, more = false, langs = false, meny = false, guideMsg = 0;
   const street = makeStreet(BAKER_LOOK);
   function drawMore(ctx) {
     dim(ctx, 0.6);
@@ -83,9 +84,34 @@ export function makeStart(G) {
       btn(ctx, 'lang:' + id, x + 10 + col * 79, y + 28 + row * 26, 74, 20, namn.toUpperCase(), { style: id === LANG ? 'basil' : 'paper', font: SMALL, sel: id === LANG });
     });
   }
+  // ⚙ Meny (0.5.0, rapporten u1): ljud, sorl, språk, guiden igen, börja om och integritet samlade med text.
+  // Knapparna är 27 spelpixlar höga (45 punkter) och ligger ovanför hemlinjen.
+  function drawMeny(ctx) {
+    dim(ctx, 0.6);
+    ui.add('menyblock', 0, 0, 384, 216);
+    const has = G.hasSave(), w = 236, h = has ? 172 : 118, x = 192 - (w >> 1), y = has ? 20 : 40;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Meny'), x + 10, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'closemeny', x + w - 30, y + 5, 24, 20, '', { style: 'paper', icon: ICONS.cross });
+    const bw = 104, bh = 27, c1 = x + 10, c2 = x + w - 10 - bw;
+    let ry = y + 30;
+    btn(ctx, 'ljud', c1, ry, bw, bh, isMuted() ? t('Ljud av') : t('Ljud på'), { style: 'paper', font: SMALL, icon: isMuted() ? ICONS.soundOff : ICONS.sound, sel: !isMuted() });
+    btn(ctx, 'sorl', c2, ry, bw, bh, isSorl() ? t('Sorl på') : t('Sorl av'), { style: 'paper', font: SMALL, icon: isSorl() ? ICONS.crowd : ICONS.crowdOff, sel: isSorl() });
+    ry += bh + 6;
+    btn(ctx, 'langs', c1, ry, bw, bh, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
+    btn(ctx, 'integritet', c2, ry, bw, bh, t('Integritet'), { style: 'paper', font: SMALL, icon: ICONS.lock });
+    ry += bh + 6;
+    if (has) {
+      btn(ctx, 'guideigen', c1, ry, bw, bh, t('Visa guiden igen'), { style: 'paper', font: SMALL, sel: !!G.save?.guideAgain });
+      btn(ctx, 'new', c2, ry, bw, bh, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: confirmNew > 0 ? 'tomato' : 'paper', font: SMALL });
+      ry += bh + 6;
+      if (guideMsg > 0 || G.save?.guideAgain) wrap(t('Guiden visas nästa gång du spelar.'), w - 20).slice(0, 2).forEach((l, j) => txt(ctx, l, x + 10, ry + j * 8, CHALK));
+    }
+    txt(ctx, VERSION, x + 10, y + h - 12, CHALK_DIM);
+  }
   return {
     name: 'start',
-    update(dt) { tm += dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
+    update(dt) { tm += dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; if (guideMsg > 0) guideMsg -= dt; },
     draw(ctx) {
       street.draw(ctx);
       // neonskylten på taket: PIXEL PIZZA (BIG i 3×, heltalsskala) – flimrar lite
@@ -102,15 +128,13 @@ export function makeStart(G) {
       // knapparna
       const has = G.hasSave();
       // knapparna står på trottoaren framför pizzerian, så att skyltfönstret syns helt
-      btn(ctx, 'play', 64, 187, 132, 24, has ? t('Fortsätt') : t('Spela'), { style: 'tomato', font: BIG, icon: ICONS.arrow, sub: has ? t('Dag {0}', G.save?.day ?? 1) : null });
-      btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
-      if (has) btn(ctx, 'new', 204, 201, 84, 11, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
-      btn(ctx, 'langs', 296, 200, 82, 13, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
-      txt(ctx, VERSION, 6, 206, '#8a8690');
-      btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
-      btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
-      btn(ctx, 'sorl', 68, 23, 18, 14, '', { style: 'paper', icon: isSorl() ? ICONS.crowd : ICONS.crowdOff });   // restaurangsorlet av/på
-      btn(ctx, 'butik', 330, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+      // Spela och Spela ihop är 27 spelpixlar höga (45 punkter) och slutar ovanför hemlinjen (0.5.0)
+      btn(ctx, 'play', 60, 181, 136, 27, has ? t('Fortsätt') : t('Spela'), { style: 'tomato', font: BIG, icon: ICONS.arrow, sub: has ? t('Dag {0}', G.save?.day ?? 1) : null });
+      btn(ctx, 'flerspelare', 204, 181, 104, 27, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
+      btn(ctx, 'meny', 6, 6, 56, 20, t('Meny'), { style: 'paper', font: SMALL, icon: ICONS.gear });
+      btn(ctx, 'more', 6, 30, 56, 20, t('Fler spel'), { style: 'paper', font: SMALL });
+      btn(ctx, 'butik', 322, 6, 56, 20, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+      if (meny) drawMeny(ctx);
       if (more) drawMore(ctx);
       if (langs) drawLangs(ctx);
     },
@@ -125,19 +149,30 @@ export function makeStart(G) {
         else if (r.id.startsWith('more:')) { play('click'); G.st8?.('fler_spel_oppnad'); try { window.open(storeUrl(r.data), '_blank'); } catch { /* ok */ } }
         return;
       }
-      if (r.id === 'langs') { langs = true; play('click'); return; }
+      if (meny) {
+        if (r.id === 'closemeny') { meny = false; confirmNew = 0; play('click'); }
+        else if (r.id === 'langs') { langs = true; play('click'); }
+        else if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); }
+        else if (r.id === 'sorl') { setSorl(!isSorl()); play('click'); }
+        else if (r.id === 'integritet') { play('click'); try { window.open(PRIVACY, '_blank'); } catch { /* ok */ } }
+        else if (r.id === 'guideigen' && G.save) {
+          // guiden kommer tillbaka nästa dag som spelas: receptkortet och de tre första gästerna, pilarna på
+          G.save.guideAgain = !G.save.guideAgain; G.save.guideDone = !G.save.guideAgain; if (G.save.guideAgain) G.save.guide = true;
+          G.persist(); guideMsg = G.save.guideAgain ? 4 : 0; play('click'); G.st8?.('guide_igen');
+        }
+        else if (r.id === 'new') {
+          if (confirmNew > 0) { play('click'); G.newGame(); }
+          else { confirmNew = 2.5; play('tap'); }
+        }
+        return;
+      }
+      if (r.id === 'meny') { meny = true; play('click'); G.st8?.('meny_start'); return; }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
-      if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
-      if (r.id === 'sorl') { setSorl(!isSorl()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
       if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }
-      else if (r.id === 'new') {
-        if (confirmNew > 0) { play('click'); G.newGame(); }
-        else { confirmNew = 2.5; play('tap'); }
-      }
     },
-    key(code) { if (langs) { if (code === 'Escape') langs = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore() { more = true; }, closeMore() { more = false; }, muted: () => isMuted() },
+    key(code) { if (langs) { if (code === 'Escape') langs = false; return; } if (meny) { if (code === 'Escape') meny = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
+    _debug: { openMore() { more = true; }, closeMore() { more = false; }, openMeny() { meny = true; }, closeMeny() { meny = false; }, get meny() { return meny; }, muted: () => isMuted() },
   };
 }

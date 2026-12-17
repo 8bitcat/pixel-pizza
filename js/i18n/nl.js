@@ -375,5 +375,12 @@ export default {
     "Svamp": "Champignon",
     "Oliv": "Olijf",
     "Språk": "Taal",
+    "Ljud på": "Geluid aan",
+    "Ljud av": "Geluid uit",
+    "Sorl på": "Geroezemoes aan",
+    "Sorl av": "Geroezemoes uit",
+    "Integritet": "Privacy",
+    "Visa guiden igen": "Uitleg opnieuw",
+    "Guiden visas nästa gång du spelar.": "De uitleg begint de volgende keer dat je speelt.",
   },
 };

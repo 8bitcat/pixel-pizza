@@ -375,5 +375,12 @@ export default {
     "Svamp": "Svamp",
     "Oliv": "Oliven",
     "Språk": "Sprog",
+    "Ljud på": "Lyd til",
+    "Ljud av": "Lyd fra",
+    "Sorl på": "Snak til",
+    "Sorl av": "Snak fra",
+    "Integritet": "Privatliv",
+    "Visa guiden igen": "Vis guiden igen",
+    "Guiden visas nästa gång du spelar.": "Guiden vises næste gang du spiller.",
   },
 };

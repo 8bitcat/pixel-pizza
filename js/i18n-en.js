@@ -344,4 +344,12 @@ export const EN = {
   'Bagarens {0}': "Baker's {0}", 'Hålets {0}': '{0} Hole', 'Heta {0}': 'Hot {0}', 'Svamp': 'Mushroom', 'Oliv': 'Olive',
   // språktavlan, 1.1
   'Språk': 'Language',
+  // Meny på startskärmen (0.5.0)
+  'Ljud på': 'Sound on',
+  'Ljud av': 'Sound off',
+  'Sorl på': 'Chatter on',
+  'Sorl av': 'Chatter off',
+  'Integritet': 'Privacy',
+  'Visa guiden igen': 'Show tutorial again',
+  'Guiden visas nästa gång du spelar.': 'The tutorial starts the next time you play.',
 };

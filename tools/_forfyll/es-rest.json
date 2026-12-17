@@ -87,5 +87,12 @@
  "Hålets {0}": "{0} del Agujero",
  "Heta {0}": "{0} picante",
  "Svamp": "Champiñón",
- "Oliv": "Aceituna"
+ "Oliv": "Aceituna",
+ "Ljud på": "Sonido sí",
+ "Ljud av": "Sonido no",
+ "Sorl på": "Ambiente sí",
+ "Sorl av": "Ambiente no",
+ "Integritet": "Privacidad",
+ "Visa guiden igen": "Ver tutorial otra vez",
+ "Guiden visas nästa gång du spelar.": "El tutorial empieza la próxima vez que juegues."
 }

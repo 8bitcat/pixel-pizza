@@ -375,5 +375,12 @@ export default {
     "Svamp": "Pilz",
     "Oliv": "Olive",
     "Språk": "Sprache",
+    "Ljud på": "Ton an",
+    "Ljud av": "Ton aus",
+    "Sorl på": "Gemurmel an",
+    "Sorl av": "Gemurmel aus",
+    "Integritet": "Datenschutz",
+    "Visa guiden igen": "Tutorial erneut",
+    "Guiden visas nästa gång du spelar.": "Das Tutorial startet beim nächsten Spielen.",
   },
 };

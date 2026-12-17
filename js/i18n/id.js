@@ -375,5 +375,12 @@ export default {
     "Svamp": "Jamur",
     "Oliv": "Zaitun",
     "Språk": "Bahasa",
+    "Ljud på": "Suara nyala",
+    "Ljud av": "Suara mati",
+    "Sorl på": "Keramaian nyala",
+    "Sorl av": "Keramaian mati",
+    "Integritet": "Privasi",
+    "Visa guiden igen": "Tutorial lagi",
+    "Guiden visas nästa gång du spelar.": "Tutorial mulai saat kamu bermain lagi.",
   },
 };

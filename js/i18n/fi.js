@@ -375,5 +375,12 @@ export default {
     "Svamp": "Sieni",
     "Oliv": "Oliivi",
     "Språk": "Kieli",
+    "Ljud på": "Ääni päällä",
+    "Ljud av": "Ääni pois",
+    "Sorl på": "Puheensorina päällä",
+    "Sorl av": "Puheensorina pois",
+    "Integritet": "Tietosuoja",
+    "Visa guiden igen": "Näytä opas uudelleen",
+    "Guiden visas nästa gång du spelar.": "Opas näytetään, kun pelaat seuraavan kerran.",
   },
 };

@@ -375,5 +375,12 @@ export default {
     "Svamp": "Funghi",
     "Oliv": "Olive",
     "Språk": "Lingua",
+    "Ljud på": "Audio sì",
+    "Ljud av": "Audio no",
+    "Sorl på": "Brusio sì",
+    "Sorl av": "Brusio no",
+    "Integritet": "Privacy",
+    "Visa guiden igen": "Rivedi il tutorial",
+    "Guiden visas nästa gång du spelar.": "Il tutorial parte la prossima volta che giochi.",
   },
 };

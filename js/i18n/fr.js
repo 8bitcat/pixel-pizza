@@ -375,5 +375,12 @@ export default {
     "Svamp": "Champignon",
     "Oliv": "Olive",
     "Språk": "Langue",
+    "Ljud på": "Son activé",
+    "Ljud av": "Son coupé",
+    "Sorl på": "Ambiance oui",
+    "Sorl av": "Ambiance non",
+    "Integritet": "Confidentialité",
+    "Visa guiden igen": "Revoir le tutoriel",
+    "Guiden visas nästa gång du spelar.": "Le tutoriel démarre à ta prochaine partie.",
   },
 };

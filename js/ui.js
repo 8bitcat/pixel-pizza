@@ -86,6 +86,8 @@ export const ICONS = {
   get crowd() { return mapIcon('crowd', ['.aa...bb.', '.aa...bb.', '.........', 'aaaa.bbbb', 'aaaa.bbbb', 'aaaa.bbbb'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
   get crowdOff() { return mapIcon('crowdoff', ['.aa...bbc', '.aa...bc.', '......c..', 'aaaa.cbbb', 'aaaac.bbb', 'aaac.bbbb'], { a: 0x8a8690, b: 0x8a8690, c: 0xd9433b }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
+  // kugghjulet på Meny-knappen (0.5.0)
+  get gear() { return mapIcon('gear', ['...a...', '.aaaaa.', '.aa.aa.', 'aa...aa', '.aa.aa.', '.aaaaa.', '...a...'], { a: 0x3a2414 }, false); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
 };
 // grupp-ikoner (barn, studenter, familjer, pensionärer): små figurer 7×8
@@ -235,6 +237,7 @@ export function btn(ctx, id, x, y, w, h, label, { style = 'tomato', font = BIG, 
 function drawLabel(ctx, x, y, w, h, label, color, shadow, font, icon, sub) {
   const iw = icon ? icon.width + 3 : 0;
   const lw = label ? tw(label, font) : 0;
+  if (iw + lw > w - 4) (ui.over ||= new Set()).add(String(label));   // texten får inte plats (språkkollen läser ui.over)
   const fh = font === BIG ? 7 : 5;
   const totH = sub ? fh + 7 : fh;
   const ty = y + ((h - totH) >> 1) + (sub ? 0 : 0);

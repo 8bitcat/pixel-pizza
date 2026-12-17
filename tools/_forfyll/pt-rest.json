@@ -87,5 +87,12 @@
  "Hålets {0}": "{0} do Buraco",
  "Heta {0}": "{0} Picante",
  "Svamp": "Cogumelo",
- "Oliv": "Azeitona"
+ "Oliv": "Azeitona",
+ "Ljud på": "Som ligado",
+ "Ljud av": "Som desligado",
+ "Sorl på": "Ambiente sim",
+ "Sorl av": "Ambiente não",
+ "Integritet": "Privacidade",
+ "Visa guiden igen": "Ver tutorial de novo",
+ "Guiden visas nästa gång du spelar.": "O tutorial começa na próxima vez que jogares."
 }

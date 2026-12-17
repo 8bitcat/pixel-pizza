@@ -375,5 +375,12 @@ export default {
     "Svamp": "Cogumelo",
     "Oliv": "Azeitona",
     "Språk": "Idioma",
+    "Ljud på": "Som ligado",
+    "Ljud av": "Som desligado",
+    "Sorl på": "Ambiente sim",
+    "Sorl av": "Ambiente não",
+    "Integritet": "Privacidade",
+    "Visa guiden igen": "Ver tutorial de novo",
+    "Guiden visas nästa gång du spelar.": "O tutorial começa na próxima vez que jogares.",
   },
 };

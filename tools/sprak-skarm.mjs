@@ -25,7 +25,7 @@ for (const id of ids) {
   await page.waitForFunction(() => window.__pp && window.__pp.scene);
   await wait(600);
   await page.screenshot({ path: path.join(ut, `${id}-1-start.png`) });
-  await page.evaluate(() => window.__pp.G.scene.click({ id: 'langs' }));
+  await page.evaluate(() => { window.__pp.G.scene.click({ id: 'meny' }); window.__pp.G.scene.click({ id: 'langs' }); });   // språket ligger i Meny sedan 0.5.0
   await wait(300);
   await page.screenshot({ path: path.join(ut, `${id}-2-sprak.png`) });
   await page.evaluate(() => window.__pp.G.scene.click({ id: 'closelangs' }));

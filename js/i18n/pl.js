@@ -375,5 +375,12 @@ export default {
     "Svamp": "Pieczarka",
     "Oliv": "Oliwka",
     "Språk": "Język",
+    "Ljud på": "Dźwięk wł.",
+    "Ljud av": "Dźwięk wył.",
+    "Sorl på": "Gwar wł.",
+    "Sorl av": "Gwar wył.",
+    "Integritet": "Prywatność",
+    "Visa guiden igen": "Pokaż samouczek",
+    "Guiden visas nästa gång du spelar.": "Samouczek pojawi się przy następnej grze.",
   },
 };

@@ -375,5 +375,12 @@ export default {
     "Svamp": "Mantar",
     "Oliv": "Zeytin",
     "Språk": "Dil",
+    "Ljud på": "Ses açık",
+    "Ljud av": "Ses kapalı",
+    "Sorl på": "Uğultu açık",
+    "Sorl av": "Uğultu kapalı",
+    "Integritet": "Gizlilik",
+    "Visa guiden igen": "Rehberi tekrar göster",
+    "Guiden visas nästa gång du spelar.": "Rehber bir sonraki oyununda başlar.",
   },
 };

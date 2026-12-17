@@ -375,5 +375,12 @@ export default {
     "Svamp": "Žampion",
     "Oliv": "Oliva",
     "Språk": "Jazyk",
+    "Ljud på": "Zvuk zap.",
+    "Ljud av": "Zvuk vyp.",
+    "Sorl på": "Ruch zap.",
+    "Sorl av": "Ruch vyp.",
+    "Integritet": "Soukromí",
+    "Visa guiden igen": "Znovu návod",
+    "Guiden visas nästa gång du spelar.": "Návod se spustí, až budeš příště hrát.",
   },
 };

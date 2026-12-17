@@ -87,5 +87,12 @@
  "Hålets {0}": "{0} z Dziury",
  "Heta {0}": "{0} na ostro",
  "Svamp": "Pieczarka",
- "Oliv": "Oliwka"
+ "Oliv": "Oliwka",
+ "Ljud på": "Dźwięk wł.",
+ "Ljud av": "Dźwięk wył.",
+ "Sorl på": "Gwar wł.",
+ "Sorl av": "Gwar wył.",
+ "Integritet": "Prywatność",
+ "Visa guiden igen": "Pokaż samouczek",
+ "Guiden visas nästa gång du spelar.": "Samouczek pojawi się przy następnej grze."
 }

@@ -77,7 +77,8 @@ export function makeDay(G, opts = {}) {
   // tålamodet står still tills de tre har fått sina pizzor. Pilarna visar nästa tryck; rutan nere till vänster
   // visar vad gästen vill ha och bockar av ingredienserna. Pilarna är på de tre första dagarna och kan slås
   // av och på med knappen Guide. Menytavlan öppnar receptkortet (alla pizzorna och vad som finns på dem).
-  const tutQ = s.day === 1 && !s.guideDone && !G.noGuide && !gast ? menu.slice(0, 3).map((m, i) => ({ wish: i, take: i === 1 })) : [];
+  // «Visa guiden igen» i Meny (0.5.0) sätter s.guideAgain: då kommer guiden tillbaka vilken dag det än är.
+  const tutQ = (s.day === 1 || s.guideAgain) && !s.guideDone && !G.noGuide && !gast ? menu.slice(0, 3).map((m, i) => ({ wish: i, take: i === 1 })) : [];
   let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
@@ -572,7 +573,7 @@ export function makeDay(G, opts = {}) {
   function spawnTut(now) { const q = tutQ[tutServed]; if (!q) return; const k = spawn(now, q.wish, q.take); if (k) k.tut = true; else tutNext = 1; }
   function endTut(skipped) {
     if (!tut) return;
-    tut = false; tutNext = 0; s.guideDone = true; G.persist();
+    tut = false; tutNext = 0; s.guideDone = true; s.guideAgain = false; G.persist();
     for (const k of customers) k.tut = false;
     G.st8?.(skipped ? 'guide_hoppad' : 'guide_klar');
     if (!skipped) { pops.add(FW >> 1, 150, t('Bra jobbat! Nu öppnar vi på riktigt'), '#8ee03c'); play('happy'); }
