@@ -268,7 +268,8 @@ export function makeDay(G, opts = {}) {
   function puff(x, y, cols, n = 10, spread = 12) {
     for (let i = 0; i < n; i++) parts.push({ k: 'puff', x: x + (Math.random() * 2 - 1) * spread, y: y + (Math.random() * 2 - 1) * 3, vx: (Math.random() * 2 - 1) * 10, vy: -4 - Math.random() * 8, life: 0.5 + Math.random() * 0.3, age: 0, c: cols[i % cols.length] });
   }
-  const smoke = (x, y) => parts.push({ k: 'smoke', x: x + Math.random() * 8 - 4, y, vx: Math.random() * 6 - 3, vy: -10 - Math.random() * 6, life: 1.6, age: 0 });
+  // a5 (0.6.4): bränd pizza ryker svart (dark), större tussar som blir gråa när de stiger
+  const smoke = (x, y, dark = false) => parts.push({ k: 'smoke', dark, x: x + Math.random() * 8 - 4, y, vx: Math.random() * 6 - 3, vy: -10 - Math.random() * 6, life: dark ? 2 : 1.6, age: 0 });
   function updParts(dt) {
     for (const p of parts) { if (p.k === 'arc') p.t += dt; else { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'puff') p.vy += 18 * dt; } }
     parts = parts.filter((p) => (p.k === 'arc' ? p.t < p.dur : p.age < p.life));
@@ -284,8 +285,8 @@ export function makeDay(G, opts = {}) {
         ctx.fillStyle = css(p.c); ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
         ctx.globalAlpha = 1;
       } else if (p.k === 'smoke') {
-        const q = p.age / p.life, sz = q < 0.35 ? 2 : 3;
-        ctx.fillStyle = `rgba(${q < 0.3 ? '96,90,88' : '168,162,160'},${(0.85 * (1 - q)).toFixed(2)})`;
+        const q = p.age / p.life, sz = p.dark ? (q < 0.3 ? 3 : q < 0.65 ? 4 : 5) : q < 0.35 ? 2 : 3;
+        ctx.fillStyle = p.dark ? `rgba(${q < 0.4 ? '30,26,28' : '74,68,70'},${(0.9 * (1 - q)).toFixed(2)})` : `rgba(${q < 0.3 ? '96,90,88' : '168,162,160'},${(0.85 * (1 - q)).toFixed(2)})`;
         ctx.fillRect(Math.round(p.x) - (sz >> 1), Math.round(p.y), sz, sz - 1);
       } else if (p.k === 'spark') {
         ctx.fillStyle = p.age < p.life * 0.5 ? '#ffe28a' : '#ff8a2a';
@@ -562,7 +563,7 @@ export function makeDay(G, opts = {}) {
     // glaset: smutsiga strimmor
     ctx.fillStyle = 'rgba(255,240,200,.10)';
     for (let i = 0; i < 4; i++) ctx.fillRect(x0 + 6 + i * 11, y0 + 1, 2, y1 - y0 - 1);
-    if (oven[0] && stageOf(oven[0]) === 4 && Math.random() < 0.3) smoke(SLOT_X[0], EL.top - 2);
+    if (oven[0] && stageOf(oven[0]) === 4 && Math.random() < 0.45) smoke(SLOT_X[0], EL.door0 - 1, true);
   }
   // stapeln (m6, 0.5.7): större, med en ljusgrön zon där pizzan är gyllene och en vit markör som visar hur långt den kommit
   function drawGauge(ctx, sIx) {
@@ -612,14 +613,11 @@ export function makeDay(G, opts = {}) {
     });
   }
   const sour = (k) => k.state === 'sit' && !k.tut && k.patience < 10;
-  // ilsket tecken vid huvudet (som fyra små röda hakar) när gästen är sur
-  function drawAnger(ctx, x, y) {
-    const b = (tm * 5 | 0) % 2;
-    ctx.fillStyle = '#d9433b';
-    ctx.fillRect(x + 1, y - b, 1, 2); ctx.fillRect(x, y + 1 - b, 2, 1);
-    ctx.fillRect(x + 3, y - b, 1, 2); ctx.fillRect(x + 3, y + 1 - b, 2, 1);
-    ctx.fillRect(x, y + 3 - b, 2, 1); ctx.fillRect(x + 1, y + 3 - b, 1, 2);
-    ctx.fillRect(x + 3, y + 3 - b, 2, 1); ctx.fillRect(x + 3, y + 3 - b, 1, 2);
+  // a5 (0.6.4): ett litet åskmoln med blixt över gästen som tröttnar
+  function drawCloud(ctx, x, y) {
+    const rows = ['..aaa....', '.abbbaa..', 'abbbbbba.', 'abbbbbbba', '.aaaaaaa.'];
+    rows.forEach((r, j) => { for (let i = 0; i < 9; i++) { const c = r[i]; if (c === '.') continue; ctx.fillStyle = c === 'a' ? '#2a2630' : '#5a5662'; ctx.fillRect(x + i, y + j, 1, 1); } });
+    if ((tm * 6 | 0) % 4 === 0) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 4, y + 5, 1, 1); ctx.fillRect(x + 3, y + 6, 1, 1); ctx.fillRect(x + 4, y + 7, 1, 1); ctx.fillRect(x + 3, y + 8, 1, 1); }
   }
   function drawOrderBubble(ctx, k) {
     const hold = carry || waiter?.item;
@@ -1025,7 +1023,8 @@ export function makeDay(G, opts = {}) {
         const b = stageOf(pz);
         if (a < 3 && b === 3) { play('ok'); pops.add(SLOT_X[i], OVEN_POP_Y, t('Klar!'), '#8ee03c'); }
         if (a < 4 && b === 4) { play('burnt'); pops.add(SLOT_X[i], OVEN_POP_Y, t('Bränns!'), '#ff6a6a'); }
-        if (slots === 2 && b === 4 && Math.random() < dt * 10) smoke(SLOT_X[i], archTop(SLOT_X[i]) + 1);
+        if (slots === 2 && b === 4 && Math.random() < dt * 18) smoke(SLOT_X[i], archTop(SLOT_X[i]) + 1, true);
+        if (a < 4 && b === 4) for (let j = 0; j < 7; j++) smoke(SLOT_X[i], slots === 1 ? EL.door0 - 1 : archTop(SLOT_X[i]) + 1, true);   // ett svart moln när den bränns
       }
       if (slots === 2 && Math.random() < dt * 2.5) parts.push({ k: 'spark', x: OV.cx - 18 + Math.random() * 10, y: 52, vx: Math.random() * 8 - 2, vy: -10 - Math.random() * 6, life: 0.6, age: 0 });
       for (const p of parts) if (p.k === 'spark' && p.y < archTop(Math.round(p.x)) + 1) p.age = p.life;
@@ -1050,7 +1049,7 @@ export function makeDay(G, opts = {}) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           if (!k.tut) k.patience -= dt * pf;
-          if (k.patience <= 0) { leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
+          if (k.patience <= 0) { k.angry = true; leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');
@@ -1136,7 +1135,8 @@ export function makeDay(G, opts = {}) {
         if (box && k.dir === 'up') box();
         const sr = sour(k), jx = sr && (tm * 12 | 0) % 2 ? 1 : 0;   // m16: sur gäst skakar lite
         drawPerson(ctx, k.x + jx, k.y, k.look, moving ? k.dir : 'down', frame);
-        if (sr) drawAnger(ctx, Math.round(k.x) + 5, Math.round(k.y) - 29);
+        if (sr) drawCloud(ctx, Math.round(k.x) + 3, Math.round(k.y) - 34);
+        else if (k.angry && k.state === 'leave') drawCloud(ctx, Math.round(k.x) - 4, Math.round(k.y) - 36);
         if (box && k.dir !== 'up') box();
       } });
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
