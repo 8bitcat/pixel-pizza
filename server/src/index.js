@@ -17,7 +17,7 @@
 // spelneutrala (namnet kommer från env.SPELNAMN) så att Café Tycoon kan kopiera dem rakt av.
 // Skicka ALDRIG /intern/… vidare till Vanner: den adressen litar på att anropet kommer från rum.js.
 import { DurableObject } from 'cloudflare:workers';
-import { Vanner } from './demo.js';   // DEMO (Vanner med demovännen; utan DEMO = "1" beter den sig som vanner.js)
+import { Vanner } from './tavling.js';   // Vanner med demovännen (src/demo.js) och veckans pizzatävling (s5, /van/tavling/…)
 import { Rum, tillRum } from './rum.js';
 export { Vanner, Rum };
 

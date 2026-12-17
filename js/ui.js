@@ -89,6 +89,8 @@ export const ICONS = {
   // kugghjulet på Meny-knappen (0.5.0)
   get gear() { return mapIcon('gear', ['...a...', '.aaaaa.', '.aa.aa.', 'aa...aa', '.aa.aa.', '.aaaaa.', '...a...'], { a: 0x3a2414 }, false); },
   // dagens gåva (0.6.0): ett rött paket med guldband
+  // pokalen (s5, veckans pizzatävling)
+  get trophy() { return mapIcon('trophy', ['abbba', 'abbba', '.bbb.', '..c..', '.ccc.'], { a: 0xb8801c, b: 0xffd23f, c: 0xb8801c }); },
   get gift() { return mapIcon('gift', ['.b.b.', 'aabaa', 'bbbbb', 'aabaa', 'aabaa'], { a: 0xd9433b, b: 0xffd23f }); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
 };

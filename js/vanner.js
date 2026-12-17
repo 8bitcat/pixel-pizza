@@ -30,6 +30,7 @@ export function makeVanner({ server, key, lang = () => 'sv' }) {
     } catch { V.fel = 'natet'; return { ok: false, fel: 'natet' }; }
   }
   const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  V.anrop = async (path, body = {}) => (me ? post(path, body) : { ok: false, fel: 'ingen-kod' });   // spelets egna adresser (t.ex. /van/tavling/…)
   V.me = () => (me ? { kod: me.kod, namn: me.namn } : null);
   V.on = (f) => { lyss.add(f); return () => lyss.delete(f); };
   V.registrera = async (namn) => {

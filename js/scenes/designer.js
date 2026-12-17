@@ -4,12 +4,12 @@
 // provpanel på tre gäster säger vad de tycker.
 import { personSprite, makeLook } from '../core/people.js';
 import { BIG, SMALL, textW } from '../core/floor-pix.js';
-import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, GOLD, INK, TOMATO } from '../ui.js';
+import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, CHALK_DIM, GOLD, INK, TOMATO, dim, chalkboard, meter } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon, bubble, ICON } from '../pizza-art.js';
 import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
 import { setMenuPizza, removeMenuPizza } from '../state.js';
 import { owns } from '../kop.js';
-import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
+import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas, contestParts, veckaAv, temaAv, veckanSlut } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { play, music } from '../sound.js';
 import { t, kr, ideaText } from '../i18n.js';
@@ -51,6 +51,83 @@ export function makeDesigner(G, { slot = 0 } = {}) {
     const gs = [...GROUPS].sort(() => Math.random() - 0.5).slice(0, 3);
     panel = gs.map((g, i) => ({ gid: g.id, st: starsFor(p, g.id, p.price), c: COMMENT[commentFor(p, g.id, p.price)] || '', look: tasterLook(g.id, 1 + ((Math.random() * 1e6) | 0)), at: i * 0.35 }));
     play('chalk');
+  }
+
+  // ---------- veckans pizzatävling (s5, 0.7.3) ----------
+  // Panelen: veckans tema, den här pizzans poäng från provpanelen, «Tävla med pizzan» och topplistan (du och vännerna).
+  // Poängen sparas på servern (server/src/tavling.js) när man har en vänkod; utan vänkod sparas veckans bästa lokalt.
+  const TEMA_NAMN = { stark: 'Stark', sot: 'Söt', veg: 'Vegetarisk' };
+  const TEMA_RAD = { stark: 'Starkast vinner: nduja, salami, kebab och lök.', sot: 'Sötast vinner: ananas, fikon, paprika och BBQ-sås.', veg: 'Inget kött. Fräschast vinner: grönsaker och ruccola.' };
+  let tav = null;   // { lista, laddar, msg }
+  const vecka = () => veckaAv(Date.now());
+  const egenBasta = () => (s.tavling && s.tavling.v === vecka() ? s.tavling : null);
+  async function hamtaLista() {
+    if (!tav) return;
+    if (!G.V?.me()) { tav.lista = null; return; }
+    tav.laddar = true;
+    const j = await G.V.anrop('/van/tavling/lista');
+    if (!tav) return;
+    tav.laddar = false;
+    tav.lista = j.ok ? j.lista : null;
+    if (!j.ok) tav.msg = t('Topplistan gick inte att hämta');
+  }
+  function oppnaTavling() { tav = { lista: null, laddar: false, msg: null }; play('chalk'); G.st8?.('tavling_oppnad'); hamtaLista(); }
+  async function tavla() {
+    const tema = temaAv(vecka()), sc = contestParts(p, tema).score, namn = p.name.trim() || ideaText(ideas[0]);
+    const gammal = egenBasta();
+    if (!gammal || sc > gammal.p) { s.tavling = { v: vecka(), p: sc, n: namn }; G.persist(); }
+    play('buy'); G.st8?.('tavling_skickad');
+    if (!G.V?.me()) { tav.msg = gammal && sc <= gammal.p ? t('Din bästa i veckan är fortfarande {0} poäng', gammal.p) : t('{0} poäng! Skaffa en vänkod för att tävla mot vännerna', sc); return; }
+    const j = await G.V.anrop('/van/tavling/skicka', { poang: sc, pizza: { namn, ing: [p.sauce, p.cheese, ...p.tops].filter(Boolean) } });
+    if (!tav) return;
+    tav.msg = !j.ok ? t('Kunde inte skicka. Försök igen') : j.nytt ? t('{0} poäng! Ditt bästa i veckan', sc) : t('Din bästa i veckan är fortfarande {0} poäng', j.poang);
+    hamtaLista();
+  }
+  function drawTavling(ctx) {
+    dim(ctx, 0.6);
+    const x = 14, y = 22, w = 356, h = 188, v = vecka(), tema = temaAv(v), parts = contestParts(p, tema);
+    ctx.drawImage(chalkboard(w, h), x, y);
+    ctx.drawImage(ICONS.trophy, x + 10, y + 10);
+    txt(ctx, t('Veckans pizzatävling'), x + 20, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'tavstang', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    // vänster: temat och den här pizzan
+    const L = x + 10, cw = 160;
+    const dagar = Math.max(0, Math.ceil((veckanSlut(v) - Date.now()) / 864e5));
+    txt(ctx, t('Tema: {0}', t(TEMA_NAMN[tema])), L, y + 26, '#fff4c0', { font: BIG });
+    wrap(t(TEMA_RAD[tema]), cw).forEach((l, i) => txt(ctx, l, L, y + 40 + i * 8, CHALK));
+    txt(ctx, dagar <= 1 ? t('Slutar i natt') : t('Slutar om {0} dagar', dagar), L, y + 60, CHALK_DIM);
+    card(ctx, L, y + 72, cw, 56, { tape: false, line: false, tint: 0xfbf6ea });
+    txt(ctx, fit(p.name || '?', cw - 10), L + 5, y + 76, INK, { font: BIG });
+    txt(ctx, t('Provpanelen ger'), L + 5, y + 89, '#6a6050');
+    txt(ctx, t('{0} poäng', parts.score), L + cw - 5, y + 86, '#9e1b22', { font: BIG, align: 'right' });
+    txt(ctx, t('Temat'), L + 5, y + 101, '#4a4038'); meter(ctx, L + 52, y + 101, cw - 62, 5, parts.fit);
+    txt(ctx, t('Smaken'), L + 5, y + 111, '#4a4038'); meter(ctx, L + 52, y + 111, cw - 62, 5, parts.q);
+    const eb = egenBasta();
+    if (eb) txt(ctx, fit(t('Ditt bästa: {0} ({1})', eb.p, eb.n), cw - 10), L + 5, y + 120, '#1d5a2c');
+    btn(ctx, 'tavla', L, y + 134, cw, 20, t('Tävla med pizzan'), { style: 'basil', font: SMALL, icon: ICONS.trophy });
+    if (tav.msg) wrap(tav.msg, cw).slice(0, 2).forEach((l, i) => txt(ctx, l, L, y + 160 + i * 8, GOLD));
+    // höger: topplistan
+    const R = x + 184, rw = w - 194;
+    txt(ctx, t('Topplistan: du och vännerna'), R, y + 26, '#fff4c0');
+    ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(R, y + 35, rw, 1);
+    if (!G.V?.me()) {
+      wrap(t('Skaffa en vänkod under Spela ihop, så hamnar du och dina vänner på topplistan.'), rw).forEach((l, i) => txt(ctx, l, R, y + 42 + i * 8, CHALK));
+      return;
+    }
+    if (tav.laddar && !tav.lista) { txt(ctx, t('Hämtar …'), R, y + 42, CHALK_DIM); return; }
+    const lista = tav.lista || [];
+    if (!lista.length) { wrap(t('Ingen har tävlat än den här veckan. Bli först!'), rw).forEach((l, i) => txt(ctx, l, R, y + 42 + i * 8, CHALK)); return; }
+    const jagIx = lista.findIndex((r) => r.jag), visa = lista.slice(0, 9);
+    if (jagIx >= 9) visa[8] = lista[jagIx];
+    visa.forEach((r, i) => {
+      const ry = y + 40 + i * 15, rank = r === lista[jagIx] ? jagIx + 1 : i + 1;
+      if (r.jag) { ctx.fillStyle = 'rgba(255,210,63,.18)'; ctx.fillRect(R - 2, ry - 2, rw + 4, 14); }
+      const col = rank === 1 ? GOLD : r.jag ? '#fff4c0' : CHALK;
+      txt(ctx, rank + '.', R, ry, col);
+      txt(ctx, fit(r.namn, 60), R + 14, ry, col);
+      txt(ctx, fit(r.pizza || '', rw - 104), R + 78, ry, CHALK_DIM);
+      txt(ctx, String(r.poang), R + rw, ry, col, { align: 'right' });
+    });
   }
 
   function chip(ctx, id, x, y, w, h, label, on, { icon = null, data = null, disabled = false } = {}) {
@@ -110,7 +187,8 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         ctx.fillStyle = cols[i]; ctx.fillRect(56, y, w, 5);
         ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(56, y, w, 1);
       });
-      btn(ctx, 'panel', 6, 188, 152, 22, t('Provsmaka (3 gäster)'), { style: 'basil', font: SMALL });
+      btn(ctx, 'panel', 6, 188, 98, 22, t('Provsmaka (3 gäster)'), { style: 'basil', font: SMALL });
+      btn(ctx, 'tavling', 107, 188, 51, 22, t('Tävling'), { style: 'paper', font: SMALL, icon: ICONS.trophy });
 
       // ---------- höger: valen ----------
       txt(ctx, t('Sås'), 166, 22, '#3a2414');
@@ -182,9 +260,16 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       // rubriken (vad vi gör just nu) uppe till vänster, ovanför skärbrädan
       const title = old ? t('Ändra pizza {0}', slot + 1) : t('Ny pizza');
       txt(ctx, title, 7, 20, TOMATO, { font: BIG, shadow: '#3a2414' });
+      if (tav) drawTavling(ctx);
     },
     click(r) {
       const id = r.id;
+      if (tav) {
+        if (id === 'tavstang') { tav = null; play('click'); }
+        else if (id === 'tavla') tavla();
+        return;
+      }
+      if (id === 'tavling') { oppnaTavling(); return; }
       if (id === '__disabled') { play('fel'); say(t('Högst {0} pålägg', MAX_TOPS)); return; }
       if (id.startsWith('sauce:')) { p.sauce = r.data; changed(); play('tap'); }
       else if (id.startsWith('cheese:')) { p.cheese = r.data; changed(); play('tap'); }
@@ -217,7 +302,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         G.goto('evening', { tab: 'meny' });
       }
     },
-    key(code) { if (code === 'Escape') G.goto('evening', { tab: 'meny' }); },
-    _debug: { pizza: () => ({ ...p, tops: [...p.tops] }), panel: () => panel, runPanel },
+    key(code) { if (code === 'Escape') { if (tav) tav = null; else G.goto('evening', { tab: 'meny' }); } },
+    _debug: { pizza: () => ({ ...p, tops: [...p.tops] }), panel: () => panel, runPanel, tavling: oppnaTavling, tav: () => tav, tavla, setTops(a) { p.tops = [...a]; changed(); } },
   };
 }

@@ -78,3 +78,22 @@ export function nameIdeas(p) {
   out.push('n_special', 'n_favorit', 'n_nonnas');
   return [...new Set(out)];
 }
+
+// VECKANS PIZZATÄVLING (s5, 0.7.3): samma veckor och teman som servern (server/src/tavling.js). Måndag 00:00 UTC.
+export const TEMAN = ['stark', 'sot', 'veg'];
+export const veckaAv = (nu) => Math.floor((nu / 864e5 + 3) / 7);
+export const temaAv = (v) => TEMAN[((v % 3) + 3) % 3];
+export const veckanSlut = (v) => (7 * (v + 1) - 3) * 864e5;
+export const KOTT = ['skinka', 'kebab', 'salami', 'nduja'];
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+// Provpanelens poäng 0–100: 60 % hur väl pizzan passar temat och 40 % hur god den är för alla gäster (rättvist pris)
+export function contestParts(p, tema) {
+  const P = profileOf(p);
+  const q = GROUPS.reduce((a, g) => a + ((rateFor(p, g.id, g.budget).v - 1) / 4) * g.share, 0);
+  let fit;
+  if (tema === 'stark') fit = clamp01((P[2] - 0.4) / 3.2);
+  else if (tema === 'sot') fit = clamp01((P[0] - 0.8) / 3.2);
+  else fit = p.tops.some((x) => KOTT.includes(x)) ? 0 : clamp01(0.3 + (P[4] - 0.4) / 3.5) * (p.tops.length ? 1 : 0.6);
+  return { fit, q, score: Math.round(100 * (0.6 * fit + 0.4 * q)) };
+}
+export const contestScore = (p, tema) => contestParts(p, tema).score;
