@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Zbývá: {0}",
     "Inte nu": "Teď ne",
     "Erbjudandet slutar om {0}": "Nabídka končí za {0}",
+    "Saknas {0}?": "Chybí {0}?",
+    "Räcker till {0}": "Stačí na {0}",
+    "Räcker till servitören": "Stačí na číšníka",
+    "Räcker till kassören": "Stačí na pokladní",
+    "Räcker till pizzabagaren": "Stačí na pizzaře",
   },
 };

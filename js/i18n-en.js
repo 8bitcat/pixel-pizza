@@ -552,4 +552,10 @@ export const EN = {
   'Kvar: {0}': 'Left: {0}',
   'Inte nu': 'Not now',
   'Erbjudandet slutar om {0}': 'Offer ends in {0}',
+  // p4 Saknas pengar?
+  'Saknas {0}?': 'Short {0}?',
+  'Räcker till {0}': 'Enough for {0}',
+  'Räcker till servitören': 'Enough for the waiter',
+  'Räcker till kassören': 'Enough for the cashier',
+  'Räcker till pizzabagaren': 'Enough for the pizza baker',
 };

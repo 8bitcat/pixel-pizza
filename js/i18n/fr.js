@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Reste : {0}",
     "Inte nu": "Pas maintenant",
     "Erbjudandet slutar om {0}": "L'offre se termine dans {0}",
+    "Saknas {0}?": "Il manque {0} ?",
+    "Räcker till {0}": "Assez pour {0}",
+    "Räcker till servitören": "Assez pour le serveur",
+    "Räcker till kassören": "Assez pour le caissier",
+    "Räcker till pizzabagaren": "Assez pour le pizzaïolo",
   },
 };

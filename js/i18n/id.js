@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Sisa: {0}",
     "Inte nu": "Nanti saja",
     "Erbjudandet slutar om {0}": "Penawaran berakhir dalam {0}",
+    "Saknas {0}?": "Kurang {0}?",
+    "Räcker till {0}": "Cukup untuk {0}",
+    "Räcker till servitören": "Cukup untuk pelayan",
+    "Räcker till kassören": "Cukup untuk kasir",
+    "Räcker till pizzabagaren": "Cukup untuk pembuat pizza",
   },
 };

@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Igjen: {0}",
     "Inte nu": "Ikke nå",
     "Erbjudandet slutar om {0}": "Tilbudet slutter om {0}",
+    "Saknas {0}?": "Mangler {0}?",
+    "Räcker till {0}": "Holder til {0}",
+    "Räcker till servitören": "Holder til servitøren",
+    "Räcker till kassören": "Holder til kassereren",
+    "Räcker till pizzabagaren": "Holder til pizzabakeren",
   },
 };

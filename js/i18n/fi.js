@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Jäljellä: {0}",
     "Inte nu": "Ei nyt",
     "Erbjudandet slutar om {0}": "Tarjous päättyy {0} kuluttua",
+    "Saknas {0}?": "Puuttuuko {0}?",
+    "Räcker till {0}": "Riittää: {0}",
+    "Räcker till servitören": "Riittää tarjoilijaan",
+    "Räcker till kassören": "Riittää kassaan",
+    "Räcker till pizzabagaren": "Riittää pizzaleipuriin",
   },
 };

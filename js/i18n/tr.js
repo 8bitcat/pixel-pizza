@@ -561,5 +561,10 @@ export default {
     "Kvar: {0}": "Kalan: {0}",
     "Inte nu": "Şimdi değil",
     "Erbjudandet slutar om {0}": "Teklif {0} sonra bitiyor",
+    "Saknas {0}?": "{0} eksik mi?",
+    "Räcker till {0}": "{0} için yeter",
+    "Räcker till servitören": "Garson için yeter",
+    "Räcker till kassören": "Kasiyer için yeter",
+    "Räcker till pizzabagaren": "Pizzacı için yeter",
   },
 };
