@@ -305,28 +305,28 @@ export function ingIcon(id) {
 // Pratbubbla med rundade hörn och spets nedåt i (cx, tip) – samma som i Pixelcitys burgarbar.
 export function bubble(ctx, cx, tip, iw, ih, hot = false) {
   const w = iw + 2, h = ih + 2, x0 = cx - (w >> 1), y0 = tip - 2 - h;
-  ctx.fillStyle = hot ? '#e8b230' : '#17151a';
+  ctx.fillStyle = hot === 'warn' ? '#d9433b' : hot ? '#e8b230' : '#17151a';   // 'warn' (m16): röd kant när gästen snart går
   ctx.fillRect(x0 + 1, y0, w - 2, h); ctx.fillRect(x0, y0 + 1, w, h - 2);
   ctx.fillRect(cx - 1, tip - 2, 3, 2); ctx.fillRect(cx, tip, 1, 1);
-  ctx.fillStyle = '#f4f1ea';
+  ctx.fillStyle = hot === 'warn' ? '#ffe0d8' : '#f4f1ea';
   ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
   ctx.fillRect(cx, tip - 2, 1, 2);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + 2, y0 + 1, w - 5, 1);
   ctx.fillStyle = '#d9d0bc'; ctx.fillRect(x0 + 1, y0 + h - 2, w - 2, 1);
-  if (hot) { ctx.fillStyle = '#ffe07a'; ctx.fillRect(x0 + 1, y0 + 1, 1, h - 3); }
+  if (hot === true) { ctx.fillStyle = '#ffe07a'; ctx.fillRect(x0 + 1, y0 + 1, 1, h - 3); }
   return [x0 + 1, y0 + 1];
 }
 // Samma bubbla med spetsen åt höger (nedre raden: bubblan står vid sidan av kunden i brösthöjd).
 export function bubbleSide(ctx, x0, y0, iw, ih, hot = false) {
   const w = iw + 2, h = ih + 2, ty = y0 + 10;
-  ctx.fillStyle = hot ? '#e8b230' : '#17151a';
+  ctx.fillStyle = hot === 'warn' ? '#d9433b' : hot ? '#e8b230' : '#17151a';   // 'warn' (m16): röd kant när gästen snart går
   ctx.fillRect(x0 + 1, y0, w - 2, h); ctx.fillRect(x0, y0 + 1, w, h - 2);
   ctx.fillRect(x0 + w, ty - 1, 2, 3); ctx.fillRect(x0 + w + 2, ty, 1, 1);
-  ctx.fillStyle = '#f4f1ea';
+  ctx.fillStyle = hot === 'warn' ? '#ffe0d8' : '#f4f1ea';
   ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
   ctx.fillRect(x0 + w - 1, ty, 3, 1);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + 2, y0 + 1, w - 5, 1);
   ctx.fillStyle = '#d9d0bc'; ctx.fillRect(x0 + 1, y0 + h - 2, w - 2, 1);
-  if (hot) { ctx.fillStyle = '#ffe07a'; ctx.fillRect(x0 + 1, y0 + 1, 1, h - 3); }
+  if (hot === true) { ctx.fillStyle = '#ffe07a'; ctx.fillRect(x0 + 1, y0 + 1, 1, h - 3); }
   return [x0 + 1, y0 + 1];
 }

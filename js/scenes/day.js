@@ -599,14 +599,26 @@ export function makeDay(G, opts = {}) {
       else { ctx.fillStyle = '#aeb6c2'; ctx.fillRect(x + 2, y + 9, 5, 1); ctx.fillStyle = '#6e7684'; ctx.fillRect(x + 3, y + 8, 3, 1); }
     });
   }
+  const sour = (k) => k.state === 'sit' && !k.tut && k.patience < 10;
+  // ilsket tecken vid huvudet (som fyra små röda hakar) när gästen är sur
+  function drawAnger(ctx, x, y) {
+    const b = (tm * 5 | 0) % 2;
+    ctx.fillStyle = '#d9433b';
+    ctx.fillRect(x + 1, y - b, 1, 2); ctx.fillRect(x, y + 1 - b, 2, 1);
+    ctx.fillRect(x + 3, y - b, 1, 2); ctx.fillRect(x + 3, y + 1 - b, 2, 1);
+    ctx.fillRect(x, y + 3 - b, 2, 1); ctx.fillRect(x + 1, y + 3 - b, 1, 2);
+    ctx.fillRect(x + 3, y + 3 - b, 2, 1); ctx.fillRect(x + 3, y + 3 - b, 1, 2);
+  }
   function drawOrderBubble(ctx, k) {
     const hold = carry || waiter?.item;
     const hot = !!carry && carry.on !== 'spade' && kindOf(carry.pz) === k.wish && (carry.on === 'kartong') === k.take && stageOf(carry.pz) === 3;
     const nudge = hot && (tm * 4 | 0) % 2 ? 1 : 0;
+    // m16 (0.5.11): de sista 10 sekunderna blinkar bubblan rött, innan gästen går hem
+    const fr = hot || (sour(k) && (tm * 3 | 0) % 2 ? 'warn' : false);
     let ix, iy;
     const D = bubbleDims(k), iw = D.iw;
-    if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, iw, D.ih, hot); }
-    else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, iw, D.ih, hot);
+    if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, iw, D.ih, fr); }
+    else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, iw, D.ih, fr);
     // «1 MARGHERITA»
     const w1 = textW(SMALL, D.n1), gap = w1 + 2 + textW(SMALL, D.name) + 2 <= iw ? 2 : 1, nm = fit(D.name, iw - w1 - gap - 2), wn = w1 + gap + textW(SMALL, nm), x1 = ix + ((iw - wn) >> 1);
     ctxText(ctx, SMALL, D.n1, x1, iy + 2, '#b8281e');
@@ -1066,7 +1078,9 @@ export function makeDay(G, opts = {}) {
         const frame = withBox ? [7, 9, 8, 9][Math.floor(tm * 8.5 + k.id * 0.37) % 4] : moving ? WALK_SEQ[Math.floor(tm * 8.5 + k.id * 0.37) % 4] : k.take ? (Math.sin(tm * 1.7 + k.id) > 0.93 ? 4 : 0) : k.state === 'eat' ? 6 : 5;
         const box = withBox && (() => { const sp = boxSprite(k.box); ctx.drawImage(sp, Math.round(k.x) - (sp.width >> 1) + (k.dir === 'right' ? 6 : k.dir === 'left' ? -6 : 0), Math.round(k.y) - 12 - (sp.height - 1)); });
         if (box && k.dir === 'up') box();
-        drawPerson(ctx, k.x, k.y, k.look, moving ? k.dir : 'down', frame);
+        const sr = sour(k), jx = sr && (tm * 12 | 0) % 2 ? 1 : 0;   // m16: sur gäst skakar lite
+        drawPerson(ctx, k.x + jx, k.y, k.look, moving ? k.dir : 'down', frame);
+        if (sr) drawAnger(ctx, Math.round(k.x) + 5, Math.round(k.y) - 29);
         if (box && k.dir !== 'up') box();
       } });
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
@@ -1430,6 +1444,7 @@ export function makeDay(G, opts = {}) {
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
   api._debug = {
+    setPatience(v) { for (const k of customers) if (k.state === 'sit') k.patience = v; },
     slips: () => slips, setSlips(n) { slips = n; },
     endGuide: () => { tut = true; endTut(false); }, doneCard: () => doneCard,
     res, stock,
