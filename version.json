@@ -1,6 +1,6 @@
 {
-  "version": "0.5.6",
-  "title": "Butiken: startpaketet först",
-  "zip": "app-paket/pixelpizza-0.5.6.zip",
-  "sha256": "2df7da9c0299f292a6a88ade2e701b8e30ffc7262944c085241dace2e7deec75"
+  "version": "0.5.7",
+  "title": "Ugnen: något att göra medan den gräddar",
+  "zip": "app-paket/pixelpizza-0.5.7.zip",
+  "sha256": "d8ae78838852367da27ce37ab99aad36cb121a056b9a309486680fdc3f2b5d8f"
 }
