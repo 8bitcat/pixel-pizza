@@ -1,6 +1,6 @@
 {
-  "version": "0.5.7",
-  "title": "Ugnen: något att göra medan den gräddar",
-  "zip": "app-paket/pixelpizza-0.5.7.zip",
-  "sha256": "d8ae78838852367da27ce37ab99aad36cb121a056b9a309486680fdc3f2b5d8f"
+  "version": "0.5.8",
+  "title": "Mynten flyger till kassan",
+  "zip": "app-paket/pixelpizza-0.5.8.zip",
+  "sha256": "6413c6cd0a065bda39bfdecf34bb6946f77632633813a6fc2018e351cb9a5887"
 }
