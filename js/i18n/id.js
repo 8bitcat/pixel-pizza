@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Pesanan terakhir",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Tidak ada tamu baru. Tutup dalam 20 detik",
     "Stängt: de som beställt får sin pizza": "Tutup: yang sudah pesan tetap dapat pizza",
+    "Gör din egen pizza": "Buat pizzamu sendiri",
+    "Gör din egen: tryck på {0} och byt pålägg": "Buat sendiri: ketuk {0} dan ganti topping",
   },
 };

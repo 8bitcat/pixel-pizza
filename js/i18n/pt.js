@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Últimos pedidos",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Sem novos clientes. Fechamos em 20 segundos",
     "Stängt: de som beställt får sin pizza": "Fechado: quem pediu recebe a pizza",
+    "Gör din egen pizza": "Faz a tua pizza",
+    "Gör din egen: tryck på {0} och byt pålägg": "Faz a tua: toca em {0} e troca os ingredientes",
   },
 };

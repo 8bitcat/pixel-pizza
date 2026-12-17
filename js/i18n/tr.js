@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Son siparişler",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Yeni müşteri yok. 20 saniye sonra kapanıyoruz",
     "Stängt: de som beställt får sin pizza": "Kapalı: sipariş verenler pizzasını alacak",
+    "Gör din egen pizza": "Kendi pizzanı yap",
+    "Gör din egen: tryck på {0} och byt pålägg": "Kendininkini yap: {0}'ye dokun, malzemeleri değiştir",
   },
 };

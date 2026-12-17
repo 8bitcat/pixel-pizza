@@ -387,4 +387,7 @@ export const EN = {
   'Sista beställningen': 'Last orders',
   'Inga nya gäster. Vi stänger om 20 sekunder': 'No new guests. We close in 20 seconds',
   'Stängt: de som beställt får sin pizza': 'Closed: those who ordered get their pizza',
+  // m20 verkstaden första kvällen (0.5.13)
+  'Gör din egen pizza': 'Make your own pizza',
+  'Gör din egen: tryck på {0} och byt pålägg': 'Make your own: tap {0} and change the toppings',
 };

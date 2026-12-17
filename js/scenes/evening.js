@@ -25,6 +25,45 @@ export function makeEvening(G, opts = {}) {
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
+  // m20 (0.5.13): de första kvällarna pekar guiden på verkstaden tills spelaren har öppnat den en gång
+  const vHint = () => !s.verkstadSeen && s.day <= 4 && s.menu.length > 0 && !overlay;
+  const vSlot = () => { const i = s.menu.findIndex((p) => p.name === 'Hawaii'); return i >= 0 ? i : Math.min(2, s.menu.length - 1); };
+  function hintLabel(ctx, l, x, y, blink) {
+    const w = tw(l) + 8;
+    ctx.fillStyle = INK; ctx.fillRect(x, y, w, 11);
+    ctx.fillStyle = GOLD; ctx.fillRect(x, y + 10, w, 1);
+    txt(ctx, l, x + 4, y + 3, blink ? '#fff4c0' : GOLD);
+    return w;
+  }
+  function goldFrame(ctx, x, y, w, h) {
+    if ((tm * 3 | 0) % 2) return;
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x - 2, y - 2, w + 4, 2); ctx.fillRect(x - 2, y + h, w + 4, 2);
+    ctx.fillRect(x - 2, y, 2, h); ctx.fillRect(x + w, y, 2, h);
+  }
+  function upArrow(ctx, x, y) {
+    const b = Math.round(Math.abs(Math.sin(tm * 5)) * 3);
+    const rows = ['...X...', '..XOX..', '.XOOOX.', 'XXXOXXX', '..XOX..', '..XOX..', '..XOX..', '..XXX..'];
+    rows.forEach((row, j) => { for (let i = 0; i < 7; i++) { const c = row[i]; if (c === '.') continue; ctx.fillStyle = c === 'X' ? INK : GOLD; ctx.fillRect(x - 7 + i * 2, y + b + j * 2, 2, 2); } });
+  }
+  function drawVHint(ctx) {
+    if (!vHint()) return;
+    if (tab !== 'meny') {
+      // flikarna: Menyn lyser och en lapp bredvid
+      goldFrame(ctx, 10, 62, 78, 15);
+      // lappen längst ner i kvällens fält, där den inte skymmer dagens siffror
+      hintLabel(ctx, fit(t('Gör din egen pizza') + ': ' + t('Tryck på {0}', t('Menyn')), 270), X0 + 4, 193, (tm * 2 | 0) % 2);
+      return;
+    }
+    const n = menuSlots(s), i = vSlot(), p = s.menu[i];
+    if (!p) return;
+    const cols = n > 6 ? 4 : 3, cw = n > 6 ? 66 : 86, pitch = n > 6 ? 69 : 92, low = n > 8, ch = low ? 47 : 68, rp = low ? 49 : 74;
+    const x = X0 + 4 + (i % cols) * pitch, y = Y0 + 18 + ((i / cols) | 0) * rp;
+    goldFrame(ctx, x, y, cw, ch);
+    upArrow(ctx, x + (cw >> 1), y + ch + 3);
+    const l = t('Gör din egen: tryck på {0} och byt pålägg', p.name), w = tw(l) + 8;
+    hintLabel(ctx, l, Math.max(X0 + 2, Math.min(380 - w, x + (cw >> 1) - (w >> 1))), y + ch + 21, (tm * 2 | 0) % 2);
+  }
 
   function bust(ctx, look, x, y) {
     const spr = personSprite(look, 'down', 0);
@@ -336,6 +375,7 @@ export function makeEvening(G, opts = {}) {
       else if (tab === 'grossist') drawGrossist(ctx);
       else if (tab === 'meny') drawMeny(ctx);
       else if (tab === 'lokal') drawLokal(ctx);
+      drawVHint(ctx);
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 178, w, 11); txt(ctx, flash, 236, 181, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
@@ -360,8 +400,10 @@ export function makeEvening(G, opts = {}) {
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
       else if (id.startsWith('buy:')) { if (buy(s, r.data)) { play('buy'); G.persist(); } else play('fel'); }
       else if (id === 'restock') { const sp = restockAll(s); if (sp) { play('buy'); say(t('Köpt för {0}', kr(sp))); G.persist(); } }
-      else if (id.startsWith('edit:')) { play('click'); G.goto('designer', { slot: r.data }); }
-      else if (id.startsWith('new:') || id === 'newpizza') { play('click'); G.goto('designer', { slot: s.menu.length }); }
+      else if (id.startsWith('edit:') || id.startsWith('new:') || id === 'newpizza') {
+        if (!s.verkstadSeen) { const g = vHint(); s.verkstadSeen = true; G.persist(); G.st8?.(g ? 'verkstad_guide' : 'verkstad_forsta'); }
+        play('click'); G.goto('designer', { slot: id.startsWith('edit:') ? r.data : s.menu.length });
+      }
       else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name }; G.st8?.('lokal_' + s.stage); } }
       else if (id === '__disabled') play('fel');
     },

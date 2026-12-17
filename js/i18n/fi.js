@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Viimeiset tilaukset",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Ei uusia asiakkaita. Suljemme 20 sekunnin päästä",
     "Stängt: de som beställt får sin pizza": "Suljettu: tilanneet saavat pizzansa",
+    "Gör din egen pizza": "Tee oma pizzasi",
+    "Gör din egen: tryck på {0} och byt pålägg": "Tee oma: napauta {0} ja vaihda täytteet",
   },
 };

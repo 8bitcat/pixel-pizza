@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Laatste bestelling",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Geen nieuwe gasten. We sluiten over 20 seconden",
     "Stängt: de som beställt får sin pizza": "Gesloten: wie besteld heeft, krijgt zijn pizza",
+    "Gör din egen pizza": "Maak je eigen pizza",
+    "Gör din egen: tryck på {0} och byt pålägg": "Maak je eigen: tik op {0} en wissel het beleg",
   },
 };

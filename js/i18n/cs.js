@@ -408,5 +408,7 @@ export default {
     "Sista beställningen": "Poslední objednávky",
     "Inga nya gäster. Vi stänger om 20 sekunder": "Žádní noví hosté. Zavíráme za 20 sekund",
     "Stängt: de som beställt får sin pizza": "Zavřeno: kdo objednal, dostane pizzu",
+    "Gör din egen pizza": "Udělej si vlastní pizzu",
+    "Gör din egen: tryck på {0} och byt pålägg": "Udělej vlastní: klepni na {0} a vyměň přísady",
   },
 };

@@ -120,5 +120,7 @@
  "Sista beställningen!": "Dernière commande !",
  "Sista beställningen": "Dernière commande",
  "Inga nya gäster. Vi stänger om 20 sekunder": "Plus de clients. On ferme dans 20 secondes",
- "Stängt: de som beställt får sin pizza": "Fermé : ceux qui ont commandé sont servis"
+ "Stängt: de som beställt får sin pizza": "Fermé : ceux qui ont commandé sont servis",
+ "Gör din egen pizza": "Crée ta pizza",
+ "Gör din egen: tryck på {0} och byt pålägg": "Crée la tienne : touche {0} et change la garniture"
 }
