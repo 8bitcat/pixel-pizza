@@ -39,6 +39,10 @@ export function waiterLook(seed) {
   const L = makeLook(seedRng(seed));
   return { ...L, kid: false, top: 'shirt', shirt: '#f4f1ea', accent: '#2f3440', hat: null, bag: null, phones: false, apron: true, pants: '#2b2b30' };
 }
+export function bagareLook(seed) {
+  const L = makeLook(seedRng(seed));
+  return { ...L, kid: false, top: 'chef', shirt: '#f4f1ea', accent: '#2f8f46', hat: 'chef', cap: '#f4f1ea', bag: null, phones: false, pants: '#2b2b30', shoes: '#1c1c1c' };
+}
 export const nameOf = (ix) => FIRST_NAMES[ix % FIRST_NAMES.length];
 
 export function makeDay(G, opts = {}) {
@@ -162,6 +166,15 @@ export function makeDay(G, opts = {}) {
     waiter = { w: W, look: waiterLook(staff.lookSeed), name: nameOf(staff.nameIx), st: 'idle', item: null, target: null, wait: 0 };
   }
   const friendly = staff ? staff.friendly : 0;
+
+  // ---------- pizzabagaren (s2, Trattorian 0.7.0) ----------
+  // står vid bänkens vänstra ände och lägger deg, sås och ost åt en gäst som väntar när bänken är tom
+  const bagStaff = s.staff.find((e) => e.role === 'bagare');
+  let bagare = null;
+  if (bagStaff) {
+    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [17, STAND_Y], speed: 30 });
+    bagare = { w: W, look: bagareLook(bagStaff.lookSeed), name: nameOf(bagStaff.nameIx), t: 0, workT: 0, delay: 4 - 0.4 * bagStaff.speed };
+  }
 
   // ---------- menyn och lagret ----------
   const kindOf = (pz) => (pz && pz.sauce !== undefined ? menu.findIndex((m) => m.key === recipeKey(pz)) : -1);
@@ -332,6 +345,31 @@ export function makeDay(G, opts = {}) {
     if (!customers.some((c) => (c.state === 'sit' || c.state === 'walk') && fits(bench, menu[c.wish]))) slip(bench);
     work(); play(kind === 'sas' ? 'sauce' : kind === 'ost' ? 'cheese' : 'sprinkle');
   }
+  function updBagare(dt) {
+    if (!bagare) return;
+    if (bagare.workT > 0) bagare.workT -= dt;
+    const sit = customers.filter((c) => c.state === 'sit' && !c.tut);
+    let k = null;
+    if (!bench && !closing) {
+      const C = coveredSet(sit);
+      const held = carry?.pz ? kindOf(carry.pz) : -1;
+      k = sit.filter((c) => !C.has(c) && c.wish !== held).sort((a, b) => a.patience - b.patience)[0] || null;   // den som väntat längst
+    }
+    if (!k) { bagare.t = 0; return; }
+    bagare.t += dt;
+    if (bagare.t < bagare.delay) return;
+    bagare.t = 0;
+    const r = menu[k.wish];
+    if (!r || stock.deg <= 0) return;
+    take('deg');
+    bench = { sauce: null, cheese: null, tops: [], bake: 0, bag: true };
+    if (r.sauce && take(r.sauce)) bench.sauce = r.sauce;
+    if (r.cheese && take(r.cheese)) bench.cheese = r.cheese;
+    bagare.workT = 0.6;
+    play('dough');
+    puff(WS.x, WS.y - 1, [0xfffcf4, 0xf4ecdc, 0xffffff], 14, 13);
+    pops.add(WS.x, 96, t('{0} lade degen', bagare.name), '#bfe8c4');
+  }
   function actBench() {
     if (!carry && bench) { carry = { pz: bench, on: 'spade' }; bench = null; work(); play('click'); return; }
     if (!carry && !bench) { actDough(); return; }
@@ -396,7 +434,8 @@ export function makeDay(G, opts = {}) {
   }
   function actTrash() {
     if (!carry) { hint(t('Inget att slänga'), 12, 72); return; }
-    slip(carry.pz); carry = null; trashT = 0.6; play('trash');
+    if (!carry.pz.bag) slip(carry.pz);   // bagarens deg som inte passade räknas inte som spelarens fel
+    carry = null; trashT = 0.6; play('trash');
     pops.add(14, 72, t('Slängd'), '#d8d2c0');
   }
   function stationAt(x, y) {
@@ -1027,6 +1066,7 @@ export function makeDay(G, opts = {}) {
       if (kx || ky) walker.step(kx, ky, dt); else walker.keyMove = false;
       walker.update(dt);
       updWaiter(dt);
+      updBagare(dt);
       if (workT > 0) workT -= dt;
       if (trashT > 0) trashT -= dt;
       // ugnen gräddar
@@ -1121,6 +1161,7 @@ export function makeDay(G, opts = {}) {
       const list = [];
       personDrawable(ctx, walker, BAKER_LOOK, !!carry || workT > 0, list);
       if (carry) drawCarry(ctx, walker, carry, list);
+      if (bagare) personDrawable(ctx, bagare.w, bagare.look, bagare.workT > 0, list);
       if (waiter) { personDrawable(ctx, waiter.w, waiter.look, !!waiter.item, list); if (waiter.item) drawCarry(ctx, waiter.w, waiter.item, list); }
       for (const b of others) { personDrawable(ctx, b.w, b.look, !!b.carry || b.workT > 0, list); if (b.carry) drawCarry(ctx, b.w, b.carry, list); }
       // de som tittar in (främlingar, rollen gast): står vid dörren på gästernas sida och tittar in
@@ -1559,6 +1600,7 @@ export function makeDay(G, opts = {}) {
     closeCard() { card = null; },
     get paused() { return paused; }, cashIn: (n, x, y, tip) => { res.tips += n; cashIn(n, x, y, tip); }, coins: () => coins.length, shownCash: () => Math.floor(shownCash), earned: () => earned(),
     openCard(i = 0) { card = { sel: i }; },
+    bagare: () => (bagare ? { t: +bagare.t.toFixed(2), delay: bagare.delay, bench: !!bench } : null),
     waiter: () => (waiter ? { st: waiter.st, x: Math.round(waiter.w.px), y: Math.round(waiter.w.py), item: !!waiter.item } : null),
     passItems: () => passItems.map((p) => (p ? kindOf(p.pz) : null)),
   };

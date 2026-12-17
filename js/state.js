@@ -189,11 +189,18 @@ export function applicants(s) {
     // tre olika namn (förr kunde två kort heta Kalle, 12-13)
     let nameIx = Math.floor(rng() * 1e6);
     for (let k = 0; k < 20 && out.some((o) => o.nameIx % FIRST_NAMES.length === nameIx % FIRST_NAMES.length); k++) nameIx = Math.floor(rng() * 1e6);
-    out.push({ id: 'a' + i, role: 'servitor', nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
+    out.push({ id: 'a' + i, role: nextRole(s) || 'servitor', nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
   }
   return out;
 }
 export const weekWage = (wage) => wage * 7;
+// vem man kan anställa härnäst (s2, 0.7.0): först en servitör, i Trattorian också en pizzabagare
+export function nextRole(s) {
+  if (!s.staff.some((e) => e.role === 'servitor')) return 'servitor';
+  if (stageOf(s).chef && !s.staff.some((e) => e.role === 'bagare')) return 'bagare';
+  return null;
+}
+export const roleAvg = (role) => (role === 'bagare' ? 16 : HIRE_RULE.guestsAvg);
 // Första lokalen i varje pizzeria (Hålet i väggen) är alltid solo: där kan man inte anställa alls.
 export const hireLocked = (s) => !!stageOf(s).solo;
 export const hireUnlockStage = (s) => STAGES.find((st) => st.n > s.stage && !st.solo) || null;
@@ -206,12 +213,14 @@ export function hireMeters(s) {
   const needCash = HIRE_RULE.weeks * weekWage(minWage);
   const recent = s.history.slice(-HIRE_RULE.days);
   const avg = recent.reduce((a, r) => a + r.guests, 0) / HIRE_RULE.days;
+  const role = nextRole(s), needAvg = roleAvg(role);
   return {
+    role,
     cash: s.cash, needCash, cashOk: s.cash >= needCash,
-    avg, needAvg: HIRE_RULE.guestsAvg, avgOk: avg >= HIRE_RULE.guestsAvg,
+    avg, needAvg, avgOk: avg >= needAvg,
     locked,
-    open: !locked && s.cash >= needCash && avg >= HIRE_RULE.guestsAvg,
-    full: s.staff.some((e) => e.role === 'servitor'),
+    open: !locked && s.cash >= needCash && avg >= needAvg,
+    full: !role,
   };
 }
 export function hire(s, a) {

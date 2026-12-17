@@ -7,19 +7,19 @@ import { HUD_H } from './room.js';
 
 // Nästa mål: { title, a: {icon, have, need, txt}, b: {...} }
 export function nextGoal(s) {
-  const st = stageReady(s);
+  const st = stageReady(s), m = hireMeters(s);
+  // först personalen i den lokal där man får anställa (servitören, sedan pizzabagaren), sedan nästa lokal (s2, 0.7.0)
+  if (!m.locked && !m.full) return {
+    title: m.role === 'bagare' ? t('Nästa: anställ en pizzabagare') : t('Nästa: anställ en servitör'),
+    a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
+    b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
+  };
   if (st) return {
     title: t('Nästa: {0}', t(st.stage.name)),
     a: { icon: 'smile', have: s.happyTotal, need: st.stage.needHappy, txt: `${s.happyTotal}/${st.stage.needHappy}` },
     b: { icon: 'coin', have: s.cash, need: st.stage.cost, txt: `${Math.max(0, Math.round(s.cash))}/${st.stage.cost}` },
   };
-  const m = hireMeters(s);
-  if (!m.full) return {
-    title: t('Nästa: anställ en servitör'),
-    a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
-    b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
-  };
-  return { title: t('Nästa: Trattorian (i en uppdatering)'), a: null, b: null };
+  return { title: t('Nästa: fler lokaler (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
 // cash: kassan som visas (dagen räknar upp den när gästerna betalar, 0.5.0); pause: ⏸-knappen längst till höger

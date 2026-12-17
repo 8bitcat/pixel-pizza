@@ -10,7 +10,7 @@ import { owns } from '../kop.js';
 import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
-import { waiterLook, nameOf, BAKER_LOOK } from './day.js';
+import { waiterLook, bagareLook, nameOf, BAKER_LOOK } from './day.js';
 import { makeStreet } from './gata.js';
 import { paintRoom, paintBench, paintDecor, paintTable, paintChair, TABLES_ALL } from '../room.js';
 import { play, music } from '../sound.js';
@@ -84,12 +84,20 @@ export function makeEvening(G, opts = {}) {
   }
   // en rad om den sökande, efter vad hen är bra på
   function blurb(a) {
+    if (a.role === 'bagare') {
+      if (a.speed >= 4) return 'Kavlar deg på nolltid.';
+      if (a.speed <= 2) return 'Ny i branschen.';
+      return ['Har bakat i Neapel.', 'Älskar surdeg.', 'Har jobbat på bageri.', 'Gör egen tomatsås.'][a.nameIx % 4];
+    }
     if (a.speed >= 4 && a.friendly >= 4) return 'Snabb och alltid glad.';
     if (a.speed >= 4) return 'Snabb som en moped.';
     if (a.friendly >= 4) return 'Ler mot alla gäster.';
     if (a.speed <= 2 && a.friendly <= 2) return 'Ny i branschen.';
     return ['Har jobbat på café.', 'Pluggar på dagarna.', 'Har kört pizzabud.', 'Vill lära sig baka.'][a.nameIx % 4];
   }
+  // s2 (0.7.0): två roller – servitören och pizzabagaren i Trattorian
+  const roleName = (e) => (e.role === 'bagare' ? t('Pizzabagare') : t('Servitör'));
+  const lookOf = (e) => (e.role === 'bagare' ? bagareLook(e.lookSeed) : waiterLook(e.lookSeed));
   function pips(ctx, x, y, n, col = '#c9323a') {
     for (let i = 0; i < 5; i++) { ctx.fillStyle = INK; ctx.fillRect(x + i * 6, y, 5, 5); ctx.fillStyle = i < n ? col : '#d8d0c0'; ctx.fillRect(x + i * 6 + 1, y + 1, 3, 3); }
   }
@@ -230,7 +238,7 @@ export function makeEvening(G, opts = {}) {
       card(ctx, x, y, w, 72, { tape: false });
       txt(ctx, head, x + 5, y + 2, '#b8281e');
       txt(ctx, fit(t(st.name), w - 8), x + 5, y + 12, INK, { font: BIG });
-      [[t('Bord'), st.tables], [t('Ugnsplatser'), `${st.ovenSlots} (${t(st.oven === 'el' ? 'gammal elugn' : 'stenugn')})`], [t('Menyplatser'), menuSlots(s)], [t('Hyra per dag'), kr(st.rent)]]
+      [[t('Bord'), st.tables], [t('Ugnsplatser'), `${st.ovenSlots} (${t(st.oven === 'el' ? 'gammal elugn' : 'stenugn')})`], [t('Menyplatser'), Math.min(MENU_MAX, menuSlots(s) - cur.menuSlots + st.menuSlots)], [t('Hyra per dag'), kr(st.rent)]]
         .forEach(([a, b], i) => { txt(ctx, a, x + 5, y + 26 + i * 9, '#4a4038'); txt(ctx, String(b), x + w - 5, y + 26 + i * 9, INK, { align: 'right' }); });
     };
     info(cur, X0 + 4, Y0 + 18, 130, t('Nu'));
@@ -239,14 +247,14 @@ export function makeEvening(G, opts = {}) {
       const rd = stageReady(s);
       meterRow(ctx, X0 + 4, Y0 + 104, ICONS.smile, t('Nöjda gäster'), s.happyTotal, nx.needHappy, `${s.happyTotal}/${nx.needHappy}`);
       meterRow(ctx, X0 + 4, Y0 + 116, ICONS.coin, t('Kassa'), s.cash, nx.cost, `${Math.round(s.cash)}/${nx.cost}`);
-      const lines = wrap(t('Skurat golv, rutiga dukar, fyra bord och en stenugn med två platser.'), 270);
+      const lines = wrap(nx.chef ? t('Fem bord, flaggor under taket, gäster med mer tålamod och en pizzabagare att anställa.') : t('Skurat golv, rutiga dukar, fyra bord och en stenugn med två platser.'), 270);
       lines.forEach((l, i) => txt(ctx, l, X0 + 4, Y0 + 132 + i * 8, CHALK));
       btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
     } else {
       card(ctx, X0 + 146, Y0 + 18, 130, 72, { tape: false, tint: 0xd8d0c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
-      txt(ctx, t('Trattorian'), X0 + 162, Y0 + 26, INK, { font: BIG });
-      wrap(t('8 bord, uteservering och vedugn. Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
+      txt(ctx, t('Fler lokaler'), X0 + 162, Y0 + 26, INK, { font: BIG });
+      wrap(t('Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
     }
   }
 
@@ -270,9 +278,13 @@ export function makeEvening(G, opts = {}) {
       return;
     }
     if (m.full) {
+      if (s.staff.length > 1) {
+        s.staff.slice(0, 2).forEach((e, i) => { txt(ctx, fit(nameOf(e.nameIx), 66), x + 6 + d, y + 18 + i * 17 + d, INK); txt(ctx, fit(roleName(e), 66), x + 6 + d, y + 26 + i * 17 + d, '#6a6050'); });
+        return;
+      }
       const e = s.staff[0];
       txt(ctx, fit(nameOf(e.nameIx), 64), x + 6 + d, y + 18 + d, INK);
-      txt(ctx, t('Servitör'), x + 6 + d, y + 27 + d, '#6a6050');
+      txt(ctx, roleName(e), x + 6 + d, y + 27 + d, '#6a6050');
       txt(ctx, t('Lön {0}/dag', kr(e.wage)), x + 6 + d, y + 37 + d, '#6a6050');
       return;
     }
@@ -288,18 +300,26 @@ export function makeEvening(G, opts = {}) {
     const x = 26, y = 24, w = 332, h = 186;
     ctx.drawImage(chalkboard(w, h), x, y);
     const m = hireMeters(s);
-    txt(ctx, m.full ? t('Personalen') : m.locked ? t('Anställa?') : t('Anställ en servitör'), x + 10, y + 9, GOLD, { font: BIG });
+    const bag = m.role === 'bagare';
+    txt(ctx, m.full ? t('Personalen') : m.locked ? t('Anställa?') : bag ? t('Anställ en pizzabagare') : t('Anställ en servitör'), x + 10, y + 9, GOLD, { font: BIG });
     btn(ctx, 'closehire', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
     if (m.full) {
-      const e = s.staff[0];
-      card(ctx, x + 10, y + 26, 150, 100, { tape: true, line: false });
-      bust(ctx, waiterLook(e.lookSeed), x + 16, y + 34);
-      txt(ctx, nameOf(e.nameIx), x + 62, y + 34, INK, { font: BIG });
-      txt(ctx, t('Servitör'), x + 62, y + 45, '#6a6050');
-      txt(ctx, t('Snabbhet'), x + 62, y + 56, INK); pips(ctx, x + 62, y + 63, e.speed);
-      txt(ctx, t('Vänlighet'), x + 62, y + 72, INK); pips(ctx, x + 62, y + 79, e.friendly, '#45b964');
-      txt(ctx, t('Lön {0}/dag', kr(e.wage)), x + 16, y + 88, INK);
-      wrap(t('Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar. Fler roller kommer i en uppdatering.'), 150).forEach((l, i) => txt(ctx, l, x + 170, y + 30 + i * 8, CHALK));
+      const two = s.staff.length > 1;
+      s.staff.slice(0, 2).forEach((e, i) => {
+        const cx = x + 10 + i * 160;
+        card(ctx, cx, y + 26, 150, 100, { tape: true, line: false });
+        bust(ctx, lookOf(e), cx + 6, y + 34);
+        txt(ctx, fit(nameOf(e.nameIx), 86), cx + 52, y + 34, INK, { font: BIG });
+        txt(ctx, roleName(e), cx + 52, y + 45, '#6a6050');
+        txt(ctx, t('Snabbhet'), cx + 52, y + 56, INK); pips(ctx, cx + 52, y + 63, e.speed);
+        if (e.role !== 'bagare') { txt(ctx, t('Vänlighet'), cx + 52, y + 72, INK); pips(ctx, cx + 52, y + 79, e.friendly, '#45b964'); }
+        txt(ctx, t('Lön {0}/dag', kr(e.wage)), cx + 6, y + 88, INK);
+        if (two) wrap(e.role === 'bagare' ? t('Lägger deg, sås och ost åt nästa gäst när bänken är tom.') : t('Bär ut pizzorna från passet och tar betalt.'), 150).forEach((l, j) => txt(ctx, l, cx, y + 132 + j * 8, CHALK));
+      });
+      if (!two) {
+        const more = stageOf(s).chef ? '' : ' ' + t('I Trattorian kan du också anställa en pizzabagare.');
+        wrap(t('Hen tar pizzorna från passet till rätt gäst och tar betalt. Du bakar.') + more, 150).forEach((l, i) => txt(ctx, l, x + 170, y + 30 + i * 8, CHALK));
+      }
       return;
     }
     if (m.locked) {
@@ -321,7 +341,7 @@ export function makeEvening(G, opts = {}) {
       }
       return;
     }
-    const intro = wrap(t('Man börjar alltid själv. När kassan och gästerna räcker kan du anställa en servitör som bär ut pizzorna och tar betalt medan du bakar.'), w - 24);
+    const intro = wrap(bag ? t('I Trattorian kan du anställa en pizzabagare. Hen lägger deg, sås och ost åt nästa gäst, så att du bara behöver lägga på pålägget.') : t('Man börjar alltid själv. När kassan och gästerna räcker kan du anställa en servitör som bär ut pizzorna och tar betalt medan du bakar.'), w - 24);
     intro.forEach((l, i) => txt(ctx, l, x + 10, y + 24 + i * 8, CHALK));
     const ym = y + 26 + intro.length * 8;
     meterRow(ctx, x + 10, ym, ICONS.coin, t('Kassa'), m.cash, m.needCash, `${Math.max(0, Math.round(m.cash))}/${m.needCash}`);
@@ -332,10 +352,10 @@ export function makeEvening(G, opts = {}) {
     apps.forEach((a, i) => {
       const cx = x + 10 + i * 106, cw = 100, chh = y + h - yc - 8;
       card(ctx, cx, yc, cw, chh, { tape: true, line: false, tint: m.open ? 0xfbf6ea : 0xd8d0c4 });
-      bust(ctx, waiterLook(a.lookSeed), cx + 5, yc + 6);
+      bust(ctx, lookOf(a), cx + 5, yc + 6);
       txt(ctx, fit(nameOf(a.nameIx), 50), cx + 49, yc + 7, INK, { font: BIG });
       txt(ctx, t('Snabbhet'), cx + 49, yc + 18, '#4a4038'); pips(ctx, cx + 49, yc + 25, a.speed);
-      txt(ctx, t('Vänlighet'), cx + 49, yc + 33, '#4a4038'); pips(ctx, cx + 49, yc + 40, a.friendly, '#45b964');
+      if (!bag) { txt(ctx, t('Vänlighet'), cx + 49, yc + 33, '#4a4038'); pips(ctx, cx + 49, yc + 40, a.friendly, '#45b964'); }
       txt(ctx, t('Lön {0}/dag', kr(a.wage)), cx + 5, yc + 57, INK);
       // receptlappens nedre halva: en rad om personen och vad anställningen kräver i kassan
       ctx.fillStyle = '#d8ccb4'; for (let xx = cx + 5; xx < cx + cw - 5; xx += 2) ctx.fillRect(xx, yc + 66, 1, 1);
@@ -417,8 +437,12 @@ export function makeEvening(G, opts = {}) {
     txt(ctx, t('Grattis!'), x + w / 2, y + 12, '#b8281e', { font: BIG, align: 'center' });
     txt(ctx, t(overlay.name), x + w / 2, y + 26, INK, { font: BIG, align: 'center' });
     const L = overlay.kind === 'upgrade'
-      ? [t('Golvet är skurat och borden har rutiga dukar.'), t('Fyra bord i stället för två.'), t('Stenugn med två platser och jämn värme.'), owns('menu') ? t('Sju platser på menyn.') : t('Fem platser på menyn.')]
-      : [t('{0} börjar i morgon.', overlay.name), t('Lämna pizzorna på passet - servitören tar dem.')];
+      ? (stageOf(s).chef
+        ? [t('Italienska flaggor under taket.'), t('Fem bord i stället för fyra.'), t('Gästerna har mer tålamod här.'), t('Nu kan du anställa en pizzabagare.')]
+        : [t('Golvet är skurat och borden har rutiga dukar.'), t('Fyra bord i stället för två.'), t('Stenugn med två platser och jämn värme.'), owns('menu') ? t('Sju platser på menyn.') : t('Fem platser på menyn.')])
+      : overlay.role === 'bagare'
+        ? [t('{0} börjar i morgon.', overlay.name), t('Pizzabagaren lägger deg, sås och ost åt dig.')]
+        : [t('{0} börjar i morgon.', overlay.name), t('Lämna pizzorna på passet - servitören tar dem.')];
     L.forEach((l, i) => txt(ctx, l, x + 16, y + 44 + i * 10, '#3a3028'));
     for (let i = 0; i < 18; i++) {   // konfetti i pizzafärger
       const a = tm * 2 + i, cx = x + 10 + ((i * 53) % (w - 20)), cy = y + 6 + ((i * 29 + tm * 30) % (h - 12));
@@ -484,7 +508,7 @@ export function makeEvening(G, opts = {}) {
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
-            G.persist(); play('fanfare'); overlay = { kind: 'hired', name: nameOf(r.data.nameIx) };
+            G.persist(); play('fanfare'); overlay = { kind: 'hired', name: nameOf(r.data.nameIx), role: r.data.role };
             if (s.staff.length === 1) { G.st8?.('anstalld_1'); G.happy?.('anstalld'); }   // glatt ögonblick: första anställda
           }
         } else if (id === '__disabled') play('fel');

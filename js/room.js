@@ -58,7 +58,7 @@ export function setBench(tops, empty = []) {
 setBench(['skinka', 'ananas', 'champinjoner', 'kebab', 'salami', 'oliver', 'paprika', 'lok']);
 export const AISLE_Y = 168;
 // borden: övre raden i matsalen (bubbla ovanför), nedre raden under bänken (bubbla vid sidan)
-export const TABLES_ALL = [{ x: 290, y: 146 }, { x: 342, y: 146 }, { x: 44, y: 208 }, { x: 128, y: 208 }]
+export const TABLES_ALL = [{ x: 290, y: 146 }, { x: 342, y: 146 }, { x: 44, y: 208 }, { x: 128, y: 208 }, { x: 199, y: 208 }]   // det femte bordet: Trattorian (0.7.0)
   .map((tb, i) => ({ ...tb, i, sx: tb.x + 11, sy: tb.y - 8 }));
 export const TAKE = [{ x: 296, y: 212 }, { x: 360, y: 212 }];   // TA MED-luckans kö
 export const SIGN = { x: 244, y: 208 };
@@ -714,7 +714,7 @@ export function paintDecor(stage) {
     B.line(194, 198, 202, 176, 0x8a6a40); B.line(195, 198, 203, 176, 0x5a4428);
     for (let i = 0; i < 6; i++) B.vl(191 + i * 2, 196, 4, 0xd8d0c0);
     out.extra.push({ img: B.flush(), at: [186, 175], fy: 207 });
-  } else {
+  } else if (stage === 2) {
     // citronträd i terrakottakruka (steg 2)
     const TX = 200, TY = 207;
     const T = new Pix(28, 40, TX - 14, TY - 39);
@@ -731,6 +731,16 @@ export function paintDecor(stage) {
     }
     for (const [lx, ly] of [[-5, -27], [3, -31], [6, -24], [-2, -34], [-7, -23], [2, -26]]) { const X = TX + lx, Y = TY + ly; T.rect(X, Y, 2, 2, 0xf8d830); T.px(X, Y, 0xfff6a0); T.px(X + 1, Y + 1, 0xc8a018); }
     out.extra.push({ img: T.flush(), at: [TX - 14, TY - 39], fy: TY });
+  }
+  if (stage >= 3) {
+    // Trattorian (0.7.0): en slinga med små italienska flaggor under taket, från väggen till menytavlan
+    const G2 = new Pix(FW, 14, 0, 21);
+    for (let x = 0; x < 276; x++) G2.px(x, 22 + Math.round(Math.sin((x % 46) / 46 * Math.PI) * 4), 0x3a2a20);
+    for (let i = 0; i * 9 + 4 < 272; i++) {
+      const x = i * 9 + 4, y = 23 + Math.round(Math.sin(((x + 2) % 46) / 46 * Math.PI) * 4), c = [0x2f8f46, 0xf4f1ea, 0xc9323a][i % 3];
+      for (let j = 0; j < 5; j++) for (let k = j >> 1; k < 5 - (j >> 1); k++) G2.px(x + k, y + j, c);
+    }
+    out.extra.push({ img: G2.flush(), at: [0, 21], fy: 0 });
   }
   return out;
 }

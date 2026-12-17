@@ -55,8 +55,11 @@ export const STAGES = [
   // patience: extra sekunder gästerna tål att vänta (rutiga dukar och levande ljus – trivsel)
   { n: 2, id: 'kvarter', name: 'Kvarterspizzerian', tables: 4, ovenSlots: 2, rent: 350, menuSlots: 5, oven: 'sten', patience: 6,
     cost: 2000, needHappy: 50 },
+  // s2 (0.7.0): Trattorian – fem bord (köket rymmer inte fler), italienska flaggor, och en pizzabagare att anställa
+  { n: 3, id: 'trattoria', name: 'Trattorian', tables: 5, ovenSlots: 2, rent: 480, menuSlots: 7, oven: 'sten', patience: 12,
+    cost: 6000, needHappy: 220, chef: true },
 ];
-export const NEXT_STAGE_TEXT = 'Trattorian kommer i en uppdatering';
+export const NEXT_STAGE_TEXT = 'Fler lokaler kommer i en uppdatering';
 
 // Personalen (0.1: servitör). Lön per dag; veckolön = 7 dagar.
 // guestsAvg 12 (speltest 2026-12-13, tools/play-test.mjs --skicklig/--kvarter --fart 1): en skicklig ensam bagare
