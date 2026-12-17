@@ -41,11 +41,14 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Nytt i 1.1: Pixel Pizza finns nu på 15 språk!
-- Spela på svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, norska, danska, finska, polska, turkiska, indonesiska och tjeckiska. Välj med jordgloben på startskärmen.
-- Spela ihop: baka med en vän i samma kök eller titta in hos andra.
-- Upp till tolv pizzor på menyn.
-- En ny gata på startskärmen med kö och uteservering, och en guide som visar de första gästerna.
+Nytt i 1.2: Trattorian öppnar!
+- En tredje lokal med fem bord, flaggor under taket och en pizzabagare att anställa.
+- Anställ en kassör som tar kartongerna till Ta med-kön.
+- Hemkörning med moped till fyra stadsdelar.
+- Specialgäster: matkritikern, födelsedagskalas och fotbollslaget på fredagar.
+- Veckans pizzatävling mot dina vänner.
+- Receptboken med alla pizzor du provat och åtta hemliga recept att hitta.
+- Inredning som syns på gatan, dagens gåva, dagliga uppdrag och en tydligare guide.
 ```
 
 **Keywords**

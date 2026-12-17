@@ -38,11 +38,14 @@ Herkes tek başına başlar. Para biriktir ve yeterince mutlu misafir kazanıp K
 
 **What's New**
 ```
-1.1'de yeni: Pixel Pizza artık 15 dil konuşuyor!
-- İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Norveççe, Danca, Fince, Lehçe, Türkçe, Endonezce veya Çekçe oyna. Dilini başlık ekranındaki dünya simgesiyle seç.
-- Birlikte oyna: bir arkadaşınla aynı mutfakta pişir ya da başkalarının mekanına göz at.
-- Menüde en fazla on iki pizza.
-- Başlık ekranında kuyruklu ve dış masalı yeni bir sokak, ilk misafirlerin için de bir rehber.
+1.2'de yeni: Trattoria açılıyor!
+- Beş masalı, tavanında bayrakları olan ve işe alınacak bir pizza ustası bulunan üçüncü bir dükkan.
+- Kutuları paket kuyruğuna götüren bir kasiyer işe al.
+- Dört semte mobiletle eve servis.
+- Özel misafirler: yemek eleştirmeni, doğum günü partileri ve cuma günleri futbol takımı.
+- Arkadaşlarınla haftalık pizza yarışması.
+- Denediğin tüm pizzaların ve bulunacak sekiz gizli tarifin olduğu tarif defteri.
+- Sokaktan görünen dekorasyon, günün hediyesi, günlük görevler ve daha net bir rehber.
 ```
 
 **Keywords**

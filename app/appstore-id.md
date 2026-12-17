@@ -38,11 +38,14 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Baru di 1.1: Pixel Pizza kini hadir dalam 15 bahasa!
-- Main dalam bahasa Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Norwegia, Denmark, Finlandia, Polandia, Turki, Indonesia, atau Ceko. Pilih bahasamu lewat bola dunia di layar judul.
-- Main bareng: panggang bersama teman di dapur yang sama, atau intip tempat pemain lain.
-- Hingga dua belas pizza di menu.
-- Jalan baru di layar judul dengan antrean dan meja luar, plus panduan untuk tamu pertamamu.
+Baru di 1.2: Trattoria dibuka!
+- Restoran ketiga dengan lima meja, bendera di langit-langit, dan pembuat piza yang bisa direkrut.
+- Rekrut kasir yang mengantar kotak ke antrean bawa pulang.
+- Antar pesanan dengan motor ke empat lingkungan.
+- Tamu istimewa: kritikus makanan, pesta ulang tahun, dan tim sepak bola setiap Jumat.
+- Lomba piza mingguan melawan teman-temanmu.
+- Buku resep berisi semua piza yang pernah kamu coba dan delapan resep rahasia untuk ditemukan.
+- Dekorasi yang terlihat dari jalan, hadiah harian, misi harian, dan panduan yang lebih jelas.
 ```
 
 **Keywords**

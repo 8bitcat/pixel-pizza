@@ -139,7 +139,9 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       const col = rank === 1 ? GOLD : r.jag ? '#fff4c0' : CHALK;
       txt(ctx, rank + '.', R, ry, col);
       txt(ctx, fit(r.namn, 60), R + 14, ry, col);
-      txt(ctx, fit(r.pizza || '', rw - 104), R + 78, ry, CHALK_DIM);
+      // andras pizzanamn är fritext (inget filter) och visas därför inte: deras pizza syns som påläggen (Apple 1.2, 1.2-inskicket)
+      if (r.jag) txt(ctx, fit(r.pizza || '', rw - 104), R + 78, ry, CHALK_DIM);
+      else (r.ing || []).filter((id) => ING[id]).slice(-5).forEach((id, j) => ctx.drawImage(ingIcon(id), R + 78 + j * 12, ry - 1));
       txt(ctx, String(r.poang), R + rw, ry, col, { align: 'right' });
     });
   }

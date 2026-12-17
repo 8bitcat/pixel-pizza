@@ -41,11 +41,14 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Nieuw in 1.1: Pixel Pizza spreekt nu 15 talen!
-- Speel in het Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Noors, Deens, Fins, Pools, Turks, Indonesisch of Tsjechisch. Kies je taal met de wereldbol op het startscherm.
-- Samen spelen: bak met een vriend in dezelfde keuken, of kijk binnen bij anderen.
-- Tot twaalf pizza's op het menu.
-- Een nieuwe straat op het startscherm met een rij en terrastafels, en een gids voor je eerste gasten.
+Nieuw in 1.2: de Trattoria gaat open!
+- Een derde zaak met vijf tafels, vlaggetjes aan het plafond en een pizzabakker om aan te nemen.
+- Neem een kassier aan die de dozen naar de afhaalrij brengt.
+- Bezorgen per brommer in vier wijken.
+- Speciale gasten: de recensent, verjaardagsfeestjes en op vrijdag het voetbalteam.
+- Een wekelijkse pizzawedstrijd tegen je vrienden.
+- Het receptenboek met alle pizza's die je hebt geprobeerd en acht geheime recepten.
+- Inrichting die je op straat ziet, een dagelijks cadeau, dagelijkse opdrachten en een duidelijkere uitleg.
 ```
 
 **Keywords**

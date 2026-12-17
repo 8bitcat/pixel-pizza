@@ -38,11 +38,14 @@ Hecho por 8bitcat.
 
 **What's New**
 ```
-Novedades de la 1.1: ¡Pixel Pizza ya habla 15 idiomas!
-- Juega en español, inglés, sueco, alemán, francés, italiano, portugués, neerlandés, noruego, danés, finés, polaco, turco, indonesio o checo. Elige el tuyo con el globo de la pantalla de inicio.
-- Jugar juntos: hornea con un amigo en la misma cocina o asómate a la de otros.
-- Hasta doce pizzas en el menú.
-- Una calle nueva en la pantalla de inicio con cola y terraza, y una guía para tus primeros clientes.
+Novedades en la 1.2: ¡abre la Trattoria!
+- Un tercer local con cinco mesas, banderitas en el techo y un pizzero para contratar.
+- Contrata un cajero que lleva las cajas a la cola para llevar.
+- Reparto en moto a cuatro barrios.
+- Clientes especiales: el crítico gastronómico, cumpleaños y el equipo de fútbol los viernes.
+- Un concurso de pizzas semanal contra tus amigos.
+- El recetario con todas las pizzas que has probado y ocho recetas secretas por descubrir.
+- Decoración que se ve en la calle, un regalo diario, misiones diarias y una guía más clara.
 ```
 
 **Keywords**

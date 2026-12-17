@@ -38,11 +38,14 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Nowość w 1.1: Pixel Pizza mówi w 15 językach!
-- Graj po angielsku, szwedzku, niemiecku, francusku, hiszpańsku, włosku, portugalsku, niderlandzku, norwesku, duńsku, fińsku, polsku, turecku, indonezyjsku lub czesku. Wybierz język globusem na ekranie tytułowym.
-- Grajcie razem: pieczcie ze znajomym w tej samej kuchni albo zajrzyjcie do innych.
-- Do dwunastu pizz w menu.
-- Nowa ulica na ekranie tytułowym z kolejką i stolikami na zewnątrz oraz samouczek dla pierwszych gości.
+Nowość w 1.2: Trattoria otwarta!
+- Trzeci lokal z pięcioma stolikami, chorągiewkami pod sufitem i pizzaiolo do zatrudnienia.
+- Zatrudnij kasjera, który zanosi pudełka do kolejki na wynos.
+- Dostawy skuterem do czterech dzielnic.
+- Wyjątkowi goście: krytyk kulinarny, przyjęcia urodzinowe i drużyna piłkarska w piątki.
+- Cotygodniowy konkurs pizzy z przyjaciółmi.
+- Książka przepisów ze wszystkimi wypróbowanymi pizzami i ośmioma tajnymi przepisami.
+- Wystrój widoczny z ulicy, codzienny prezent, codzienne zadania i czytelniejszy przewodnik.
 ```
 
 **Keywords**

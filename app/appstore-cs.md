@@ -38,11 +38,14 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Novinka v 1.1: Pixel Pizza mluví 15 jazyky!
-- Hraj anglicky, švédsky, německy, francouzsky, španělsky, italsky, portugalsky, nizozemsky, norsky, dánsky, finsky, polsky, turecky, indonésky nebo česky. Jazyk vybereš glóbem na úvodní obrazovce.
-- Hrajte spolu: peč s kamarádem ve stejné kuchyni, nebo nahlédni k ostatním.
-- Až dvanáct pizz v menu.
-- Nová ulice na úvodní obrazovce s frontou a stolky venku a návod pro tvé první hosty.
+Novinky ve verzi 1.2: otevírá se Trattoria!
+- Třetí podnik s pěti stoly, vlaječkami pod stropem a pizzařem, kterého můžeš najmout.
+- Najmi pokladní, která nosí krabice do fronty s sebou.
+- Rozvoz na mopedu do čtyř čtvrtí.
+- Zvláštní hosté: restaurační kritik, narozeninové oslavy a v pátek fotbalový tým.
+- Týdenní soutěž o nejlepší pizzu proti přátelům.
+- Kuchařka se všemi pizzami, které jsi vyzkoušel, a osmi tajnými recepty.
+- Vybavení vidět z ulice, denní dárek, denní úkoly a jasnější průvodce.
 ```
 
 **Keywords**

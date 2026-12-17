@@ -38,11 +38,14 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Uutta versiossa 1.1: Pixel Pizza puhuu nyt 15 kieltä!
-- Pelaa englanniksi, ruotsiksi, saksaksi, ranskaksi, espanjaksi, italiaksi, portugaliksi, hollanniksi, norjaksi, tanskaksi, suomeksi, puolaksi, turkiksi, indonesiaksi tai tšekiksi. Valitse kieli aloitusruudun maapallosta.
-- Pelaa yhdessä: leivo kaverin kanssa samassa keittiössä tai kurkista muiden luo.
-- Menuun mahtuu nyt jopa kaksitoista pizzaa.
-- Uusi katu aloitusruudulla, jossa on jono ja terassipöydät, sekä opas ensimmäisille asiakkaille.
+Uutta versiossa 1.2: Trattoria avautuu!
+- Kolmas ravintola, jossa on viisi pöytää, liput katossa ja pizzaleipuri palkattavana.
+- Palkkaa kassa, joka vie laatikot mukaan-jonoon.
+- Kotiinkuljetus mopolla neljään kaupunginosaan.
+- Erikoisvieraat: ruokakriitikko, syntymäpäiväjuhlat ja jalkapallojoukkue perjantaisin.
+- Viikoittainen pizzakilpailu ystäviä vastaan.
+- Reseptikirja, jossa ovat kaikki kokeilemasi pizzat ja kahdeksan salaista reseptiä.
+- Kadulle näkyvä sisustus, päivän lahja, päivittäiset tehtävät ja selkeämpi opas.
 ```
 
 **Keywords**

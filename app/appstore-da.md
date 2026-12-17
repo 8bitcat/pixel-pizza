@@ -38,11 +38,14 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Nyt i 1.1: Pixel Pizza taler nu 15 sprog!
-- Spil på engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, norsk, dansk, finsk, polsk, tyrkisk, indonesisk eller tjekkisk. Vælg dit med globussen på startskærmen.
-- Spil sammen: bag med en ven i samme køkken, eller kig ind hos andre.
-- Op til tolv pizzaer på menuen.
-- En ny gade på startskærmen med kø og udeservering, og en guide til dine første gæster.
+Nyt i 1.2: Trattoriaen åbner!
+- Et tredje sted med fem borde, flag under loftet og en pizzabager at ansætte.
+- Ansæt en kasserer, der tager æskerne til Take away-køen.
+- Udbringning på knallert til fire bydele.
+- Særlige gæster: madanmelderen, fødselsdagsfester og fodboldholdet om fredagen.
+- Ugens pizzakonkurrence mod dine venner.
+- Opskriftsbogen med alle de pizzaer, du har prøvet, og otte hemmelige opskrifter at finde.
+- Indretning, der kan ses på gaden, dagens gave, daglige opgaver og en tydeligere guide.
 ```
 
 **Keywords**
