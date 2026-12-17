@@ -106,5 +106,10 @@
  "Ändra": "Upravit",
  "Ta bort": "Odebrat",
  "Säker?": "Opravdu?",
- "Menyn är full: byt ut en pizza med Ändra": "Menu je plné: vyměň přes Upravit"
+ "Menyn är full: byt ut en pizza med Ändra": "Menu je plné: vyměň přes Upravit",
+ "Du har {0}": "Máš {0}",
+ "Mer än halva vägen till {0}": "Víc než půl cesty k: {0}",
+ "Lika mycket som {0} dagars vinst": "Tolik jako {0} dní zisku",
+ "Bara en gång": "Jen jednou",
+ "Populärast": "Oblíbené"
 }

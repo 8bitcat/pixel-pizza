@@ -394,5 +394,10 @@ export default {
     "Ta bort": "Retirer",
     "Säker?": "Sûr ?",
     "Menyn är full: byt ut en pizza med Ändra": "Menu plein : change avec Modifier",
+    "Du har {0}": "Tu as {0}",
+    "Mer än halva vägen till {0}": "Plus de la moitié vers {0}",
+    "Lika mycket som {0} dagars vinst": "Autant que {0} jours de bénéfice",
+    "Bara en gång": "Une seule fois",
+    "Populärast": "Populaire",
   },
 };

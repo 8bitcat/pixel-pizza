@@ -9,6 +9,8 @@ import { GOURMET_TOPS } from './data.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { play } from './sound.js';
 import { t, kr } from './i18n.js';
+import { textW } from './core/floor-pix.js';
+import { STAGES } from './data.js';
 
 // små pixelbilder per köp (ritas en gång)
 function mapIcon(key, rows, pal) {
@@ -50,6 +52,14 @@ function drawIcon(ctx, k, cx, cy) {
 }
 
 export function makeButik(G) {
+  // vad startpaketets 1 500 kr betyder i spelet: i Hålet i väggen vägen till nästa lokal, sedan dagar av vinst
+  function starterWorth() {
+    const s = G.save, cash = PRODUCTS.starter.cash, nx = STAGES.find((q) => q.n === (s?.stage || 1) + 1);
+    if (nx?.cost && cash * 2 > nx.cost) return t('Mer än halva vägen till {0}', t(nx.name));
+    const win = (s?.history || []).slice(-5).map((r) => r.profit).filter((v) => v > 0);
+    const avg = win.length ? win.reduce((a, b) => a + b, 0) / win.length : 200;
+    return t('Lika mycket som {0} dagars vinst', Math.max(2, Math.round(cash / avg)));
+  }
   let open = false, busy = false, flash = '', flashT = 0, from = '';
   const say = (m) => { flash = m; flashT = 3; };
   const B = {
@@ -64,21 +74,50 @@ export function makeButik(G) {
       const x = 12, y = 9, w = 360, h = 198;
       ctx.drawImage(chalkboard(w, h), x, y);
       txt(ctx, t('Butiken'), x + 10, y + 9, GOLD, { font: BIG });
-      txt(ctx, fit(t('Köp i appen. Allt går också att spela sig till.'), w - 96), x + 62, y + 10, CHALK_DIM);
-      btn(ctx, 'shop:close', x + w - 22, y + 6, 14, 13, '', { style: 'paper', icon: ICONS.cross });
-      ORDER.forEach((k, i) => {
-        const p = PRODUCTS[k], cx = x + 10 + (i % 3) * 115, cy = y + 28 + ((i / 3) | 0) * 74, cw = 109, ch = 68;
+      // kassan syns överst (0.5.6, rapporten u7) och ✕ är 26 spelpixlar (43 punkter)
+      const cashW = G.save ? txt(ctx, t('Du har {0}', kr(G.save.cash)), x + w - 36, y + 10, GOLD, { align: 'right' }) : 0;
+      txt(ctx, fit(t('Köp i appen. Allt går också att spela sig till.'), w - 110 - cashW), x + 62, y + 10, CHALK_DIM);
+      btn(ctx, 'shop:close', x + w - 30, y + 4, 26, 22, '', { style: 'paper', icon: ICONS.cross });
+      const price = (k, bx, by, bw, bh) => {
+        const p = PRODUCTS[k], have = p.once && owns(k);
+        if (have) btn(ctx, 'shop:owned', bx, by, bw, bh, t('Köpt'), { style: 'paper', font: SMALL, icon: ICONS.check, disabled: true });
+        else if (!canBuy()) btn(ctx, 'shop:web', bx, by, bw, bh, t('Finns i appen'), { style: 'paper', font: SMALL, disabled: true });
+        else btn(ctx, 'shop:buy:' + k, bx, by, bw, bh, busy ? '...' : priceText(k), { style: 'tomato', font: BIG, data: k, disabled: busy });
+      };
+      // startpaketet först, på en egen rad, med vad pengarna räcker till
+      const rest = ORDER.filter((k) => k !== 'starter' || owns('starter'));
+      let ry = y + 28;
+      if (!owns('starter')) {
+        const p = PRODUCTS.starter, cx = x + 10, cw = w - 20, ch = 50;
+        card(ctx, cx, ry, cw, ch, { tape: true, line: false, tint: 0xfbf0d8 });
+        drawIcon(ctx, 'starter', cx + 30, ry + 25);
+        txt(ctx, t(p.name), cx + 62, ry + 6, '#9e1b22', { font: BIG });
+        txt(ctx, fit(t(p.desc), cw - 160), cx + 62, ry + 17, INK);
+        txt(ctx, fit(starterWorth(), cw - 160), cx + 62, ry + 27, '#1d5a2c');
+        txt(ctx, fit(t('Bara en gång'), cw - 160), cx + 62, ry + 37, '#6a6050');
+        price('starter', cx + cw - 92, ry + 14, 84, 24);
+        ry += ch + 6;
+      }
+      // resten i en rad (eller två rader om startpaketet redan är köpt)
+      const perRow = rest.length > 5 ? 3 : 5, gap = 4, cw = Math.floor((w - 20 - gap * (perRow - 1)) / perRow);
+      const rows = Math.ceil(rest.length / perRow), ch = Math.floor((y + h - 26 - ry) / rows) - 4;
+      rest.forEach((k, i) => {
+        const p = PRODUCTS[k], cx = x + 10 + (i % perRow) * (cw + gap), cy = ry + ((i / perRow) | 0) * (ch + 4);
         card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' || k === 'starter' ? 0xfbf0d8 : 0xfbf6ea });
-        drawIcon(ctx, k, cx + (cw >> 1), cy + 13);
-        txt(ctx, fit(t(p.name), cw - 8), cx + (cw >> 1), cy + 25, '#9e1b22', { font: BIG, align: 'center' });
-        wrap(t(p.desc), cw - 10).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 35 + j * 7, INK, { align: 'center' }));
-        const have = p.once && owns(k);
-        if (have) btn(ctx, 'shop:owned', cx + 6, cy + 50, cw - 12, 14, t('Köpt'), { style: 'paper', font: SMALL, icon: ICONS.check, disabled: true });
-        else if (!canBuy()) btn(ctx, 'shop:web', cx + 6, cy + 50, cw - 12, 14, t('Finns i appen'), { style: 'paper', font: SMALL, disabled: true });
-        else btn(ctx, 'shop:buy:' + k, cx + 6, cy + 50, cw - 12, 14, busy ? '...' : priceText(k), { style: 'tomato', font: BIG, data: k, disabled: busy });
+        drawIcon(ctx, k, cx + (cw >> 1), cy + 12);
+        const nm = wrap(t(p.name), cw - 6).slice(0, 2);
+        nm.forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 23 + j * 7, '#9e1b22', { align: 'center' }));
+        const dy = cy + 25 + nm.length * 7, room = Math.max(1, Math.floor((cy + ch - 22 - dy) / 7));
+        wrap(t(p.desc), cw - 6).slice(0, room).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), dy + j * 7, INK, { align: 'center' }));
+        if (k === 'kassa2') {   // «Populärast»
+          const l = t('Populärast'), lw = Math.min(cw - 4, textW(SMALL, l) + 6);
+          ctx.fillStyle = '#e8b230'; ctx.fillRect(cx + cw - lw - 1, cy - 3, lw, 9);
+          ctx.fillStyle = '#8a6010'; ctx.fillRect(cx + cw - lw - 1, cy + 5, lw, 1);
+          txt(ctx, fit(l, lw - 4), cx + cw - 1 - (lw >> 1), cy - 1, INK, { align: 'center' });
+        }
+        price(k, cx + 4, cy + ch - 20, cw - 8, 17);
       });
       btn(ctx, 'shop:restore', x + 10, y + h - 21, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });
-      if (G.save) txt(ctx, t('Kassa {0}', kr(G.save.cash)), x + w - 12, y + h - 16, CHALK, { align: 'right' });
       if (flash && flashT > 0) {
         ctx.fillStyle = INK; ctx.fillRect(x + 116, y + h - 21, 150, 14);
         txt(ctx, fit(flash, 144), x + 191, y + h - 16, GOLD, { align: 'center' });

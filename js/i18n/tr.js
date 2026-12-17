@@ -394,5 +394,10 @@ export default {
     "Ta bort": "Kaldır",
     "Säker?": "Emin misin?",
     "Menyn är full: byt ut en pizza med Ändra": "Menü dolu: Düzenle ile değiştir",
+    "Du har {0}": "Kasanda {0}",
+    "Mer än halva vägen till {0}": "{0} yolunun yarısından fazlası",
+    "Lika mycket som {0} dagars vinst": "{0} günlük kâr kadar",
+    "Bara en gång": "Yalnızca bir kez",
+    "Populärast": "En popüler",
   },
 };

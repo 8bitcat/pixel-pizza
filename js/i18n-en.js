@@ -368,4 +368,10 @@ export const EN = {
   'Ta bort': 'Remove',
   'Säker?': 'Sure?',
   'Menyn är full: byt ut en pizza med Ändra': 'Menu full: swap a pizza with Edit',
+  // Butiken: startpaketet först (0.5.6)
+  'Du har {0}': 'You have {0}',
+  'Mer än halva vägen till {0}': 'More than halfway to the {0}',
+  'Lika mycket som {0} dagars vinst': 'As much as {0} days of profit',
+  'Bara en gång': 'One time only',
+  'Populärast': 'Most popular',
 };

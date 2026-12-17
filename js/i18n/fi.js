@@ -394,5 +394,10 @@ export default {
     "Ta bort": "Poista",
     "Säker?": "Varmasti?",
     "Menyn är full: byt ut en pizza med Ändra": "Menu täynnä: vaihda Muokkaa",
+    "Du har {0}": "Sinulla {0}",
+    "Mer än halva vägen till {0}": "Yli puolet matkasta: {0}",
+    "Lika mycket som {0} dagars vinst": "Yhtä paljon kuin {0} päivän voitto",
+    "Bara en gång": "Vain kerran",
+    "Populärast": "Suosituin",
   },
 };
