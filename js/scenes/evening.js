@@ -10,7 +10,9 @@ import { owns } from '../kop.js';
 import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
-import { waiterLook, nameOf } from './day.js';
+import { waiterLook, nameOf, BAKER_LOOK } from './day.js';
+import { makeStreet } from './gata.js';
+import { paintRoom, paintBench, paintDecor, paintTable, paintChair, TABLES_ALL } from '../room.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { questText } from '../daily.js';
@@ -344,6 +346,63 @@ export function makeEvening(G, opts = {}) {
       txt(ctx, s2, x + (w >> 1), yc + 39, GOLD, { align: 'center' });
     }
   }
+  // a3 (0.6.2): lokalbytet visas – byggställning på gatan, ett svep och sedan det nya köket, innan grattiskortet
+  const BUILD = 2.8, SWEEP = 0.7, SHOW = 3;
+  let street = null, newRoom = null;
+  function drawScaffold(ctx, p) {
+    const x0 = 146, x1 = 240, y0 = 30, y1 = 130, n = 7;
+    if (p > 0.25) {   // byggnätet
+      ctx.fillStyle = 'rgba(52,120,70,0.42)'; ctx.fillRect(x0, y0, Math.round((x1 - x0) * Math.min(1, (p - 0.25) / 0.6)), y1 - y0);
+      ctx.fillStyle = 'rgba(30,80,44,0.35)';
+      for (let y = y0; y < y1; y += 4) ctx.fillRect(x0, y, Math.round((x1 - x0) * Math.min(1, (p - 0.25) / 0.6)), 1);
+    }
+    for (let i = 0; i < n; i++) {
+      if (i / (n - 1) > p * 1.4) break;
+      const x = x0 + i * 15;
+      ctx.fillStyle = '#4a4e56'; ctx.fillRect(x - 1, y0, 4, y1 - y0);
+      ctx.fillStyle = '#9aa0aa'; ctx.fillRect(x, y0, 2, y1 - y0);
+    }
+    const shown = Math.min(x1 - x0, Math.round((x1 - x0) * p * 1.4));
+    for (const y of [58, 88, 118]) { ctx.fillStyle = '#5a3a18'; ctx.fillRect(x0 - 2, y, shown + 4, 4); ctx.fillStyle = '#a8743a'; ctx.fillRect(x0 - 2, y, shown + 4, 2); }
+    // damm och gnistor där det byggs
+    for (let i = 0; i < 6; i++) {
+      const ph = (tm * 1.7 + i * 0.37) % 1, bx = x0 + 8 + ((i * 37 + Math.floor(tm * 3) * 13) % (shown || 1)), by = [58, 88, 118][i % 3];
+      ctx.fillStyle = i % 2 ? `rgba(220,210,190,${(0.7 * (1 - ph)).toFixed(2)})` : `rgba(255,210,80,${(1 - ph).toFixed(2)})`;
+      ctx.fillRect(bx + Math.round(ph * (i % 2 ? 6 : -4)), by - Math.round(ph * 10), i % 2 ? 3 : 1, i % 2 ? 2 : 1);
+    }
+    if (p > 0.5) { ctx.fillStyle = '#17151a'; ctx.fillRect(x0 + 20, 96, 54, 14); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x0 + 21, 97, 52, 12); txt(ctx, fit(t('Ombyggnad'), 48), x0 + 47, 100, INK, { align: 'center' }); }
+  }
+  function drawBuild(ctx) {
+    const b = overlay, tt = b.t;
+    street ||= makeStreet(BAKER_LOOK);
+    newRoom ||= { bg: paintRoom(s.stage, s.menu), bench: paintBench(s.stage), decor: paintDecor(s.stage), table: paintTable(s.stage), chair: paintChair(s.stage), n: stageOf(s).tables };
+    const room = () => { ctx.drawImage(newRoom.bg, 0, 0); for (const tb of TABLES_ALL.slice(0, newRoom.n)) { ctx.drawImage(newRoom.chair, tb.sx - 8, tb.sy - 24); ctx.drawImage(newRoom.table, tb.x, tb.y - newRoom.table.height); } ctx.drawImage(newRoom.bench, 0, 0); ctx.drawImage(newRoom.decor.sign, newRoom.decor.signAt[0], newRoom.decor.signAt[1]); };
+    ui.add('bygge', 0, 0, 384, 216);   // tryck = hoppa till nästa steg
+    if (tt < BUILD + SWEEP) {
+      street.draw(ctx);
+      drawScaffold(ctx, Math.min(1, tt / (BUILD * 0.8)));
+      if (tt >= BUILD) {   // svepet: det nya köket glider in från vänster bakom en ljus kant
+        const sx = Math.round(384 * (tt - BUILD) / SWEEP);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, sx, 216); ctx.clip(); room(); ctx.restore();
+        ctx.fillStyle = '#fff8ec'; ctx.fillRect(sx - 3, 0, 3, 216); ctx.fillStyle = '#ffd23f'; ctx.fillRect(sx, 0, 2, 216);
+      }
+      const l = t('Bygger om till {0}', t(b.name)), w = tw(l) + 16, x = 192 - (w >> 1);
+      ctx.fillStyle = 'rgba(23,21,26,.9)'; ctx.fillRect(x, 4, w, 20);
+      txt(ctx, l, 192, 7, GOLD, { align: 'center' });
+      meter(ctx, x + 8, 16, w - 16, 3, Math.min(1, tt / BUILD));
+    } else {
+      room();
+      const k = Math.min(1, (tt - BUILD - SWEEP) / 0.35), w = 220, h = 36, x = 192 - (w >> 1), y = 26 - Math.round((1 - k) * 40);
+      ctx.drawImage(chalkboard(w, h), x, y);
+      txt(ctx, t('Ny lokal!'), 192, y + 6, '#8ee03c', { align: 'center' });
+      txt(ctx, t(b.name), 192, y + 17, GOLD, { font: BIG, align: 'center', shadow: '#3a2a10' });
+      for (let i = 0; i < 30; i++) {   // konfetti över hela köket
+        const a = tm * 2 + i, cx = (i * 53) % 384, cy = ((i * 37 + (tt - BUILD) * 45) % 230) - 10;
+        ctx.fillStyle = ['#c9323a', '#ffd23f', '#45b964', '#fff8ec'][i % 4]; ctx.fillRect(Math.round(cx + Math.sin(a) * 4), Math.round(cy), 2, 2);
+      }
+      if (tt > BUILD + SWEEP + 0.8) txt(ctx, t('Tryck för att fortsätta'), 192, y + h + 4, '#fff4c0', { align: 'center', shadow: '#17151a' });
+    }
+  }
   function drawUpgradeOverlay(ctx) {
     dim(ctx, 0.65);
     const x = 62, y = 40, w = 260, h = 140;
@@ -363,7 +422,16 @@ export function makeEvening(G, opts = {}) {
 
   return {
     name: 'evening',
-    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; },
+    update(dt) {
+      tm += dt; if (flashT > 0) flashT -= dt;
+      if (overlay?.kind === 'bygge') {
+        const was = overlay.t; overlay.t += dt; street?.update(Math.min(dt, 0.1));
+        if (overlay.t < BUILD && Math.floor(overlay.t * 3.2) !== Math.floor(was * 3.2)) play(Math.random() < 0.5 ? 'tap' : 'chalk');   // hammarslag
+        if (was < BUILD && overlay.t >= BUILD) play('slide');
+        if (was < BUILD + SWEEP && overlay.t >= BUILD + SWEEP) play('fanfare');
+        if (overlay.t > BUILD + SWEEP + SHOW + 2) overlay = { kind: 'upgrade', name: overlay.name };
+      }
+    },
     draw(ctx) {
       ctx.drawImage(brickWall(384, 216), 0, 0);
       ctx.drawImage(chalkboard(380, 194), 2, 20);
@@ -381,11 +449,17 @@ export function makeEvening(G, opts = {}) {
       drawVHint(ctx);
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 178, w, 11); txt(ctx, flash, 236, 181, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
+      else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
-      drawHud(ctx, s);
+      if (overlay?.kind !== 'bygge') drawHud(ctx, s);
     },
     click(r) {
       const id = r.id;
+      if (overlay?.kind === 'bygge') {
+        // tryck: hoppa förbi bygget, sedan förbi visningen av köket
+        if (overlay.t < BUILD) overlay.t = BUILD; else if (overlay.t >= BUILD + SWEEP + 0.5) overlay = { kind: 'upgrade', name: overlay.name };
+        return;
+      }
       if (overlay) {
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
         else if (id.startsWith('hireapp:')) {
@@ -407,11 +481,11 @@ export function makeEvening(G, opts = {}) {
         if (!s.verkstadSeen) { const g = vHint(); s.verkstadSeen = true; G.persist(); G.st8?.(g ? 'verkstad_guide' : 'verkstad_forsta'); }
         play('click'); G.goto('designer', { slot: id.startsWith('edit:') ? r.data : s.menu.length });
       }
-      else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name }; G.st8?.('lokal_' + s.stage); } }
+      else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('click'); overlay = { kind: 'bygge', t: 0, name: nx.name }; G.st8?.('lokal_' + s.stage); } }
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { setTab(v) { tab = v; }, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { setTab(v) { tab = v; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

@@ -425,5 +425,9 @@ export default {
     "Minst 4 stjärnor på en dag": "Co najmniej 4 gwiazdki w dzień",
     "Tjäna {0} på en dag": "Zarób {0} w dzień",
     "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Prezent dnia i trzy nowe zadania czekają. Dzień {0}!",
+    "Ombyggnad": "Remont",
+    "Bygger om till {0}": "Przebudowa na {0}",
+    "Ny lokal!": "Nowy lokal!",
+    "Tryck för att fortsätta": "Dotknij, aby kontynuować",
   },
 };

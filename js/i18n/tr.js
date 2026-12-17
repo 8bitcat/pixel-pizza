@@ -425,5 +425,9 @@ export default {
     "Minst 4 stjärnor på en dag": "Bir günde en az 4 yıldız",
     "Tjäna {0} på en dag": "Bir günde {0} kazan",
     "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Günün hediyesi ve üç yeni görev seni bekliyor. Gün {0}!",
+    "Ombyggnad": "Tadilat",
+    "Bygger om till {0}": "{0} olarak yenileniyor",
+    "Ny lokal!": "Yeni mekan!",
+    "Tryck för att fortsätta": "Devam etmek için dokun",
   },
 };

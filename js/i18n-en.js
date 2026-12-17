@@ -406,4 +406,9 @@ export const EN = {
   'Minst 4 stjärnor på en dag': 'At least 4 stars in a day',
   'Tjäna {0} på en dag': 'Earn {0} in a day',
   'Dagens gåva och tre nya uppdrag väntar. Dag {0}!': 'Your daily gift and three new tasks are waiting. Day {0}!',
+  // a3 lokalbytet (0.6.2)
+  'Ombyggnad': 'Rebuild',
+  'Bygger om till {0}': 'Rebuilding into {0}',
+  'Ny lokal!': 'New place!',
+  'Tryck för att fortsätta': 'Tap to continue',
 };

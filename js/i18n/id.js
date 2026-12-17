@@ -425,5 +425,9 @@ export default {
     "Minst 4 stjärnor på en dag": "Minimal 4 bintang sehari",
     "Tjäna {0} på en dag": "Hasilkan {0} sehari",
     "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Hadiah harian dan tiga misi baru menunggu. Hari {0}!",
+    "Ombyggnad": "Renovasi",
+    "Bygger om till {0}": "Renovasi jadi {0}",
+    "Ny lokal!": "Tempat baru!",
+    "Tryck för att fortsätta": "Ketuk untuk lanjut",
   },
 };

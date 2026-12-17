@@ -425,5 +425,9 @@ export default {
     "Minst 4 stjärnor på en dag": "Aspoň 4 hvězdy za den",
     "Tjäna {0} på en dag": "Vydělej {0} za den",
     "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Denní dárek a tři nové úkoly čekají. Den {0}!",
+    "Ombyggnad": "Přestavba",
+    "Bygger om till {0}": "Přestavba na {0}",
+    "Ny lokal!": "Nový podnik!",
+    "Tryck för att fortsätta": "Klepni pro pokračování",
   },
 };

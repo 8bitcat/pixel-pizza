@@ -137,5 +137,9 @@
  "En dag utan att någon går hem": "Ein Tag, an dem niemand geht",
  "Minst 4 stjärnor på en dag": "Mindestens 4 Sterne an einem Tag",
  "Tjäna {0} på en dag": "Verdiene {0} an einem Tag",
- "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Dein Tagesgeschenk und drei neue Aufgaben warten. Tag {0}!"
+ "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Dein Tagesgeschenk und drei neue Aufgaben warten. Tag {0}!",
+ "Ombyggnad": "Umbau",
+ "Bygger om till {0}": "Umbau zur {0}",
+ "Ny lokal!": "Neues Lokal!",
+ "Tryck för att fortsätta": "Tippen zum Weitermachen"
 }
