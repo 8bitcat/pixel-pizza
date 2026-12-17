@@ -1,6 +1,6 @@
 {
-  "version": "0.7.6",
-  "title": "Receptboken",
-  "zip": "app-paket/pixelpizza-0.7.6.zip",
-  "sha256": "893759b58f8625160a6ef827b6399a00243d0da45da8387931af4edb72f13941"
+  "version": "0.7.7",
+  "title": "Vännernas pizzor som pålägg",
+  "zip": "app-paket/pixelpizza-0.7.7.zip",
+  "sha256": "fc3d08e61ebe7bc2407de80cce9572aadb203cc04bb8b6896fd58430fa930995"
 }
