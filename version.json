@@ -1,6 +1,6 @@
 {
-  "version": "0.7.2",
-  "title": "Specialgäster",
-  "zip": "app-paket/pixelpizza-0.7.2.zip",
-  "sha256": "4237d547575e4c004b15be6241d1551a504a3519cfb49b3682ff1310c911450b"
+  "version": "0.7.3",
+  "title": "Veckans pizzatävling",
+  "zip": "app-paket/pixelpizza-0.7.3.zip",
+  "sha256": "75078b7648f0bb5e444efbfce3954c5fab2c2ae464244181a3463e0509dfeef6"
 }
