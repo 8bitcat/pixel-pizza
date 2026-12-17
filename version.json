@@ -1,6 +1,6 @@
 {
-  "version": "0.5.8",
-  "title": "Mynten flyger till kassan",
-  "zip": "app-paket/pixelpizza-0.5.8.zip",
-  "sha256": "6413c6cd0a065bda39bfdecf34bb6946f77632633813a6fc2018e351cb9a5887"
+  "version": "0.5.9",
+  "title": "Tydligt slut på guiden",
+  "zip": "app-paket/pixelpizza-0.5.9.zip",
+  "sha256": "03c477a735552a51d0b4841f7e0d9f7d5eae2fe624a3c6767d4be8741d076610"
 }
