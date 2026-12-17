@@ -1,46 +1,42 @@
-# HANDOVER – Pixel Pizza 1.1 (15 språk), pausad 2026-12-15 ~22:30 (tornet: flytt till C:)
+# HANDOVER – Pixel Pizza, rapportvalen (38 st) från kontrolltornet-74, pausad 2026-12-17
 
-Uppdraget: Kontrolltornet «Bygg om och skicka in», grundregel 0 (15 språk), hela vägen till TestFlight och inskick
-(AFTER_APPROVAL, köpen i samma inskick). Läs BESLUT.md (rader 2026-12-15).
+Uppdraget: bygga Carls 38 val ur apprapporten (https://kingensdator.taildec823.ts.net/rapport/pizzeria/) i ordning,
+committa per del, släppa (självuppdatering eller bygge + inskick), en rad i BESLUT.md och klart-notis per del.
+Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport pizzeria --klar <ids> --nu <id> --hoppa p7`
+→ nu **37/38 klara** (allt utom p1 del 2; p7 hoppas över, Carl: «inte nu»).
 
-## Klart
-- Språkmotorn (15 språk, js/i18n/<id>.js), språktavlan bakom jordgloben på startskärmen, tjeckiska tecken i typsnittet.
-  Commit dc5df6b. Prov: `node tools/i18n-sprak.mjs` → SPRÅKEN GODKÄNDA, `node tools/sprak-skarm.mjs` → ALLA SPRÅK OK,
-  `node tools/play-test.mjs` → SPELTEST GODKÄNT.
-- Självuppdatering 0.4.0 (689acac, tagg v0.4.0) – kom ut först 16 dec tillsammans med 0.4.1.
-- ASC: version 1.1 skapad (PREPARE_FOR_SUBMISSION). `asc-app.mjs info` och `version` körda: namn, undertitel,
-  beskrivning, nyckelord, promo och Nytt i 1.1 på alla 15 språk. app/package.json appVersion = 1.1.
-- asc-app.mjs väntar nu vid 429 (som asc-iap.mjs).
+## Läget nu
+- Spelet (självuppdatering, GitHub Pages): **0.8.2** ute. Senaste: 0.8.0 p4 «Saknas pengar?», 0.8.1 p5 Guldugnen,
+  0.8.2 p6 Säsongspizzor. Allt pushat till 8bitcat/pixel-pizza (main), inget ocommittat.
+- App Store: 1.1 READY_FOR_SALE. **1.2 bygge 6 (spel 0.7.7) WAITING_FOR_REVIEW** (reviewSubmission e751a17f…,
+  AFTER_APPROVAL). TestFlight: bygge 6 IN_BETA_TESTING, Carl INSTALLED.
+- Köp i granskning, inskickade för sig (appen är redan ute): **guldugn $2.99** och **vinter $1.99**, båda
+  WAITING_FOR_REVIEW. Spelet visar dem först när StoreKit svarar med produkten (`ny: true` i js/kop.js, `finns()` i js/shop.js).
 
-## Ljudfixen 16 dec (superprio)
-- Självuppdatering **0.4.1 «Ljudet spelas nu på iPhone»** släppt och pushad (074f03c, taggarna v0.4.0 och v0.4.1 på GitHub).
-  Obs: 0.4.0 var inte pushad förut (403, git stod på kontot carlpalsson). Pusha med 8bitcat-token:
-  `git -c credential.helper= push https://x-access-token:$(gh auth token -u 8bitcat)@github.com/8bitcat/pixel-pizza.git main`.
-- Prov: `node tools/ljud-test.mjs --status0` låtsas vara Capacitors filserver (status 0).
-- Kvar: lyssna på telefonen (musik + effekter) efter två starter av appen. 1.1-bygget nedan får rättningen automatiskt.
+## Väntar på Apple – gör detta när du väcks
+1. **När 1.2 är READY_FOR_SALE (p1 del 2, PPO-testet «Köket först»):**
+   - `node app/tools/asc-ppo.mjs skapa` – test med två varianter (A ny första bild, B samma + ikonen AppIcon-Bagare),
+     en-US + sv, 66 % trafik (en tredjedel var). Bilder: app/store/ppo/<sv|en>/{iphone69,iphone65,ipad}-1.png.
+   - `node app/tools/asc-ppo.mjs skicka` (eget reviewSubmission). När godkänt: `node app/tools/asc-ppo.mjs starta`.
+   - Sedan BESLUT-rad «p1 del 2», klart-notis (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pizzeria Tycoon: Pixel Pizza' --typ annat --text "…"`)
+     och framsteg med `--klar …,p6,p1` (alla 37 + p1).
+   - Verktyget är otestat mot ett riktigt test (bara `lista` körd). Fel som 409/422: läs svaret, rätta och kör igen.
+2. **Om 1.2 avvisas:** läs avvisningen, rätta, nytt bygge (byggkön, `ios-linux/bygg.sh pixelpizza <ver>`), TestFlight
+   (`node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelpizza`) och skicka in igen (`asc-app.mjs skicka`).
+3. **Om guldugn/vinter avvisas:** läs anledningen (`node app/tools/asc-iap.mjs versioner`/`lista`), rätta, skicka
+   med `node app/tools/asc-iap.mjs skicka guldugn|vinter`. Godkända köp syns i spelet utan släpp.
 
-## Ljudvalen 16 dec (Carl, ljudsidan)
-- Självuppdatering **0.4.2 «Nya ljud»** släppt och pushad (2bb89fe, v0.4.2): musiken borta, restaurangsorl (restaurang-1/2,
-  Carl OK) bara i Kvarterspizzerian, växer med gästerna, ~12 dB under effekterna. Sorlknapp under ljudknappen.
-- Väntar på Carls OK: pizzeria-1/2 som lugn slinga i Hålet i väggen (CALM i js/sound.js). Se BESLUT.md.
-- Prov: `node tools/ljud-test.mjs` (+ `--status0`) kontrollerar sorlet, nivåtaket och knappen.
+## Byggkön / grafikkortet
+Inget jobb pågår och inget bakgrundsskal väntar.
 
-## 1.1 inskickad 16 dec 17:42
-- Bygge 4 VALID, TestFlight IN_BETA_TESTING och Carl INSTALLED. Inskick b91c6caa (1.1 + sex köp), AFTER_APPROVAL.
-- Självuppdateringar ute: 0.4.2 «Nya ljud», 0.4.3 «Skylten och guideknappen på alla språk».
-- Nästa: vänta på App Review (`node app/tools/asc-app.mjs inskick`). Vid avslag: läs skälet, rätta, kör `skicka` igen
-  (det avslagna inskicket skickas om). Väntar på Carls OK: pizzeria-1/2 som lugn slinga i Hålet i väggen.
+## Öppna frågor till Carl
+- Den gamla rapport-artefakten https://claude.ai/artifact/QCHveUzLe4Y1TV47cjyKVw (från före regeln «bara
+  Tailscale-länk») ligger kvar privat. Raderas bara om Carl säger ja.
 
-## (Gammalt) Inte klart – nästa steg i ordning, gjort 16 dec
-1. **Bygget.** Byggkön: job-000168 (bygg:122) är PAUSAD → `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs fortsätt job-000168`,
-   vänta på «din tur», sedan (MSYS_NO_PATHCONV=1):
-   `node kontrolltorn/app/jobb/jobb.mjs kor bygg:122 -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pizzeria/ios-linux/bygg.sh pixelpizza 1.1 > pizzeria/bygge-1.1.log 2>&1`
-   med en vakt var 5:e minut. Första försöket 21:5x dog direkt: WSL svarade «Wsl/Service/E_UNEXPECTED». Jag körde
-   `wsl --shutdown` 22:2x när inget annat körde i WSL, och då fungerade WSL igen (WSL_OK).
-2. Köpens namn på 13 nya språk: `node app/tools/asc-iap.mjs allt` (läser app/store/iap-sprak/, priserna rörs inte).
-3. Butiksbilder per språk: `node tools/storebilder.mjs <id>` för de fr es it pt nl nb da fi pl tr id cs, sedan
-   `node app/tools/asc-app.mjs bilder --sprak de-DE,fr-FR,…` (utan egna bilder visar App Store engelskans).
-4. `asc-app.mjs granskning` (noterna nämner 15 språk), inskickskoll.py + APPLE-FEL.md, `asc-app.mjs bygge`,
-   `asc-testflight.mjs --bundle io.eightbitcat.pixelpizza` (Carl ACCEPTED/INSTALLED), `asc-app.mjs skicka`.
-5. Tornet: `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pizzeria Tycoon: Pixel Pizza' --typ regler --text '…'`
-   och svar till appstore-oversikt-4e / App Store-läget.
+## Bevis
+- BESLUT.md: en rad per del (u1 … p6), senaste 0.8.0–0.8.2.
+- Prov som körts före varje släpp (alla gröna 17 dec): tools/kop-test, play-test (+ `--guldugn`, `--kvarter --guldugn`
+  13/13 och 11/11 pizzor rätt fönster), guide-test, samspel-test, offline-test, menyplats-test, ljud-test,
+  server/test-tavling, `node tools/i18n-sprak.mjs --utan-butik` → SPRÅKEN GODKÄNDA.
+- Granskningsbild för köpen: app/store/iap/granskning.jpg (tools/iap-bild.mjs).
+- Verktyg: app/tools/asc-iap.mjs (nytt: `skicka <köp>`), app/tools/asc-ppo.mjs (nytt), app/tools/asc-app.mjs.
