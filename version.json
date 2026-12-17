@@ -1,6 +1,6 @@
 {
-  "version": "0.5.13",
-  "title": "Verkstaden första kvällen",
-  "zip": "app-paket/pixelpizza-0.5.13.zip",
-  "sha256": "5c98cb946b3b4af1edac5a5c81ac5dd646647b25657b35417bcf3de48904d86d"
+  "version": "0.6.0",
+  "title": "Dagens gåva och dagliga uppdrag",
+  "zip": "app-paket/pixelpizza-0.6.0.zip",
+  "sha256": "91bf933cce7a6551f8c7d56019cef87ac369f1be55e4a146d32ae0b588481e7e"
 }
