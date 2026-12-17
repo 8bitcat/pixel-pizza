@@ -24,14 +24,14 @@ export function nextGoal(s) {
 const smile = () => ICONS.smile;
 // cash: kassan som visas (dagen räknar upp den när gästerna betalar, 0.5.0); pause: ⏸-knappen längst till höger
 // (dagen lägger själv tryckytan); bump: 0–1, kassan lyser grönt en stund efter en betalning
-export function drawHud(ctx, s, { clock = null, cash: shown = null, pause = false, pauseDown = false, bump = 0 } = {}) {
+export function drawHud(ctx, s, { clock = null, clockCol = null, cash: shown = null, pause = false, pauseDown = false, bump = 0 } = {}) {
   ctx.fillStyle = INK; ctx.fillRect(0, 0, 384, HUD_H);
   ctx.fillStyle = '#7a1a22'; ctx.fillRect(0, HUD_H - 1, 384, 1);
   // rutig kant (pizzerians duk) längst ner på remsan
   for (let x = 0; x < 384; x += 2) { ctx.fillStyle = (x >> 1) & 1 ? '#c9323a' : '#f1ebe0'; ctx.fillRect(x, HUD_H - 2, 2, 1); }
   const st = stageOf(s);
   txt(ctx, t(st.name), 4, 2, GOLD, { font: BIG, shadow: '#5a3a10' });
-  txt(ctx, t('Dag {0}', s.day) + (clock ? '  ' + clock : ''), 4, 11, CHALK);
+  txt(ctx, t('Dag {0}', s.day) + (clock ? '  ' + clock : ''), 4, 11, clockCol || CHALK);
   // mål
   const g = nextGoal(s), mx = 118;
   txt(ctx, fit(g.title, 180), mx, 2, '#f4dca0');

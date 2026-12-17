@@ -401,5 +401,7 @@ export default {
     "Populärast": "Populair",
     "Medan ugnen gräddar: börja på nästa": "Terwijl hij bakt: begin aan de volgende",
     "Vänta tills ugnen är ledig": "Wacht tot de oven vrij is",
+    "Bra jobbat!": "Goed gedaan!",
+    "Nu öppnar vi på riktigt. Klockan går!": "Nu gaan we echt open. De klok loopt!",
   },
 };

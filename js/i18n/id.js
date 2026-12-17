@@ -401,5 +401,7 @@ export default {
     "Populärast": "Terpopuler",
     "Medan ugnen gräddar: börja på nästa": "Sambil dipanggang: mulai yang berikutnya",
     "Vänta tills ugnen är ledig": "Tunggu sampai oven kosong",
+    "Bra jobbat!": "Kerja bagus!",
+    "Nu öppnar vi på riktigt. Klockan går!": "Sekarang kita buka sungguhan. Jam berjalan!",
   },
 };

@@ -401,5 +401,7 @@ export default {
     "Populärast": "Suosituin",
     "Medan ugnen gräddar: börja på nästa": "Kun uuni paistaa: aloita seuraava",
     "Vänta tills ugnen är ledig": "Odota, että uuni vapautuu",
+    "Bra jobbat!": "Hienoa!",
+    "Nu öppnar vi på riktigt. Klockan går!": "Nyt avataan tosissaan. Kello käy!",
   },
 };

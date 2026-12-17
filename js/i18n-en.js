@@ -377,4 +377,7 @@ export const EN = {
   // m6 ugnen (0.5.7)
   'Medan ugnen gräddar: börja på nästa': 'While it bakes: start the next one',
   'Vänta tills ugnen är ledig': 'Wait until the oven is free',
+  // m12 guidens slut (0.5.9)
+  'Bra jobbat!': 'Well done!',
+  'Nu öppnar vi på riktigt. Klockan går!': 'Now we open for real. The clock is running!',
 };

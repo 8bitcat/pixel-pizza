@@ -125,6 +125,7 @@ export function makeDay(G, opts = {}) {
   // av och på med knappen Guide. Menytavlan öppnar receptkortet (alla pizzorna och vad som finns på dem).
   // «Visa guiden igen» i Meny (0.5.0) sätter s.guideAgain: då kommer guiden tillbaka vilken dag det än är.
   const tutQ = (s.day === 1 || s.guideAgain) && !s.guideDone && !G.noGuide && !gast ? menu.slice(0, 3).map((m, i) => ({ wish: i, take: i === 1 })) : [];
+  let doneCard = 0;
   let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutSpawned = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
@@ -641,7 +642,8 @@ export function makeDay(G, opts = {}) {
     tut = false; tutNext = 0; s.guideDone = true; s.guideAgain = false; G.persist();
     for (const k of customers) k.tut = false;
     G.st8?.(skipped ? 'guide_hoppad' : 'guide_klar');
-    if (!skipped) { pops.add(FW >> 1, 150, t('Bra jobbat! Nu öppnar vi på riktigt'), '#8ee03c'); play('happy'); }
+    // m12 (0.5.9): ett tydligt slut – en egen ruta överst, klockan blinkar grönt och en klocka ringer in öppningen
+    if (!skipped) { doneCard = 3.4; play('happy'); play('bell', { delay: 0.5 }); }
     custIn = 2.5;
   }
   // stämmer det som ligger på pizzan med receptet (så långt den har kommit)?
@@ -874,6 +876,15 @@ export function makeDay(G, opts = {}) {
     }
   }
   // pausrutan (0.5.0): Fortsätt, receptkortet, butiken, ljud, sorl och Till start (dagen börjar om från morgonen)
+  function drawDoneCard(ctx) {
+    const a = Math.min(1, doneCard / 0.4, (3.4 - doneCard) / 0.2), w = 220, h = 38, x = (FW - w) >> 1, y = 24;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.drawImage(chalkboard(w, h), x, y);
+    const t1 = t('Bra jobbat!'), t2 = fit(t('Nu öppnar vi på riktigt. Klockan går!'), w - 12);
+    txt(ctx, t1, FW >> 1, y + 7, GOLD, { font: UBIG, align: 'center', shadow: '#3a2a10' });
+    txt(ctx, t2, FW >> 1, y + 23, '#8ee03c', { align: 'center' });
+    ctx.globalAlpha = 1;
+  }
   function drawPause(ctx) {
     dim(ctx, 0.6);
     ui.add('pausblock', 0, 0, FW, FH);
@@ -904,6 +915,7 @@ export function makeDay(G, opts = {}) {
         return;
       }
       tm += dt;
+      if (doneCard > 0) doneCard -= dt;
       if (tut) { tutT += dt; if (tutNext > 0) { tutNext -= dt; if (tutNext <= 0) spawnTut(false); } }
       if (outOfStockT > 0) outOfStockT -= dt;
       if (dayT() >= DAY_SECONDS) {
@@ -1078,9 +1090,10 @@ export function makeDay(G, opts = {}) {
         ctx.globalAlpha = 1;
       }
       const pz = canPause() || paused;
-      drawHud(ctx, s, { clock: clockText(), cash: Math.floor(shownCash), pause: pz, pauseDown: ui.pressed === 'paus', bump: cashBump });
+      drawHud(ctx, s, { clock: clockText(), clockCol: doneCard > 0 && (doneCard * 4 | 0) % 2 ? '#8ee03c' : null, cash: Math.floor(shownCash), pause: pz, pauseDown: ui.pressed === 'paus', bump: cashBump });
       if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
       drawCoins(ctx, pz ? 357 : 380);
+      if (doneCard > 0) drawDoneCard(ctx);
       for (const p of cashPops) {
         const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
         ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
@@ -1401,6 +1414,7 @@ export function makeDay(G, opts = {}) {
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
   api._debug = {
+    endGuide: () => { tut = true; endTut(false); }, doneCard: () => doneCard,
     res, stock,
     time: () => tm,
     setTime(v) { tm = v; },

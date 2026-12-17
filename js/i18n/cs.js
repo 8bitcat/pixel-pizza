@@ -401,5 +401,7 @@ export default {
     "Populärast": "Oblíbené",
     "Medan ugnen gräddar: börja på nästa": "Než se upeče: začni další",
     "Vänta tills ugnen är ledig": "Počkej, až bude pec volná",
+    "Bra jobbat!": "Výborně!",
+    "Nu öppnar vi på riktigt. Klockan går!": "Teď otevíráme naostro. Hodiny běží!",
   },
 };

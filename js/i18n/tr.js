@@ -401,5 +401,7 @@ export default {
     "Populärast": "En popüler",
     "Medan ugnen gräddar: börja på nästa": "Pişerken: sıradakine başla",
     "Vänta tills ugnen är ledig": "Fırın boşalana kadar bekle",
+    "Bra jobbat!": "Aferin!",
+    "Nu öppnar vi på riktigt. Klockan går!": "Şimdi gerçekten açıyoruz. Saat işliyor!",
   },
 };
