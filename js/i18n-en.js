@@ -390,4 +390,20 @@ export const EN = {
   // m20 verkstaden första kvällen (0.5.13)
   'Gör din egen pizza': 'Make your own pizza',
   'Gör din egen: tryck på {0} och byt pålägg': 'Make your own: tap {0} and change the toppings',
+  // s1 dagens gåva och uppdrag (0.6.0)
+  'Dagens gåva': 'Daily gift',
+  'Missa en dag så börjar gåvorna om': 'Miss a day and the gifts start over',
+  'Hämta {0}': 'Collect {0}',
+  'Kom tillbaka i morgon för nästa gåva': 'Come back tomorrow for the next gift',
+  'Dagens uppdrag': 'Today\'s tasks',
+  'Belöningen hamnar i kassan direkt. Nya uppdrag i morgon.': 'Rewards go straight to the till. New tasks tomorrow.',
+  'I dag': 'Today',
+  'Uppdrag klart!': 'Task done!',
+  'Servera {0} {1}': 'Serve {0} {1}',
+  '{0} nöjda gäster': '{0} happy guests',
+  'Få {0} i dricks': 'Get {0} in tips',
+  'En dag utan att någon går hem': 'A day with no one leaving',
+  'Minst 4 stjärnor på en dag': 'At least 4 stars in a day',
+  'Tjäna {0} på en dag': 'Earn {0} in a day',
+  'Dagens gåva och tre nya uppdrag väntar. Dag {0}!': 'Your daily gift and three new tasks are waiting. Day {0}!',
 };

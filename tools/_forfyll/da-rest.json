@@ -122,5 +122,20 @@
  "Inga nya gäster. Vi stänger om 20 sekunder": "Ingen nye gæster. Vi lukker om 20 sekunder",
  "Stängt: de som beställt får sin pizza": "Lukket: de der har bestilt, får deres pizza",
  "Gör din egen pizza": "Lav din egen pizza",
- "Gör din egen: tryck på {0} och byt pålägg": "Lav din egen: tryk på {0} og skift fyld"
+ "Gör din egen: tryck på {0} och byt pålägg": "Lav din egen: tryk på {0} og skift fyld",
+ "Dagens gåva": "Dagens gave",
+ "Missa en dag så börjar gåvorna om": "Spring en dag over, så starter gaverne forfra",
+ "Hämta {0}": "Hent {0}",
+ "Kom tillbaka i morgon för nästa gåva": "Kom tilbage i morgen for næste gave",
+ "Dagens uppdrag": "Dagens opgaver",
+ "Belöningen hamnar i kassan direkt. Nya uppdrag i morgon.": "Belønningen går direkte i kassen. Nye opgaver i morgen.",
+ "I dag": "I dag",
+ "Uppdrag klart!": "Opgave klaret!",
+ "Servera {0} {1}": "Servér {0} {1}",
+ "{0} nöjda gäster": "{0} glade gæster",
+ "Få {0} i dricks": "Få {0} i drikkepenge",
+ "En dag utan att någon går hem": "En dag uden at nogen går",
+ "Minst 4 stjärnor på en dag": "Mindst 4 stjerner på en dag",
+ "Tjäna {0} på en dag": "Tjen {0} på en dag",
+ "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Dagens gave og tre nye opgaver venter. Dag {0}!"
 }

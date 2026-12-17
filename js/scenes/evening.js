@@ -13,6 +13,7 @@ import { drawHud } from '../hud.js';
 import { waiterLook, nameOf } from './day.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
+import { questText } from '../daily.js';
 
 const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
 const X0 = 96, Y0 = 26;
@@ -25,6 +26,8 @@ export function makeEvening(G, opts = {}) {
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
+  // uppdrag som blev klara när dagen tog slut (0.6.0)
+  if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
   // m20 (0.5.13): de första kvällarna pekar guiden på verkstaden tills spelaren har öppnat den en gång
   const vHint = () => !s.verkstadSeen && s.day <= 4 && s.menu.length > 0 && !overlay;
   const vSlot = () => { const i = s.menu.findIndex((p) => p.name === 'Hawaii'); return i >= 0 ? i : Math.min(2, s.menu.length - 1); };

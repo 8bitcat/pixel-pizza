@@ -122,5 +122,20 @@
  "Inga nya gäster. Vi stänger om 20 sekunder": "Žádní noví hosté. Zavíráme za 20 sekund",
  "Stängt: de som beställt får sin pizza": "Zavřeno: kdo objednal, dostane pizzu",
  "Gör din egen pizza": "Udělej si vlastní pizzu",
- "Gör din egen: tryck på {0} och byt pålägg": "Udělej vlastní: klepni na {0} a vyměň přísady"
+ "Gör din egen: tryck på {0} och byt pålägg": "Udělej vlastní: klepni na {0} a vyměň přísady",
+ "Dagens gåva": "Denní dárek",
+ "Missa en dag så börjar gåvorna om": "Vynecháš den a dárky začnou znovu",
+ "Hämta {0}": "Vyzvednout {0}",
+ "Kom tillbaka i morgon för nästa gåva": "Vrať se zítra pro další dárek",
+ "Dagens uppdrag": "Dnešní úkoly",
+ "Belöningen hamnar i kassan direkt. Nya uppdrag i morgon.": "Odměna jde rovnou do kasy. Nové úkoly zítra.",
+ "I dag": "Dnes",
+ "Uppdrag klart!": "Úkol splněn!",
+ "Servera {0} {1}": "Podej {0} {1}",
+ "{0} nöjda gäster": "{0} spokojených hostů",
+ "Få {0} i dricks": "Získej {0} na spropitném",
+ "En dag utan att någon går hem": "Den, kdy nikdo neodejde",
+ "Minst 4 stjärnor på en dag": "Aspoň 4 hvězdy za den",
+ "Tjäna {0} på en dag": "Vydělej {0} za den",
+ "Dagens gåva och tre nya uppdrag väntar. Dag {0}!": "Denní dárek a tři nové úkoly čekají. Den {0}!"
 }

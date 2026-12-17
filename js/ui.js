@@ -88,6 +88,8 @@ export const ICONS = {
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
   // kugghjulet på Meny-knappen (0.5.0)
   get gear() { return mapIcon('gear', ['...a...', '.aaaaa.', '.aa.aa.', 'aa...aa', '.aa.aa.', '.aaaaa.', '...a...'], { a: 0x3a2414 }, false); },
+  // dagens gåva (0.6.0): ett rött paket med guldband
+  get gift() { return mapIcon('gift', ['.b.b.', 'aabaa', 'bbbbb', 'aabaa', 'aabaa'], { a: 0xd9433b, b: 0xffd23f }); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
 };
 // grupp-ikoner (barn, studenter, familjer, pensionärer): små figurer 7×8

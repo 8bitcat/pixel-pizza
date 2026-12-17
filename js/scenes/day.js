@@ -14,6 +14,7 @@ import {
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
 import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
+import { questServe, questDayEnd } from '../daily.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
@@ -442,6 +443,14 @@ export function makeDay(G, opts = {}) {
   }
   // Domen: rätt pizza och gyllene = nöjd gäst, full betalning (+ dricks om snabbt och rätt
   // förpackning). Rätt pizza men blek/bränd = halva priset. Fel pizza = ingen betalning.
+  function questsAfterServe(k, m, happy, tip) {
+    if (gast || s.day < 2) return;
+    for (const q of questServe(s, m.name, happy, tip)) {
+      cashIn(q.reward, k.x, popY(k) - 12);
+      pops.add(FW >> 1, 60, t('Uppdrag klart!') + ' +' + kr(q.reward), GOLD);
+      play('fanfare', { delay: 0.3 }); G.st8?.('uppdrag_' + q.id); G.persist();
+    }
+  }
   function serveTo(k, item, byWaiter) {
     const pz = item.pz, kind = kindOf(pz), g = stageOf(pz), m = menu[k.wish];
     if (kind !== k.wish) {
@@ -464,6 +473,8 @@ export function makeDay(G, opts = {}) {
     res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
     if (happy) res.happy++;
     if (!byWaiter) { if (happy) slips = 0; else slip(pz); }
+    // dagliga uppdrag (0.6.0): belöningen flyger till kassan när uppdraget blir klart
+    questsAfterServe(k, m, happy, tip);
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Grazie!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
     if (tip) { res.tips -= tip; setTimeout(() => { res.tips += tip; cashIn(tip, k.x, popY(k) + 10, true); pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); }, 250); }
@@ -849,13 +860,15 @@ export function makeDay(G, opts = {}) {
     finished = true;
     if (demo) { G.goto('flerspelare', { msg: t('Bra bakat! Dagen hos {0} är slut', demo.namn) }); return; }
     const row = endDay(s, { ...res, stock });
+    const quests = !gast && row.day >= 2 ? questDayEnd(s, row) : [];
+    for (const q of quests) G.st8?.('uppdrag_' + q.id);
     G.persist();
     // statistik: första dagen är introduktionen (intro_klar), första dagen med vinst är första vinsten (forsta_vinst)
     if (s.day === 2) { G.st8?.('intro_klar'); G.st8?.('dag_1_klar'); }
     if (row.profit > 0 && !s.wonOnce) { if (s.history.filter((r) => r.profit > 0).length === 1) G.st8?.('forsta_vinst'); s.wonOnce = true; G.persist(); }
     if (row.stars === 5 && s.fiveStarDays === 1) { G.st8?.('fem_stjarnor'); G.happy?.('5stjarnor'); }   // glatt ögonblick: första 5-stjärniga dagen
     G.dayDone?.(row);   // notiserna: dagar i rad, och lov att skicka notiser efter första dagen med vinst (js/notify.js)
-    G.goto('evening', { row });
+    G.goto('evening', { row, quests });
   }
 
   // Restaurangsorlet (Carl 16 dec: «på senare banor när det är många gäster, inte i början – första banorna lugnare»):
@@ -1471,6 +1484,7 @@ export function makeDay(G, opts = {}) {
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
   api._debug = {
+    questServe: (i, happy = true, tip = 0) => { const k = customers[0] || { x: 200, y: 140 }; questsAfterServe(k, menu[i], happy, tip); },
     setPatience(v) { for (const k of customers) if (k.state === 'sit') k.patience = v; },
     slips: () => slips, setSlips(n) { slips = n; },
     endGuide: () => { tut = true; endTut(false); }, doneCard: () => doneCard,

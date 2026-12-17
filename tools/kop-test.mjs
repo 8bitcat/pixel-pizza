@@ -126,6 +126,7 @@ try {
 
   // köpen överlever «Börja om»
   await page.evaluate(() => { window.__pp.G.save.day = 3; window.__pp.G.persist(); window.__pp.G.goto('start'); });
+  await sleep(400); if ((await regions()).some((q) => q.id === 'closedaily')) await tap('closedaily');   // dagens gåva öppnas av sig själv (0.6.0)
   await tap('meny'); await tap('new'); await tap('new');   // Börja om ligger i Meny sedan 0.5.0
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   const K2 = await kop();

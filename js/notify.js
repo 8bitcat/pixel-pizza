@@ -46,7 +46,7 @@ export function plan(save, now = Date.now()) {
   if (!save) return out;
   const ss = streak(now);
   if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Öppna pizzerian i kväll!', ss.n) });
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Ugnen är varm. Dag {0} väntar på dig!', save.day) : t('Pizzerian väntar – gästerna är hungriga!') });
+  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Dagens gåva och tre nya uppdrag väntar. Dag {0}!', save.day) : t('Pizzerian väntar – gästerna är hungriga!') });
   const rd = stageReady(save);
   if (rd && rd.cashOk && rd.happyOk) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Du har råd att bygga om till {0}!', t(rd.stage.name)) });
   out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: t('Pizzerian väntar – gästerna är hungriga!') });
