@@ -133,6 +133,17 @@ if (cmd === 'bild') {
     console.log(iap.attributes.productId, await laddaUppBild(iap.id, fil));
   }
 }
+// p5: ett nytt köp skickas in för sig (appen är redan ute, så Apple kräver ingen appversion)
+//   node app/tools/asc-iap.mjs skicka <del av produkt-id>
+if (cmd === 'skicka') {
+  const filt = process.argv[3];
+  if (!filt) throw new Error('ange köpet: node app/tools/asc-iap.mjs skicka guldugn');
+  for (const iap of (await befintliga()).filter((x) => x.attributes.productId.endsWith('.' + filt))) {
+    if (iap.attributes.state !== 'READY_TO_SUBMIT') { console.log(`${iap.attributes.productId}: ${iap.attributes.state} – skickas inte`); continue; }
+    const r = await call('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } });
+    console.log(`✓ inskickat: ${iap.attributes.productId} (${r.data.id})`);
+  }
+}
 if (cmd === 'not') {
   const text = process.argv[3];
   if (!text) throw new Error('ange texten: node app/tools/asc-iap.mjs not "…"');
