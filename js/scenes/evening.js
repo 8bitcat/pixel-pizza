@@ -31,7 +31,7 @@ export function makeEvening(G, opts = {}) {
   // a4: kvällen tonar fram ur mörkret efter stängningen och siffrorna räknas upp (bara direkt efter en dag)
   const fresh = !!opts.row, COUNT0 = 0.35, COUNT = 1.2, STAR0 = COUNT0 + COUNT + 0.15, STARDT = 0.28;
   const countF = () => { if (!fresh) return 1; const k = Math.max(0, Math.min(1, (tm - COUNT0) / COUNT)); return 1 - (1 - k) * (1 - k) * (1 - k); };
-  let starSnd = 0;
+  let starSnd = 0, rainT = 0;   // a6 (0.6.5): stjärnregn när dagen fick 5 stjärnor
   const starsShown = (n) => (fresh ? Math.max(0, Math.min(n, Math.floor((tm - STAR0) / STARDT) + 1)) : n);
   // uppdrag som blev klara när dagen tog slut (0.6.0)
   if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
@@ -430,10 +430,10 @@ export function makeEvening(G, opts = {}) {
   return {
     name: 'evening',
     update(dt) {
-      tm += dt; if (flashT > 0) flashT -= dt;
+      tm += dt; if (flashT > 0) flashT -= dt; if (rainT > 0) rainT -= dt;
       if (fresh && tab === 'dagen' && s.last?.stars) {   // en ton per stjärna som tänds
         const n = starsShown(s.last.stars);
-        if (n > starSnd) { starSnd = n; play(n === s.last.stars && n >= 4 ? 'happy' : 'coin'); }
+        if (n > starSnd) { starSnd = n; play(n === s.last.stars && n >= 4 ? 'happy' : 'coin'); if (n === 5) { rainT = 3.2; play('fanfare', { delay: 0.25 }); } }
       }
       if (overlay?.kind === 'bygge') {
         const was = overlay.t; overlay.t += dt; street?.update(Math.min(dt, 0.1));
@@ -462,6 +462,14 @@ export function makeEvening(G, opts = {}) {
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
+      if (rainT > 0 && !overlay) {
+        ctx.globalAlpha = Math.min(1, rainT / 0.6);
+        for (let i = 0; i < 26; i++) {
+          const sx = 96 + ((i * 47) % 284), sy = ((i * 31) % 60) - 30 + (3.2 - rainT) * (60 + (i % 5) * 14);
+          if (sy > 20 && sy < 210) ctx.drawImage(ICONS.star, Math.round(sx + Math.sin(tm * 3 + i) * 3), Math.round(sy));
+        }
+        ctx.globalAlpha = 1;
+      }
       if (overlay?.kind !== 'bygge') drawHud(ctx, s);
       if (fresh && tm < 0.5) { ctx.fillStyle = `rgba(14,10,24,${(0.8 * (1 - tm / 0.5)).toFixed(2)})`; ctx.fillRect(0, 0, 384, 216); }
     },
@@ -497,7 +505,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { setTab(v) { tab = v; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { rain: () => rainT, setTab(v) { tab = v; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

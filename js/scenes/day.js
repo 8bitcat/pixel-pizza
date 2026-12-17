@@ -271,11 +271,12 @@ export function makeDay(G, opts = {}) {
   // a5 (0.6.4): bränd pizza ryker svart (dark), större tussar som blir gråa när de stiger
   const smoke = (x, y, dark = false) => parts.push({ k: 'smoke', dark, x: x + Math.random() * 8 - 4, y, vx: Math.random() * 6 - 3, vy: -10 - Math.random() * 6, life: dark ? 2 : 1.6, age: 0 });
   function updParts(dt) {
-    for (const p of parts) { if (p.k === 'arc') p.t += dt; else { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'puff') p.vy += 18 * dt; } }
+    for (const p of parts) { if (p.k === 'arc') p.t += dt; else { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'puff') p.vy += 18 * dt; if (p.k === 'heart') p.x += Math.sin(p.age * 6 + p.ph) * 6 * dt; } }
     parts = parts.filter((p) => (p.k === 'arc' ? p.t < p.dur : p.age < p.life));
   }
-  function drawParts(ctx) {
+  function drawParts(ctx, onTop = false) {
     for (const p of parts) {
+      if (onTop !== (p.k === 'heart')) continue;
       if (p.k === 'arc') {
         if (p.t < 0) continue;
         const q = p.t / p.dur, x = p.x0 + (p.x1 - p.x0) * q, y = p.y0 + (p.y1 - p.y0) * q - p.h * 4 * q * (1 - q);
@@ -288,6 +289,13 @@ export function makeDay(G, opts = {}) {
         const q = p.age / p.life, sz = p.dark ? (q < 0.3 ? 3 : q < 0.65 ? 4 : 5) : q < 0.35 ? 2 : 3;
         ctx.fillStyle = p.dark ? `rgba(${q < 0.4 ? '30,26,28' : '74,68,70'},${(0.9 * (1 - q)).toFixed(2)})` : `rgba(${q < 0.3 ? '96,90,88' : '168,162,160'},${(0.85 * (1 - q)).toFixed(2)})`;
         ctx.fillRect(Math.round(p.x) - (sz >> 1), Math.round(p.y), sz, sz - 1);
+      } else if (p.k === 'heart') {   // a6 (0.6.5): små hjärtan över den nöjda gästen (ritas efter bubblorna)
+        if (p.age < 0 || !onTop) continue;
+        ctx.globalAlpha = Math.max(0, Math.min(1, 1.4 * (1 - p.age / p.life)));
+        const x = Math.round(p.x), y = Math.round(p.y);
+        ctx.fillStyle = '#e8404a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1);
+        ctx.fillStyle = '#ffb0b8'; ctx.fillRect(x + 1, y, 1, 1);
+        ctx.globalAlpha = 1;
       } else if (p.k === 'spark') {
         ctx.fillStyle = p.age < p.life * 0.5 ? '#ffe28a' : '#ff8a2a';
         ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
@@ -444,6 +452,10 @@ export function makeDay(G, opts = {}) {
   }
   // Domen: rätt pizza och gyllene = nöjd gäst, full betalning (+ dricks om snabbt och rätt
   // förpackning). Rätt pizza men blek/bränd = halva priset. Fel pizza = ingen betalning.
+  function hearts(k) {
+    const hy = Math.round(k.y) - (lowRow(k) ? 34 : 30);
+    for (let i = 0; i < 3; i++) parts.push({ k: 'heart', x: k.x - 6 + i * 5, y: hy, vx: 0, vy: -9 - i * 2, life: 1.4, age: -i * 0.15, ph: i * 2 });
+  }
   function questsAfterServe(k, m, happy, tip) {
     if (gast || s.day < 2) return;
     for (const q of questServe(s, m.name, happy, tip)) {
@@ -472,7 +484,10 @@ export function makeDay(G, opts = {}) {
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
     res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
-    if (happy) res.happy++;
+    if (happy) {
+      res.happy++;
+      hearts(k);
+    }
     if (!byWaiter) { if (happy) slips = 0; else slip(pz); }
     // dagliga uppdrag (0.6.0): belöningen flyger till kassan när uppdraget blir klart
     questsAfterServe(k, m, happy, tip);
@@ -1142,6 +1157,7 @@ export function makeDay(G, opts = {}) {
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
       drawParts(ctx);
       for (const k of customers) if (k.state === 'sit') drawOrderBubble(ctx, k);
+      drawParts(ctx, true);
       // lysrören: tända (med ett blink då och då) – steg 1
       if (stageN === 1) {
         TUBES.forEach((tb, i) => {
@@ -1506,6 +1522,7 @@ export function makeDay(G, opts = {}) {
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
   api._debug = {
+    hearts: () => { for (const k of customers) if (k.state === 'sit') hearts(k); },
     questServe: (i, happy = true, tip = 0) => { const k = customers[0] || { x: 200, y: 140 }; questsAfterServe(k, menu[i], happy, tip); },
     setPatience(v) { for (const k of customers) if (k.state === 'sit') k.patience = v; },
     slips: () => slips, setSlips(n) { slips = n; },
