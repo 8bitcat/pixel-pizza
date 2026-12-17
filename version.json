@@ -1,6 +1,6 @@
 {
-  "version": "0.7.3",
-  "title": "Veckans pizzatävling",
-  "zip": "app-paket/pixelpizza-0.7.3.zip",
-  "sha256": "75078b7648f0bb5e444efbfce3954c5fab2c2ae464244181a3463e0509dfeef6"
+  "version": "0.7.4",
+  "title": "Inredning",
+  "zip": "app-paket/pixelpizza-0.7.4.zip",
+  "sha256": "cc41e79f80bcb592f341c118af5a377cbbe0e99c9fce1d86a4396c63c94c39da"
 }
