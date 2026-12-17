@@ -1,6 +1,6 @@
 {
-  "version": "0.5.10",
-  "title": "Hjälp efter två fel i rad",
-  "zip": "app-paket/pixelpizza-0.5.10.zip",
-  "sha256": "fa6f0f4e33c1964e07f11d8845f5a042114f0623405798b80fae1a6ee483022c"
+  "version": "0.5.11",
+  "title": "Varna innan gästen går",
+  "zip": "app-paket/pixelpizza-0.5.11.zip",
+  "sha256": "b04ae7b92d7580f244cf71fedc20a12374daeabd872677749266511b39f32f4e"
 }
