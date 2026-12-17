@@ -1,6 +1,6 @@
 {
-  "version": "0.7.8",
-  "title": "Mätning hela första veckan",
-  "zip": "app-paket/pixelpizza-0.7.8.zip",
-  "sha256": "1520531a9982a0cc2e745c0a6dbbd62ab998e44dd36eb8dbbdd76148e5eca395"
+  "version": "0.7.9",
+  "title": "Startpaketet som erbjudande",
+  "zip": "app-paket/pixelpizza-0.7.9.zip",
+  "sha256": "aee25eecea8b2248e89f31a006731ef572387e08f445acaf1a93eda41d597547"
 }
