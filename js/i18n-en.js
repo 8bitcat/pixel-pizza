@@ -411,4 +411,6 @@ export const EN = {
   'Bygger om till {0}': 'Rebuilding into {0}',
   'Ny lokal!': 'New place!',
   'Tryck för att fortsätta': 'Tap to continue',
+  // a4 stängningen (0.6.3)
+  'Öppet': 'Open',
 };

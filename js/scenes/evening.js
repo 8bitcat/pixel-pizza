@@ -28,6 +28,11 @@ export function makeEvening(G, opts = {}) {
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
+  // a4: kvällen tonar fram ur mörkret efter stängningen och siffrorna räknas upp (bara direkt efter en dag)
+  const fresh = !!opts.row, COUNT0 = 0.35, COUNT = 1.2, STAR0 = COUNT0 + COUNT + 0.15, STARDT = 0.28;
+  const countF = () => { if (!fresh) return 1; const k = Math.max(0, Math.min(1, (tm - COUNT0) / COUNT)); return 1 - (1 - k) * (1 - k) * (1 - k); };
+  let starSnd = 0;
+  const starsShown = (n) => (fresh ? Math.max(0, Math.min(n, Math.floor((tm - STAR0) / STARDT) + 1)) : n);
   // uppdrag som blev klara när dagen tog slut (0.6.0)
   if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
   // m20 (0.5.13): de första kvällarna pekar guiden på verkstaden tills spelaren har öppnat den en gång
@@ -100,13 +105,15 @@ export function makeEvening(G, opts = {}) {
     } else {
       txt(ctx, t('Dag {0} - resultat', r.day), X0 + 4, Y0 + 4, GOLD, { font: BIG });
       const L = [[t('Gäster'), r.guests], [t('Nöjda gäster'), r.happy], [t('Gick hem'), r.left], [t('Fel pizza'), r.wrong]];
-      L.forEach(([a, b], i) => { txt(ctx, a, X0 + 4, Y0 + 20 + i * 10, CHALK); txt(ctx, String(b), X0 + 100, Y0 + 20 + i * 10, CHALK, { align: 'right' }); });
-      if (r.stars) { txt(ctx, t('Dagens betyg'), X0 + 4, Y0 + 64, GOLD); stars(ctx, X0 + 4, Y0 + 73, r.stars); }
+      // a4 (0.6.3): direkt efter dagen räknas siffrorna upp och stjärnorna kommer sist, en i taget
+      const f = countF(), v = (n) => Math.round(n * f), shownStars = starsShown(r.stars);
+      L.forEach(([a, b], i) => { txt(ctx, a, X0 + 4, Y0 + 20 + i * 10, CHALK); txt(ctx, String(v(b)), X0 + 100, Y0 + 20 + i * 10, CHALK, { align: 'right' }); });
+      if (r.stars) { txt(ctx, t('Dagens betyg'), X0 + 4, Y0 + 64, GOLD); stars(ctx, X0 + 4, Y0 + 73, shownStars); }
       const R = [[t('Intäkt'), r.revenue, 1], [t('Dricks'), r.tips, 1], [t('Råvaror'), -r.used, 0], [t('Hyra'), -r.rent, 0], [t('Löner'), -r.wages, 0]];
-      R.forEach(([a, b], i) => { txt(ctx, a, X0 + 140, Y0 + 20 + i * 10, CHALK); txt(ctx, (b > 0 ? '+' : '') + kr(b), X0 + 274, Y0 + 20 + i * 10, b < 0 ? '#ffb0a0' : '#c8f0a8', { align: 'right' }); });
+      R.forEach(([a, b], i) => { txt(ctx, a, X0 + 140, Y0 + 20 + i * 10, CHALK); txt(ctx, (b > 0 ? '+' : '') + kr(v(b)), X0 + 274, Y0 + 20 + i * 10, b < 0 ? '#ffb0a0' : '#c8f0a8', { align: 'right' }); });
       ctx.fillStyle = CHALK; ctx.fillRect(X0 + 140, Y0 + 71, 134, 1);
       txt(ctx, t('Vinst'), X0 + 140, Y0 + 75, GOLD, { font: BIG });
-      txt(ctx, (r.profit > 0 ? '+' : '') + kr(r.profit), X0 + 274, Y0 + 75, r.profit >= 0 ? '#8ee03c' : '#ff6a6a', { font: BIG, align: 'right' });
+      txt(ctx, (r.profit > 0 ? '+' : '') + kr(v(r.profit)), X0 + 274, Y0 + 75, r.profit >= 0 ? '#8ee03c' : '#ff6a6a', { font: BIG, align: 'right' });
     }
     // låga lager bland menyns råvaror
     const low = [...menuIngredients(s)].filter((id) => s.stock[id] < 6);
@@ -424,6 +431,10 @@ export function makeEvening(G, opts = {}) {
     name: 'evening',
     update(dt) {
       tm += dt; if (flashT > 0) flashT -= dt;
+      if (fresh && tab === 'dagen' && s.last?.stars) {   // en ton per stjärna som tänds
+        const n = starsShown(s.last.stars);
+        if (n > starSnd) { starSnd = n; play(n === s.last.stars && n >= 4 ? 'happy' : 'coin'); }
+      }
       if (overlay?.kind === 'bygge') {
         const was = overlay.t; overlay.t += dt; street?.update(Math.min(dt, 0.1));
         if (overlay.t < BUILD && Math.floor(overlay.t * 3.2) !== Math.floor(was * 3.2)) play(Math.random() < 0.5 ? 'tap' : 'chalk');   // hammarslag
@@ -452,6 +463,7 @@ export function makeEvening(G, opts = {}) {
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       if (overlay?.kind !== 'bygge') drawHud(ctx, s);
+      if (fresh && tm < 0.5) { ctx.fillStyle = `rgba(14,10,24,${(0.8 * (1 - tm / 0.5)).toFixed(2)})`; ctx.fillRect(0, 0, 384, 216); }
     },
     click(r) {
       const id = r.id;

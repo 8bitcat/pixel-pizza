@@ -429,5 +429,6 @@ export default {
     "Bygger om till {0}": "Přestavba na {0}",
     "Ny lokal!": "Nový podnik!",
     "Tryck för att fortsätta": "Klepni pro pokračování",
+    "Öppet": "Otevřeno",
   },
 };

@@ -429,5 +429,6 @@ export default {
     "Bygger om till {0}": "{0} olarak yenileniyor",
     "Ny lokal!": "Yeni mekan!",
     "Tryck för att fortsätta": "Devam etmek için dokun",
+    "Öppet": "Açık",
   },
 };

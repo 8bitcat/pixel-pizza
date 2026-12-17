@@ -429,5 +429,6 @@ export default {
     "Bygger om till {0}": "Transformation en {0}",
     "Ny lokal!": "Nouveau local !",
     "Tryck för att fortsätta": "Touche pour continuer",
+    "Öppet": "Ouvert",
   },
 };

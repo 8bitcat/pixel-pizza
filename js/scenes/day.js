@@ -988,7 +988,7 @@ export function makeDay(G, opts = {}) {
       if (closing) {
         doneT += dt;
         for (const k of customers) if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
-        if (doneT > 2.2) finish();
+        if (doneT > 2.7) finish();   // a4 (0.6.3): skylten vänds, ljuset dämpas, sedan kvällen
         return;
       }
       tm += dt;
@@ -1195,12 +1195,17 @@ export function makeDay(G, opts = {}) {
       if (card) drawCard(ctx);
       if (paused) drawPause(ctx);
       if (closing) {
-        ctx.fillStyle = 'rgba(23,21,26,0.55)'; ctx.fillRect(0, 19, FW, FH - 19);
-        const s3 = t('Stängt!'), w = textW(BIG, s3, 3);
-        ctx.fillStyle = '#17151a'; ctx.fillRect((FW >> 1) - (w >> 1) - 8, 84, w + 16, 37);
-        ctx.fillStyle = '#c9323a'; ctx.fillRect((FW >> 1) - (w >> 1) - 6, 86, w + 12, 33);
-        ctxText(ctx, BIG, s3, (FW >> 1) - (w >> 1), 92, '#fff4c0', 3);
-        txt(ctx, t('Gäster {0} · Nöjda {1} · Kassa +{2}', res.guests, res.happy, kr(res.revenue + res.tips)), FW >> 1, 126, '#fff4c0', { align: 'center', shadow: '#17151a' });
+        // a4 (0.6.3): ljuset dämpas, skylten i kedjor vänds från Öppet till Stängt, och sist mörknar allt inför kvällen
+        ctx.fillStyle = `rgba(14,10,24,${Math.min(0.62, doneT / 1.4 * 0.62).toFixed(2)})`; ctx.fillRect(0, 19, FW, FH - 19);
+        const k = Math.min(1, doneT / 0.55), shut = k >= 0.5, s3 = shut ? t('Stängt!') : t('Öppet'), w = Math.max(textW(BIG, t('Stängt!'), 3), textW(BIG, t('Öppet'), 3));
+        const sx = Math.abs(Math.cos(Math.PI * k)), bob = doneT > 0.55 ? Math.round(Math.sin((doneT - 0.55) * 9) * 2 * Math.max(0, 1 - (doneT - 0.55))) : 0;
+        const fw = Math.max(2, Math.round((w + 16) * sx)), fx = (FW >> 1) - (fw >> 1), fy = 84 + bob;
+        ctx.fillStyle = '#8a8f98'; ctx.fillRect((FW >> 1) - (w >> 1) - 2, 19, 1, fy - 19); ctx.fillRect((FW >> 1) + (w >> 1) + 1, 19, 1, fy - 19);   // kedjorna
+        ctx.fillStyle = '#17151a'; ctx.fillRect(fx, fy, fw, 37);
+        ctx.fillStyle = shut ? '#c9323a' : '#2f8f46'; ctx.fillRect(fx + 2, fy + 2, Math.max(0, fw - 4), 33);
+        if (sx > 0.9) ctxText(ctx, BIG, s3, (FW >> 1) - (textW(BIG, s3, 3) >> 1), fy + 8, '#fff4c0', 3);
+        if (shut) txt(ctx, t('Gäster {0} · Nöjda {1} · Kassa +{2}', res.guests, res.happy, kr(res.revenue + res.tips)), FW >> 1, 126 + bob, '#fff4c0', { align: 'center', shadow: '#17151a' });
+        if (doneT > 2.2) { ctx.fillStyle = `rgba(14,10,24,${Math.min(0.8, (doneT - 2.2) / 0.5 * 0.8).toFixed(2)})`; ctx.fillRect(0, 0, FW, FH); }
       }
     },
     _debug: null,
