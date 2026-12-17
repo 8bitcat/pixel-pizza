@@ -221,5 +221,18 @@
  "Skaffa en vänkod under Spela ihop, så hamnar du och dina vänner på topplistan.": "Ambil kode teman di Main bareng, agar kamu dan temanmu masuk papan skor.",
  "Hämtar …": "Memuat …",
  "Ingen har tävlat än den här veckan. Bli först!": "Belum ada yang ikut minggu ini. Jadilah pertama!",
- "Tävling": "Kontes"
+ "Tävling": "Kontes",
+ "Olivträd": "Pohon zaitun",
+ "Två olivträd i kruka vid luckan.": "Dua pohon zaitun di pot dekat loket.",
+ "Lyktor": "Lentera",
+ "Två lyktor som lyser vid luckan.": "Dua lentera menyala di loket.",
+ "Bord till": "Meja tambahan",
+ "Ett bistrobord till på trottoaren.": "Satu meja bistro lagi di trotoar.",
+ "Neonskylt": "Papan neon",
+ "En neonskylt som syns långt.": "Papan neon yang terlihat dari jauh.",
+ "Inredning ({0}/{1})": "Dekorasi ({0}/{1})",
+ "Inredning": "Dekorasi",
+ "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Terlihat di jalan, tamu lebih sabar: kini +{0} d",
+ "+{0} s tålamod": "+{0} d kesabaran",
+ "Köp för {0}": "Beli {0}"
 }

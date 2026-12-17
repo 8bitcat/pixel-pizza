@@ -59,6 +59,14 @@ export const STAGES = [
   { n: 3, id: 'trattoria', name: 'Trattorian', tables: 5, ovenSlots: 2, rent: 480, menuSlots: 7, oven: 'sten', patience: 12,
     cost: 6000, needHappy: 220, chef: true },
 ];
+// Inredningen (s6, 0.7.4): köps för spelpengar i kvällsmenyn (Lokalen → Inredning). Varje sak ger gästerna 2 s mer
+// tålamod och syns på gatan på startskärmen (js/scenes/gata.js).
+export const INRED = [
+  { id: 'vaxter', name: 'Olivträd', desc: 'Två olivträd i kruka vid luckan.', price: 300, pat: 2 },
+  { id: 'lampor', name: 'Lyktor', desc: 'Två lyktor som lyser vid luckan.', price: 400, pat: 2 },
+  { id: 'bord', name: 'Bord till', desc: 'Ett bistrobord till på trottoaren.', price: 600, pat: 2 },
+  { id: 'skylt', name: 'Neonskylt', desc: 'En neonskylt som syns långt.', price: 800, pat: 2 },
+];
 export const NEXT_STAGE_TEXT = 'Fler lokaler kommer i en uppdatering';
 
 // Personalen (0.1: servitör). Lön per dag; veckolön = 7 dagar.

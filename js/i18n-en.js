@@ -496,4 +496,18 @@ export const EN = {
   'Hämtar …': 'Loading …',
   'Ingen har tävlat än den här veckan. Bli först!': 'Nobody has entered this week yet. Be first!',
   'Tävling': 'Contest',
+  // s6 Inredning 0.7.4
+  'Olivträd': 'Olive trees',
+  'Två olivträd i kruka vid luckan.': 'Two potted olive trees by the hatch.',
+  'Lyktor': 'Lanterns',
+  'Två lyktor som lyser vid luckan.': 'Two lanterns glowing by the hatch.',
+  'Bord till': 'Extra table',
+  'Ett bistrobord till på trottoaren.': 'One more bistro table on the pavement.',
+  'Neonskylt': 'Neon sign',
+  'En neonskylt som syns långt.': 'A neon sign seen from afar.',
+  'Inredning ({0}/{1})': 'Decor ({0}/{1})',
+  'Inredning': 'Decor',
+  'Syns på gatan och ger gästerna mer tålamod: +{0} s nu': 'Shows on the street and makes guests more patient: +{0} s now',
+  '+{0} s tålamod': '+{0} s patience',
+  'Köp för {0}': 'Buy for {0}',
 };

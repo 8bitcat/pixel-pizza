@@ -90,7 +90,7 @@ export function makeStart(G) {
     });
     txt(ctx, t('Belöningen hamnar i kassan direkt. Nya uppdrag i morgon.'), x + 10, y + h - 12, CHALK_DIM);
   }
-  const street = makeStreet(BAKER_LOOK);
+  const street = makeStreet(BAKER_LOOK, () => G.save?.inred);   // s6: inredningen syns på gatan
   function drawMore(ctx) {
     dim(ctx, 0.6);
     ui.add('moreblock', 0, 0, 384, 216);   // inget under rutan går att trycka på

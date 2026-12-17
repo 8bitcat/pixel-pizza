@@ -2,7 +2,7 @@
 // Sparas i localStorage under 'pixelpizza.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
-import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, costOf, recipeKey } from './data.js';
+import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, INRED, costOf, recipeKey } from './data.js';
 import { owns } from './kop.js';
 
 export const SAVE_KEY = 'pixelpizza.save';
@@ -192,6 +192,15 @@ export function applicants(s) {
     out.push({ id: 'a' + i, role: nextRole(s) || 'servitor', nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
   }
   return out;
+}
+// inredningen (s6): s.inred = [id …]
+export const hasInred = (s, id) => (s.inred || []).includes(id);
+export const inredPatience = (s) => INRED.reduce((a, x) => a + (hasInred(s, x.id) ? x.pat : 0), 0);
+export function buyInred(s, id) {
+  const x = INRED.find((i) => i.id === id);
+  if (!x || hasInred(s, id) || s.cash < x.price) return false;
+  s.cash -= x.price; s.inred = [...(s.inred || []), id];
+  return true;
 }
 export const weekWage = (wage) => wage * 7;
 // vem man kan anställa härnäst (s2, 0.7.0): först en servitör, i Trattorian också en pizzabagare

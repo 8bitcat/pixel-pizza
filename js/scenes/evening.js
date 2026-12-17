@@ -5,9 +5,9 @@ import { personSprite } from '../core/people.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon } from '../pizza-art.js';
-import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, costOf, PACK } from '../data.js';
+import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, costOf, PACK } from '../data.js';
 import { owns } from '../kop.js';
-import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage } from '../state.js';
+import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage, hasInred, buyInred, inredPatience } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { waiterLook, bagareLook, nameOf, BAKER_LOOK } from './day.js';
@@ -249,13 +249,42 @@ export function makeEvening(G, opts = {}) {
       meterRow(ctx, X0 + 4, Y0 + 116, ICONS.coin, t('Kassa'), s.cash, nx.cost, `${Math.round(s.cash)}/${nx.cost}`);
       const lines = wrap(nx.chef ? t('Fem bord, flaggor under taket, gäster med mer tålamod och en pizzabagare att anställa.') : t('Skurat golv, rutiga dukar, fyra bord och en stenugn med två platser.'), 270);
       lines.forEach((l, i) => txt(ctx, l, X0 + 4, Y0 + 132 + i * 8, CHALK));
+      btn(ctx, 'inredning', X0 + 4, Y0 + 158, 140, 26, t('Inredning ({0}/{1})', (s.inred || []).length, INRED.length), { style: 'paper', font: SMALL, icon: ICONS.star });
       btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
     } else {
       card(ctx, X0 + 146, Y0 + 18, 130, 72, { tape: false, tint: 0xd8d0c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
+      btn(ctx, 'inredning', X0 + 4, Y0 + 158, 140, 26, t('Inredning ({0}/{1})', (s.inred || []).length, INRED.length), { style: 'paper', font: SMALL, icon: ICONS.star });
       txt(ctx, t('Fler lokaler'), X0 + 162, Y0 + 26, INK, { font: BIG });
       wrap(t('Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
     }
+  }
+
+  // ---------- inredningen (s6, 0.7.4) ----------
+  function inredIcon(ctx, id, x, y) {
+    const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + xx, y + yy, w, h); };
+    if (id === 'vaxter') { R('#2f6a3a', 3, 0, 10, 8); R('#45b964', 4, 1, 4, 3); R('#5a3a22', 7, 8, 2, 4); R('#b8603a', 4, 12, 8, 4); R('#d8804a', 4, 12, 8, 1); }
+    else if (id === 'lampor') { R('#2a2a32', 7, 0, 2, 3); R('#2a2a32', 4, 3, 8, 2); R('#ffe08a', 5, 5, 6, 7); R('#fff6d0', 6, 6, 2, 3); R('#2a2a32', 4, 12, 8, 2); }
+    else if (id === 'bord') { R('#f4f1ea', 1, 4, 14, 2); R('#c9323a', 2, 4, 2, 2); R('#c9323a', 7, 4, 2, 2); R('#c9323a', 12, 4, 2, 2); R('#2a2a32', 7, 6, 2, 8); R('#2a2a32', 4, 14, 8, 2); }
+    else { R('#2a1c1e', 0, 3, 16, 10); R('#ff5ab0', 1, 4, 14, 1); R('#ff5ab0', 1, 11, 14, 1); R('#ff5ab0', 1, 4, 1, 8); R('#ff5ab0', 14, 4, 1, 8); R('#ffe08a', 4, 7, 8, 2); }
+  }
+  function drawInred(ctx) {
+    dim(ctx, 0.6);
+    const x = 26, y = 24, w = 332, h = 186;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Inredning'), x + 10, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'closeov', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    txt(ctx, fit(t('Syns på gatan och ger gästerna mer tålamod: +{0} s nu', inredPatience(s)), w - 20), x + 10, y + 24, CHALK);
+    INRED.forEach((it, i) => {
+      const cx = x + 10 + (i % 2) * 158, cy = y + 36 + (i >> 1) * 74, cw = 152, ch = 68, own = hasInred(s, it.id);
+      card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: own ? 0xe4f2dc : 0xfbf6ea });
+      inredIcon(ctx, it.id, cx + 6, cy + 8);
+      txt(ctx, fit(t(it.name), cw - 34), cx + 28, cy + 8, INK, { font: BIG });
+      wrap(t(it.desc), cw - 34).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + 28, cy + 20 + j * 8, '#4a4038'));
+      txt(ctx, t('+{0} s tålamod', it.pat), cx + 28, cy + 38, '#1d5a2c');
+      if (own) txt(ctx, t('Köpt'), cx + cw - 8, cy + ch - 16, '#1d5a2c', { font: BIG, align: 'right' });
+      else btn(ctx, 'inred:' + it.id, cx + 6, cy + ch - 20, cw - 12, 15, t('Köp för {0}', kr(it.price)), { style: 'basil', font: SMALL, disabled: s.cash < it.price, data: it.id });
+    });
   }
 
   // ---------- anställ: lappen till vänster och panelen ----------
@@ -401,7 +430,7 @@ export function makeEvening(G, opts = {}) {
   }
   function drawBuild(ctx) {
     const b = overlay, tt = b.t;
-    street ||= makeStreet(BAKER_LOOK);
+    street ||= makeStreet(BAKER_LOOK, () => s.inred);
     newRoom ||= { bg: paintRoom(s.stage, s.menu), bench: paintBench(s.stage), decor: paintDecor(s.stage), table: paintTable(s.stage), chair: paintChair(s.stage), n: stageOf(s).tables };
     const room = () => { ctx.drawImage(newRoom.bg, 0, 0); for (const tb of TABLES_ALL.slice(0, newRoom.n)) { ctx.drawImage(newRoom.chair, tb.sx - 8, tb.sy - 24); ctx.drawImage(newRoom.table, tb.x, tb.y - newRoom.table.height); } ctx.drawImage(newRoom.bench, 0, 0); ctx.drawImage(newRoom.decor.sign, newRoom.decor.signAt[0], newRoom.decor.signAt[1]); };
     ui.add('bygge', 0, 0, 384, 216);   // tryck = hoppa till nästa steg
@@ -484,6 +513,7 @@ export function makeEvening(G, opts = {}) {
       drawVHint(ctx);
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 178, w, 11); txt(ctx, flash, 236, 181, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
+      else if (overlay?.kind === 'inred') drawInred(ctx);
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       if (rainT > 0 && !overlay) {
@@ -506,6 +536,7 @@ export function makeEvening(G, opts = {}) {
       }
       if (overlay) {
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
+        else if (id.startsWith('inred:')) { if (buyInred(s, r.data)) { G.persist(); play('buy'); G.st8?.('inred_' + r.data); } else play('fel'); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
             G.persist(); play('fanfare'); overlay = { kind: 'hired', name: nameOf(r.data.nameIx), role: r.data.role };
@@ -519,6 +550,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === 'slot') { if (buySlot(s)) { G.persist(); play('cash'); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
       else if (id === 'next') { play('click'); G.goto('day'); }
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
+      else if (id === 'inredning') { overlay = { kind: 'inred' }; play('click'); G.st8?.('inred_oppnad'); }
       else if (id.startsWith('buy:')) { if (buy(s, r.data)) { play('buy'); G.persist(); } else play('fel'); }
       else if (id === 'restock') { const sp = restockAll(s); if (sp) { play('buy'); say(t('Köpt för {0}', kr(sp))); G.persist(); } }
       else if (id.startsWith('edit:') || id.startsWith('new:') || id === 'newpizza') {
@@ -529,7 +561,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { rain: () => rainT, setTab(v) { tab = v; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { rain: () => rainT, setTab(v) { tab = v; }, openInred() { overlay = { kind: 'inred' }; }, build(name = 'Kvarterspizzerian', t0 = 0) { overlay = { kind: 'bygge', t: t0, name }; }, overlay: () => overlay?.kind, openHire() { overlay = { kind: 'hire' }; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

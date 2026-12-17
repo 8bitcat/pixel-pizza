@@ -221,5 +221,18 @@
  "Skaffa en vänkod under Spela ihop, så hamnar du och dina vänner på topplistan.": "Získej kód v sekci Hrát spolu a ty i přátelé budete v žebříčku.",
  "Hämtar …": "Načítám …",
  "Ingen har tävlat än den här veckan. Bli först!": "Tento týden ještě nikdo. Buď první!",
- "Tävling": "Soutěž"
+ "Tävling": "Soutěž",
+ "Olivträd": "Olivovníky",
+ "Två olivträd i kruka vid luckan.": "Dva olivovníky v květináči u okénka.",
+ "Lyktor": "Lucerny",
+ "Två lyktor som lyser vid luckan.": "Dvě lucerny svítí u okénka.",
+ "Bord till": "Stůl navíc",
+ "Ett bistrobord till på trottoaren.": "Další bistro stolek na chodníku.",
+ "Neonskylt": "Neon",
+ "En neonskylt som syns långt.": "Neon viditelný zdaleka.",
+ "Inredning ({0}/{1})": "Výzdoba ({0}/{1})",
+ "Inredning": "Výzdoba",
+ "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Je vidět na ulici, hosté trpělivější: teď +{0} s",
+ "+{0} s tålamod": "+{0} s trpělivosti",
+ "Köp för {0}": "Koupit za {0}"
 }

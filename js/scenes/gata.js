@@ -283,7 +283,37 @@ const PIZZAS = [
 const rnd = (a, b) => a + Math.random() * (b - a);
 const dirOf = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 
-export function makeStreet(bakerLook) {
+// inredningen (s6, 0.7.4): inred() → lista med köpta id ('vaxter', 'lampor', 'bord', 'skylt'), ritas på gatan
+const EXTRA_TABLE = { x: 108, y: 148 };
+function drawOlive(ctx, x, y) {   // olivträd i terrakottakruka, fötterna (krukans botten) på y
+  ctx.fillStyle = 'rgba(10,8,20,.3)'; ctx.fillRect(x - 6, y - 1, 12, 2);
+  ctx.fillStyle = '#8a4428'; ctx.fillRect(x - 5, y - 8, 10, 8); ctx.fillStyle = '#b8603a'; ctx.fillRect(x - 5, y - 8, 10, 2); ctx.fillStyle = '#d8804a'; ctx.fillRect(x - 4, y - 8, 4, 1);
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(x - 1, y - 20, 2, 12);
+  ctx.fillStyle = '#2f5a34'; ctx.fillRect(x - 7, y - 30, 14, 11); ctx.fillRect(x - 5, y - 33, 10, 3);
+  ctx.fillStyle = '#4a8a4a'; ctx.fillRect(x - 5, y - 31, 5, 4); ctx.fillRect(x + 1, y - 27, 4, 3);
+  ctx.fillStyle = '#7ab86a'; ctx.fillRect(x - 4, y - 31, 2, 1);
+}
+function drawLantern(ctx, x, y, on) {   // vägglykta, toppen på y
+  ctx.fillStyle = '#2a2a32'; ctx.fillRect(x - 4, y, 8, 1); ctx.fillRect(x, y - 3, 1, 3); ctx.fillRect(x - 3, y + 1, 7, 1); ctx.fillRect(x - 3, y + 9, 7, 2);
+  ctx.fillStyle = on ? '#ffe08a' : '#c8a050'; ctx.fillRect(x - 2, y + 2, 5, 7); ctx.fillStyle = on ? '#fff6d0' : '#e0c080'; ctx.fillRect(x - 1, y + 3, 2, 3);
+  ctx.fillStyle = '#2a2a32'; ctx.fillRect(x, y + 2, 1, 7);
+  if (on) { ctx.fillStyle = 'rgba(255,220,140,.16)'; ctx.fillRect(x - 6, y - 1, 13, 14); }
+}
+function drawNeon(ctx, x, y, tm) {     // blad-skylt ut från väggen, övre vänstra hörnet x, y
+  const flick = Math.sin(tm * 23) > 0.96 ? 0.35 : 1;
+  ctx.fillStyle = '#2a2a32'; ctx.fillRect(x - 3, y + 5, 3, 1); ctx.fillRect(x - 3, y + 10, 3, 1);
+  ctx.fillStyle = '#1e1622'; ctx.fillRect(x, y, 30, 16);
+  ctx.globalAlpha = flick;
+  ctx.fillStyle = 'rgba(255,90,176,.25)'; ctx.fillRect(x - 2, y - 2, 34, 20);
+  ctx.fillStyle = '#ff5ab0'; ctx.fillRect(x + 1, y + 1, 28, 1); ctx.fillRect(x + 1, y + 14, 28, 1); ctx.fillRect(x + 1, y + 1, 1, 14); ctx.fillRect(x + 28, y + 1, 1, 14);
+  // «PIZZA» i neon (3×5-bokstäver)
+  const L = { P: ['111', '101', '111', '100', '100'], I: ['1', '1', '1', '1', '1'], Z: ['111', '001', '010', '100', '111'], A: ['010', '101', '111', '101', '101'] };
+  let cx = x + 5;
+  for (const ch of 'PIZZA') { const g = L[ch]; ctx.fillStyle = '#ffe08a'; g.forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') ctx.fillRect(cx + i, y + 5 + j, 1, 1); })); cx += g[0].length + 1; }
+  ctx.globalAlpha = 1;
+}
+
+export function makeStreet(bakerLook, inred = () => []) {
   let tm = 0, seq = 0, spawnT = 0.3, carT = rnd(2, 5), serveT = 0, serving = null;
   const peds = [], cars = [], queue = [];
   const seats = TABLES.flatMap((t) => [-1, 1].map((side) => ({ t, side, x: t.x + side * 7, y: t.y - 6, ax: t.x + side * 21, dir: 'down', who: null })));
@@ -394,6 +424,14 @@ export function makeStreet(bakerLook) {
     });
 
     const list = [];
+    const own = inred() || [];
+    if (own.includes('skylt')) drawNeon(ctx, 208, 58, tm);
+    if (own.includes('lampor')) { drawLantern(ctx, 154, 92, Math.sin(tm * 2.1) > -0.95); drawLantern(ctx, 210, 92, Math.sin(tm * 1.7 + 1) > -0.95); }
+    if (own.includes('vaxter')) for (const ox of [232, 338]) list.push({ fy: 156, draw: () => drawOlive(ctx, ox, 156) });
+    if (own.includes('bord')) {
+      for (const side of [-1, 1]) list.push({ fy: EXTRA_TABLE.y - 6.5, draw: () => ctx.drawImage(paintChair(), EXTRA_TABLE.x + side * 7 - 7, EXTRA_TABLE.y - 26) });
+      list.push({ fy: EXTRA_TABLE.y, draw: () => ctx.drawImage(paintTable(), EXTRA_TABLE.x - 15, EXTRA_TABLE.y - 17) });
+    }
     list.push({ fy: LAMP.y, draw: () => ctx.drawImage(paintLamp(), LAMP.x - 9, LAMP.y - 99) });
     list.push({ fy: BOARD.y, draw: () => ctx.drawImage(paintBoard(), BOARD.x - 9, BOARD.y - 21) });
     // stolpen som håller slingan, och blomlådorna

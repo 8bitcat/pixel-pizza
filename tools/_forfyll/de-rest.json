@@ -221,5 +221,18 @@
  "Skaffa en vänkod under Spela ihop, så hamnar du och dina vänner på topplistan.": "Hol dir unter Zusammen spielen einen Freundescode, dann stehst du mit deinen Freunden auf der Rangliste.",
  "Hämtar …": "Lädt …",
  "Ingen har tävlat än den här veckan. Bli först!": "Diese Woche noch keiner dabei. Sei der Erste!",
- "Tävling": "Pokal"
+ "Tävling": "Pokal",
+ "Olivträd": "Olivenbäume",
+ "Två olivträd i kruka vid luckan.": "Zwei Olivenbäume im Topf an der Luke.",
+ "Lyktor": "Laternen",
+ "Två lyktor som lyser vid luckan.": "Zwei Laternen leuchten an der Luke.",
+ "Bord till": "Noch ein Tisch",
+ "Ett bistrobord till på trottoaren.": "Noch ein Bistrotisch auf dem Gehweg.",
+ "Neonskylt": "Neonschild",
+ "En neonskylt som syns långt.": "Ein Neonschild, weithin sichtbar.",
+ "Inredning ({0}/{1})": "Einrichtung ({0}/{1})",
+ "Inredning": "Einrichtung",
+ "Syns på gatan och ger gästerna mer tålamod: +{0} s nu": "Auf der Straße sichtbar, Gäste geduldiger: jetzt +{0} s",
+ "+{0} s tålamod": "+{0} s Geduld",
+ "Köp för {0}": "Kaufen für {0}"
 }

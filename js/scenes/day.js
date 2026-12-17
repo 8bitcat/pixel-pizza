@@ -13,7 +13,7 @@ import {
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout, signW,
 } from '../room.js';
 import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
-import { stageOf as stageInfo, endDay, seedRng, benchTops } from '../state.js';
+import { stageOf as stageInfo, endDay, seedRng, benchTops, inredPatience } from '../state.js';
 import { questServe, questDayEnd } from '../daily.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
@@ -232,7 +232,7 @@ export function makeDay(G, opts = {}) {
     let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < 0.34));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
-    const pat = (tk ? 50 : 56) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_SECONDS);
+    const pat = (tk ? 50 : 56) + (st.patience || 0) + inredPatience(s) - 6 * Math.min(1, dayT() / DAY_SECONDS);   // + inredningen (s6)
     const k = { look: lookFor(group), group, take: tk, wish: kind, patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     k.path = walkPath(k);
