@@ -1,6 +1,6 @@
 {
-  "version": "0.8.1",
-  "title": "Guldugnen",
-  "zip": "app-paket/pixelpizza-0.8.1.zip",
-  "sha256": "72e0369f0a3d02eb9433d51bdcb06b65bfdfa84470a8816fa18ccc8c5414dd1c"
+  "version": "0.8.2",
+  "title": "Säsongspizzor",
+  "zip": "app-paket/pixelpizza-0.8.2.zip",
+  "sha256": "a47342765cddb280f8c42c18788332f07e4cc4670e80b85932979abb7e95a89b"
 }
