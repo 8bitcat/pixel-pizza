@@ -1,6 +1,6 @@
 {
-  "version": "0.5.0",
-  "title": "Meny på startskärmen",
-  "zip": "app-paket/pixelpizza-0.5.0.zip",
-  "sha256": "3f5a70fb2d82accafa0be3cd5ff4f2efd2162e0c6699a4eb8fd6de766f3c3a7a"
+  "version": "0.5.1",
+  "title": "Paus och kassan som räknar upp",
+  "zip": "app-paket/pixelpizza-0.5.1.zip",
+  "sha256": "528cad99944098932988f6d574964c676d12a3f82a11722f4fbd9734cf6de1c1"
 }
