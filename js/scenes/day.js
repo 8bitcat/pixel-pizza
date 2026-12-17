@@ -242,6 +242,75 @@ export function makeDay(G, opts = {}) {
     return k;
   }
   const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); };
+  // ---------- specialgäster (s4, 0.7.2) ----------
+  // Från dag 3 kommer en eller två om dagen. Matkritikern vill bara ha en perfekt pizza och ger bonus för den,
+  // födelsedagsbarnet har bråttom men ger tre gånger så mycket dricks, och på fredagar (dag 5, 12, 19 …) kommer
+  // fotbollslaget: tre i samma tröja som vill ha samma pizza och ger lagbonus när alla har fått sin.
+  const VIP = {
+    kritiker: { name: 'Matkritikern', tag: 'Matkritiker', say: 'Bara en perfekt pizza duger. Bonus om den är det', bonus: 80,
+      look: { hat: 'beret', top: 'turtleneck', shirt: '#2b2b30', accent: '#c9323a', glasses: 'round', bag: null, phones: false, kid: false } },
+    fodelsedag: { name: 'Födelsedagsbarnet', tag: 'Födelsedag', say: 'Har lite bråttom, men dricksen blir tre gånger så stor', bonus: 0,
+      look: { hat: 'party', cap: '#e8404a', bag: null, phones: false } },
+    fotboll: { name: 'Fotbollslaget', tag: 'Fotbollslaget', say: 'Tre i samma tröja vill ha samma pizza. Lagbonus när alla fått sin', bonus: 120,
+      look: { top: 'football', shirt: '#2f8f46', accent: '#f4f1ea', hat: null, bag: null, phones: false, kid: false } },
+  };
+  const vipPlan = [];
+  if (s.day >= 3 && !gast && !tutQ.length) {
+    const friday = s.day % 7 === 5, pool = Math.random() < 0.5 ? ['kritiker', 'fodelsedag'] : ['fodelsedag', 'kritiker'];
+    const kinds = friday ? ['fotboll'] : [];
+    const n = 1 + (Math.random() < 0.4 ? 1 : 0);
+    while (kinds.length < n) kinds.push(pool.shift());
+    kinds.forEach((kind, i) => vipPlan.push({ kind, at: DAY_SECONDS * (0.18 + 0.5 * (i + Math.random() * 0.8) / n), done: false }));
+  }
+  let vipSign = null;   // { t, title, sub }
+  function spawnVip(kind) {
+    const V = VIP[kind];
+    if (kind === 'fotboll') {
+      const n = Math.min(3, freeTables().length);
+      if (n < 2) return false;
+      const wish = choosePizza(pickGroup());
+      if (wish < 0) return false;
+      const team = { n: 0, done: 0, ok: 0 };
+      for (let i = 0; i < n; i++) {
+        const k = spawn(false, wish, false);
+        if (!k) break;
+        k.vip = kind; k.team = team; team.n++; k.look = { ...k.look, ...V.look }; k.x += i * 14;
+      }
+      if (!team.n) return false;
+    } else {
+      if (!freeTables().length) return false;
+      const k = spawn(false, undefined, false);
+      if (!k) return false;
+      k.vip = kind; k.look = { ...k.look, ...V.look };
+      if (kind === 'fodelsedag') { k.patience = Math.round(k.patience * 0.85); k.pmax = k.patience; }
+    }
+    vipSign = { t: 4.2, title: t(V.name), sub: t(V.say) };
+    G.st8?.('special_' + kind);
+    return true;
+  }
+  function updVip() {
+    if (others.length || closing || lastShown) return;
+    for (const p of vipPlan) if (!p.done && dayT() >= p.at) { if (spawnVip(p.kind)) p.done = true; else p.at += 3; }
+  }
+  // efter en servering eller när en specialgäst går hem
+  function vipServed(k, happy, perfectBox) {
+    if (!k.vip) return;
+    const V = VIP[k.vip], x = k.x, y = popY(k) - 22;
+    if (k.vip === 'kritiker') {
+      if (happy && perfectBox) {
+        res.tips += V.bonus; res.happy += 2; cashIn(V.bonus, x, y);
+        pops.add(x, y, t('Fem stjärnor i tidningen!') + ' +' + kr(V.bonus), GOLD); play('fanfare', { delay: 0.4 });
+      } else pops.add(x, y, t('Sågad i tidningen!'), '#ff6a6a');
+    } else if (k.vip === 'fodelsedag' && happy) {
+      hearts(k); pops.add(x, y, t('Grattis på födelsedagen!'), GOLD); play('fanfare', { delay: 0.4 });
+    } else if (k.vip === 'fotboll' && k.team) {
+      const T = k.team; T.done++; if (happy) T.ok++;
+      if (T.done === T.n && T.ok === T.n) {
+        res.tips += V.bonus; cashIn(V.bonus, x, y);
+        pops.add(x, y, t('Laget är mätt!') + ' +' + kr(V.bonus), GOLD); play('fanfare', { delay: 0.4 });
+      }
+    }
+  }
   const lowRow = (k) => k.take || k.table.y > AISLE_Y;
   const tipOf = (k) => Math.round(k.y) - (k.take ? 40 : 36);
   const sideX1 = (k) => (k.take ? Math.round(k.x) - 8 : k.table.x - 2);
@@ -506,14 +575,16 @@ export function makeDay(G, opts = {}) {
       picker.opts.forEach((kv, i) => btn(ctx, 'kv:' + kv, x + 4 + i * 47, y + 14, 44, 14, t(KV[kv].name), { style: 'paper', font: SMALL }));
     }
   }
-  function drawPhoneSign(ctx) {
-    if (phoneSign <= 0) return;
-    const a = Math.min(1, phoneSign / 0.4, (4.5 - phoneSign) / 0.2), w = 250, h = 38, x = (FW - w) >> 1, y = 24;
+  function drawBanner(ctx, tt, dur, title, sub) {
+    const a = Math.min(1, tt / 0.4, (dur - tt) / 0.2), w = Math.min(360, Math.max(250, textW(SMALL, sub) + 16)) & ~1, h = 38, x = (FW - w) >> 1, y = 24;
     ctx.globalAlpha = Math.max(0, a);
     ctx.drawImage(chalkboard(w, h), x, y);
-    txt(ctx, t('Hemkörning!'), FW >> 1, y + 7, GOLD, { font: UBIG, align: 'center', shadow: '#3a2a10' });
-    txt(ctx, fit(t('Baka pizzan på lappen, packa i kartong och tryck på mopeden'), w - 12), FW >> 1, y + 23, '#f4dca0', { align: 'center' });
+    txt(ctx, title, FW >> 1, y + 7, GOLD, { font: UBIG, align: 'center', shadow: '#3a2a10' });
+    txt(ctx, fit(sub, w - 12), FW >> 1, y + 23, '#f4dca0', { align: 'center' });
     ctx.globalAlpha = 1;
+  }
+  function drawPhoneSign(ctx) {
+    if (phoneSign > 0) drawBanner(ctx, phoneSign, 4.5, t('Hemkörning!'), t('Baka pizzan på lappen, packa i kartong och tryck på mopeden'));
   }
   function actBench() {
     if (!carry && bench) { carry = { pz: bench, on: 'spade' }; bench = null; work(); play('click'); return; }
@@ -667,6 +738,8 @@ export function makeDay(G, opts = {}) {
         tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0))));
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
+    if (k.vip === 'fodelsedag') tip *= 3;
+    vipServed(k, happy, boxOk);
     res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
     if (happy) {
       res.happy++;
@@ -828,6 +901,12 @@ export function makeDay(G, opts = {}) {
     const D = bubbleDims(k), iw = D.iw;
     if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, iw, D.ih, fr); }
     else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, iw, D.ih, fr);
+    if (k.vip) {   // s4: specialgästens lapp ovanför bubblan
+      const l = t(VIP[k.vip].tag), lw = textW(SMALL, l) + 6, lx = Math.max(1, Math.min(FW - lw - 1, ix + (iw >> 1) - (lw >> 1))), ly = iy - 11;
+      ctx.fillStyle = '#17151a'; ctx.fillRect(lx, ly, lw, 9);
+      ctx.fillStyle = '#5a3a10'; ctx.fillRect(lx + 1, ly + 1, lw - 2, 7);
+      ctxText(ctx, SMALL, l, lx + 3, ly + 2, GOLD);
+    }
     // «1 MARGHERITA»
     const w1 = textW(SMALL, D.n1), gap = w1 + 2 + textW(SMALL, D.name) + 2 <= iw ? 2 : 1, nm = fit(D.name, iw - w1 - gap - 2), wn = w1 + gap + textW(SMALL, nm), x1 = ix + ((iw - wn) >> 1);
     ctxText(ctx, SMALL, D.n1, x1, iy + 2, '#b8281e');
@@ -1216,6 +1295,8 @@ export function makeDay(G, opts = {}) {
       updWaiter(dt);
       updBagare(dt);
       updDelivery(dt);
+      updVip();
+      if (vipSign && (vipSign.t -= dt) <= 0) vipSign = null;
       if (workT > 0) workT -= dt;
       if (trashT > 0) trashT -= dt;
       // ugnen gräddar
@@ -1253,7 +1334,7 @@ export function makeDay(G, opts = {}) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           if (!k.tut) k.patience -= dt * pf;
-          if (k.patience <= 0) { k.angry = true; leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
+          if (k.patience <= 0) { k.angry = true; leave(k); res.left++; if (k.vip === 'fotboll') vipServed(k, false, false); play('sad'); pops.add(k.x, popY(k) + 12, t('Gick hem!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');
@@ -1388,7 +1469,7 @@ export function makeDay(G, opts = {}) {
       if (pz && !paused) ui.add('paus', 354, 0, 30, 22);
       drawCoins(ctx, pz ? 357 : 380);
       if (doneCard > 0) drawDoneCard(ctx);
-      if (!closing && !card) { drawLastOrder(ctx); if (lastSign <= 0) drawPhoneSign(ctx); }
+      if (!closing && !card) { drawLastOrder(ctx); if (lastSign <= 0) { if (vipSign) drawBanner(ctx, vipSign.t, 4.2, vipSign.title, vipSign.sub); else drawPhoneSign(ctx); } }
       for (const p of cashPops) {
         const sN = '+' + kr(p.n), w = textW(SMALL, sN) + 4, y = 21 + Math.round(p.age * 5);
         ctx.globalAlpha = p.age > 1 ? Math.max(0, 1.4 - p.age) / 0.4 : 1;
@@ -1751,6 +1832,9 @@ export function makeDay(G, opts = {}) {
     closeCard() { card = null; },
     get paused() { return paused; }, cashIn: (n, x, y, tip) => { res.tips += n; cashIn(n, x, y, tip); }, coins: () => coins.length, shownCash: () => Math.floor(shownCash), earned: () => earned(),
     openCard(i = 0) { card = { sel: i }; },
+    serveVip(i = 0, on = 'tallrik', g = 3) { const k = customers.filter((c) => c.vip && c.state === 'sit')[i]; if (!k) return null; const r = menu[k.wish]; const pz = { ...perfect(r), bake: g === 3 ? 6 : 12, okT: 4, burnT: 9 }; const ok = serveTo(k, { pz, on, mark: k.wish + 1 }, false); return { ok, tips: res.tips, happy: res.happy }; },
+    seatAll() { for (const k of customers) if (k.state === 'walk') { const [x, y] = k.path[k.path.length - 1]; k.x = x; k.y = y; k.path = []; k.state = 'sit'; k.dir = 'down'; } },
+    vip: (kind) => spawnVip(kind), vipPlan: () => vipPlan.map((p) => ({ ...p, at: Math.round(p.at) })),
     phone(wish = 0, kv = 1) { phones.push({ id: ++phoneSeq, wish, kv, pat: PHONE_PAT, pmax: PHONE_PAT }); },
     phones: () => phones.map((o) => ({ wish: o.wish, kv: o.kv, pat: Math.round(o.pat) })),
     moped: () => (moped ? { t: +moped.t.toFixed(1), trip: moped.trip, pay: moped.pay } : null),

@@ -456,4 +456,17 @@ export const EN = {
   'Vilket kvarter?': 'Which area?',
   'Hemkörning!': 'Delivery!',
   'Baka pizzan på lappen, packa i kartong och tryck på mopeden': 'Bake the pizza on the slip, box it and tap the moped',
+  // s4 Specialgäster 0.7.2
+  'Matkritikern': 'The food critic',
+  'Matkritiker': 'Food critic',
+  'Bara en perfekt pizza duger. Bonus om den är det': 'Only a perfect pizza will do. Bonus if it is',
+  'Födelsedagsbarnet': 'The birthday guest',
+  'Födelsedag': 'Birthday',
+  'Har lite bråttom, men dricksen blir tre gånger så stor': 'In a bit of a hurry, but tips triple',
+  'Fotbollslaget': 'Football team',
+  'Tre i samma tröja vill ha samma pizza. Lagbonus när alla fått sin': 'Three in matching shirts, same pizza. Team bonus when all are served',
+  'Fem stjärnor i tidningen!': 'Five stars in the paper!',
+  'Sågad i tidningen!': 'Panned in the paper!',
+  'Grattis på födelsedagen!': 'Happy birthday!',
+  'Laget är mätt!': 'The team is full!',
 };
