@@ -11,7 +11,8 @@ Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport p
 - App Store: 1.1 READY_FOR_SALE. **1.2 bygge 6 (spel 0.7.7) WAITING_FOR_REVIEW** (reviewSubmission e751a17f…,
   AFTER_APPROVAL). TestFlight: bygge 6 IN_BETA_TESTING, Carl INSTALLED.
 - Köp i granskning, inskickade för sig (appen är redan ute): **guldugn $2.99** och **vinter $1.99**, båda
-  WAITING_FOR_REVIEW. Spelet visar dem först när StoreKit svarar med produkten (`ny: true` i js/kop.js, `finns()` i js/shop.js).
+  **APPROVED (koll 19 dec)** – syns nu i butiken (StoreKit svarar med dem; `ny: true` i js/kop.js, `finns()` i js/shop.js).
+- 19 dec: tornet väckte p1. 1.2 står fortfarande WAITING_FOR_REVIEW, så PPO-testet kan inte skapas än.
 
 ## Väntar på Apple – gör detta när du väcks
 1. **När 1.2 är READY_FOR_SALE (p1 del 2, PPO-testet «Köket först»):**
