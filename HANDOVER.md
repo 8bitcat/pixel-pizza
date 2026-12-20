@@ -1,4 +1,4 @@
-# HANDOVER – Pixel Pizza, rapportvalen (38 st), session 2026-12-20 14:40
+# HANDOVER – Pixel Pizza, rapportvalen (38 st), avslutande överlämning 2026-12-20 14:45
 
 Uppdraget: bygga Carls 38 val ur apprapporten (https://kingensdator.taildec823.ts.net/rapport/pizzeria/) i ordning,
 committa per del, släppa (självuppdatering eller bygge + inskick), en rad i BESLUT.md och klart-notis per del.
@@ -32,7 +32,10 @@ Inget jobb pågår, inget bakgrundsskal, ingen egen vakt eller loop.
 
 ## Bevis
 - BESLUT.md: en rad per del (u1 … p6), senaste 0.8.0–0.8.2 och p1 del 1.
-- Läget 20 dec: `node app/tools/asc-app.mjs inskick` (e751a17f WAITING_FOR_REVIEW), `node app/tools/asc-ppo.mjs lista` (tom).
+- Läget 20 dec 14:40: `node app/tools/asc-app.mjs inskick` (e751a17f COMPLETE, 1.2 READY_FOR_DISTRIBUTION),
+  `node app/tools/asc-ppo.mjs lista` (Köket först: WAITING_FOR_REVIEW · 66 %).
+- Push: gh står på carlpalsson (403 mot 8bitcat/pixel-pizza). Pusha med 8bitcat-token utan att byta konto:
+  `T=$(gh auth token --user 8bitcat); git -c credential.helper= -c "credential.helper=!f(){ echo username=8bitcat; echo password=$T; };f" push origin main`.
 - Prov före varje släpp (alla gröna 17 dec): tools/kop-test, play-test, guide-test, samspel-test, offline-test,
   menyplats-test, ljud-test, server/test-tavling, `node tools/i18n-sprak.mjs --utan-butik` → SPRÅKEN GODKÄNDA.
 - Verktyg: app/tools/asc-iap.mjs, app/tools/asc-ppo.mjs, app/tools/asc-app.mjs.
