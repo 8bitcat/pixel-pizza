@@ -13,6 +13,9 @@ Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport p
 - Köp i granskning, inskickade för sig (appen är redan ute): **guldugn $2.99** och **vinter $1.99**, båda
   **APPROVED (koll 19 dec)** – syns nu i butiken (StoreKit svarar med dem; `ny: true` i js/kop.js, `finns()` i js/shop.js).
 - 19 dec: tornet väckte p1. 1.2 står fortfarande WAITING_FOR_REVIEW, så PPO-testet kan inte skapas än.
+- 20 dec 01:05: tornet väckte p1 igen. 1.2 fortfarande WAITING_FOR_REVIEW (inskickat 17 dec 14:53 UTC), inget
+  PPO-test finns (`asc-ppo.mjs lista` tom). Testet skapas inte mot 1.1: variant B kräver ikonen AppIcon-Bagare,
+  som bara finns i 1.2-bygget. p1 står som «pågår» i tornet (`--nu p1`). Tornet meddelar Apples beslut själv.
 
 ## Väntar på Apple – gör detta när du väcks
 1. **När 1.2 är READY_FOR_SALE (p1 del 2, PPO-testet «Köket först»):**
