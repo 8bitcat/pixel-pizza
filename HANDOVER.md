@@ -1,32 +1,27 @@
-# HANDOVER – Pixel Pizza, rapportvalen (38 st), avslutad session 2026-12-20 01:10
+# HANDOVER – Pixel Pizza, rapportvalen (38 st), session 2026-12-20 14:40
 
 Uppdraget: bygga Carls 38 val ur apprapporten (https://kingensdator.taildec823.ts.net/rapport/pizzeria/) i ordning,
 committa per del, släppa (självuppdatering eller bygge + inskick), en rad i BESLUT.md och klart-notis per del.
 Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport pizzeria --klar <ids> --nu <id> --hoppa p7`
 → **37/38 klara**, p1 står som «pågår» (`--nu p1`, satt 20 dec). p7 hoppas över (Carl: «inte nu»).
 
-## Läget nu
-- Spelet (självuppdatering, GitHub Pages): **0.8.2** ute. Allt pushat till 8bitcat/pixel-pizza (main), inget ocommittat.
-- App Store: 1.1 READY_FOR_SALE. **1.2 bygge 6 (spel 0.7.7) WAITING_FOR_REVIEW** sedan 17 dec 14:53 UTC
-  (reviewSubmission e751a17f…, AFTER_APPROVAL). TestFlight: bygge 6 IN_BETA_TESTING, Carl INSTALLED.
-- Köpen guldugn $2.99 och vinter $1.99: APPROVED (koll 19 dec), syns i butiken.
-- 20 dec 01:05: koll igen – 1.2 fortfarande WAITING_FOR_REVIEW, inget PPO-test finns (`asc-ppo.mjs lista` tom).
-  Testet skapas inte mot 1.1, eftersom variant B kräver ikonen AppIcon-Bagare som bara finns i 1.2-bygget.
+## Läget nu (20 dec 14:40)
+- Spelet (självuppdatering): **0.8.2** ute. Allt pushat till 8bitcat/pixel-pizza (main).
+- App Store: **1.2 bygge 6 READY_FOR_DISTRIBUTION** (ute). Köpen guldugn och vinter: APPROVED.
+- **PPO-testet «Köket först» (p1 del 2) är skapat och inskickat 20 dec**: test 32ad1d9d, reviewSubmission da2dd022,
+  läget WAITING_FOR_REVIEW. 66 % trafik: original, A (ny första bild) och B (samma bild + ikonen AppIcon-Bagare), en-US + sv.
 
 ## Klart
-- Alla delar utom p1 del 2 (u1 … p6), se BESLUT.md. p1 del 1 (ny ikon som alternativ ikon, ny första bild,
-  1.2 inskickad) är klar.
+- Alla delar u1 … p6 och p1 del 1, se BESLUT.md. p1 del 2 är inskickad men väntar på att Apple godkänner testet.
 
 ## Väntar på Apple – gör detta när du väcks
-1. **När 1.2 är READY_FOR_SALE (p1 del 2, PPO-testet «Köket först»):**
-   - `node app/tools/asc-ppo.mjs skapa` – test med två varianter (A ny första bild, B samma + ikonen AppIcon-Bagare),
-     en-US + sv, 66 % trafik (en tredjedel var). Bilder: app/store/ppo/<sv|en>/{iphone69,iphone65,ipad}-1.png.
-   - `node app/tools/asc-ppo.mjs skicka` (eget reviewSubmission). När godkänt: `node app/tools/asc-ppo.mjs starta`.
-   - Sedan BESLUT-rad «p1 del 2», klart-notis (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pizzeria Tycoon: Pixel Pizza' --typ annat --text "…"`)
-     och framsteg `--klar p1` (38/38).
-   - Verktyget är otestat mot ett riktigt test (bara `lista` körd). Fel som 409/422: läs svaret, rätta och kör igen.
-2. **Om 1.2 avvisas:** läs avvisningen, rätta, nytt bygge (byggkön, `ios-linux/bygg.sh pixelpizza <ver>`), TestFlight
-   (`node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelpizza`) och skicka in igen (`asc-app.mjs skicka`).
+1. **När testet är godkänt (läget READY_FOR_REVIEW/ACCEPTED, se `node app/tools/asc-ppo.mjs lista`):**
+   `node app/tools/asc-ppo.mjs starta`, därefter en BESLUT-rad «p1 del 2 startad», en klart-notis
+   (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pizzeria Tycoon: Pixel Pizza' --typ annat --text "…"`)
+   och framsteg `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport pizzeria --klar p1` (38/38).
+2. **Om testet avvisas:** läs avvisningen, rätta bilden eller varianten (`asc-ppo.mjs skapa` kör om det som saknas)
+   och skicka in igen med `asc-ppo.mjs skicka`.
+3. Ingen ny appversion är planerad. Nästa version skickas in först när något nytt kräver ett bygge.
 
 ## Byggkön / grafikkortet
 Inget jobb pågår, inget bakgrundsskal, ingen egen vakt eller loop.
