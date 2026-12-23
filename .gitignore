@@ -7,3 +7,4 @@ app/ios/App/build/
 *.log
 
 .vscode/
+tools/out/
