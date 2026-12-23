@@ -67,12 +67,12 @@ export function makeStart(G) {
       const bx = gx + i * (bw + gap), cur = i === g.idx, past = i < g.idx || (cur && !g.ready), big = i === 6;
       etikett(ctx, bx, gy, bw, 30, { bg: past ? '#2f6a3c' : big ? '#a27024' : '#33554a', kant: past ? '#74b64c' : big ? '#f8d058' : '#142420', a: 1 });
       if (cur && g.ready && (tm * 3 | 0) % 2 === 0) { ctx.fillStyle = GOLD; ctx.fillRect(bx - 1, gy - 1, bw + 2, 1); ctx.fillRect(bx - 1, gy + 30, bw + 2, 1); ctx.fillRect(bx - 1, gy, 1, 30); ctx.fillRect(bx + bw, gy, 1, 30); }
-      txt(ctx, t('Dag {0}', i + 1), bx + (bw >> 1), gy + 3, past ? '#8ee03c' : CHALK, { align: 'center' });
+      txt(ctx, t('Dag {0}', i + 1), bx + (bw >> 1), gy + 3, past ? '#a8e468' : CHALK, { align: 'center' });
       { const ic = past ? ICONS.check : ICONS.gift; ctx.drawImage(ic, bx + ((bw - ic.width) >> 1), gy + 10); }
       txt(ctx, kr(giftAmount(sv, i)), bx + (bw >> 1), gy + 20, big ? GOLD : CHALK, { align: 'center' });
     }
     if (g.ready) btn(ctx, 'claim', 192 - 75, y + 68, 150, 24, t('Hämta {0}', kr(giftAmount(sv, g.idx))), { style: 'tomato', font: BIG, icon: ICONS.gift });
-    else txt(ctx, t('Kom tillbaka i morgon för nästa gåva'), 192, y + 76, '#8ee03c', { align: 'center' });
+    else txt(ctx, t('Kom tillbaka i morgon för nästa gåva'), 192, y + 76, '#a8e468', { align: 'center' });
     if (gotT > 0) txt(ctx, '+' + kr(got), 192, y + 80 - Math.round((1.6 - gotT) * 10), GOLD, { font: BIG, align: 'center', shadow: '#3a2a10' });
     ctx.fillStyle = 'rgba(255,248,234,.3)'; for (let xx = x + 10; xx < x + w - 10; xx += 2) ctx.fillRect(xx, y + 100, 1, 1);
     txt(ctx, t('Dagens uppdrag'), x + 10, y + 106, GOLD, { font: BIG });
@@ -81,7 +81,7 @@ export function makeStart(G) {
       const ry = y + 122 + i * 20;
       etikett(ctx, x + 12, ry, 9, 9, { bg: q.done ? '#fffbf0' : '#33554a', kant: '#a4bcae', a: 1 });
       if (q.done) ctx.drawImage(ICONS.check, x + 13, ry + 1);
-      txt(ctx, fit(questText(q), 190), x + 26, ry + 2, q.done ? '#8ee03c' : CHALK);
+      txt(ctx, fit(questText(q), 190), x + 26, ry + 2, q.done ? '#a8e468' : CHALK);
       const pw = 70, px = x + 222, f = Math.min(1, q.have / q.need);
       meter(ctx, px, ry + 2, pw, 5, f);
       const nn = q.need > 1 ? `${q.have}/${q.need}` : '';

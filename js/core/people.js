@@ -702,7 +702,7 @@ function render(L0, dir, frame) {
     else if (x < SW - 1 && src[i + 7]) best = i + 4;
     else if (y < SH - 1 && src[i + ROW + 3]) best = i + ROW;
     if (best < 0) continue;
-    d[i] = src[best] * 0.28 + 14; d[i + 1] = src[best + 1] * 0.24 + 10; d[i + 2] = src[best + 2] * 0.3 + 20; d[i + 3] = 255;
+    d[i] = src[best] * 0.32 + 22; d[i + 1] = src[best + 1] * 0.25 + 13; d[i + 2] = src[best + 2] * 0.28 + 18; d[i + 3] = 255;
   }
   cx.putImageData(img, 0, 0);
   return cv;
@@ -776,7 +776,7 @@ export function drawPerson(ctx, fx, fy, L, dir = 'down', frame = 0) {
   if (frame < 0 || frame > 11) frame = 0;
   const x = Math.round(fx), y = Math.round(fy);
   // skugga
-  ctx.fillStyle = 'rgba(20,12,30,.28)';
+  ctx.fillStyle = 'rgba(44,26,32,.3)';
   const kid = L && L.kid;
   ctx.fillRect(x - (kid ? 4 : 5), y - 1, kid ? 8 : 10, 2);
   ctx.fillRect(x - (kid ? 3 : 4), y + 1, kid ? 6 : 8, 1);

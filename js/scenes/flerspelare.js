@@ -5,7 +5,7 @@
 // båda blir man vänner direkt). Höger: förfrågningar (Ja/Nej) och vännerna (grön prick = online). Överst: min vänkod och
 // «Ange kod». Nederst: «Öppna mitt ställe» (dagen startar och vännerna ser stället i sin lista).
 // Besöket: rummet hos vännen (js/vanner.js V.rum) → vännen skickar «init» → dagsscenen i besöksläge (js/scenes/day.js).
-import { ui, btn, txt, fit, chalkboard, card, GOLD, CHALK, CHALK_DIM, INK, ICONS, BIG, SMALL } from '../ui.js';
+import { ui, etikett, dim, brickWall, btn, txt, fit, chalkboard, card, GOLD, CHALK, CHALK_DIM, INK, ICONS, BIG, SMALL } from '../ui.js';
 import { play } from '../sound.js';
 import { t } from '../i18n.js';
 import { visaKod } from '../vanner.js';
@@ -66,7 +66,7 @@ export function makeFlerspelare(G, opts = {}) {
 
   // spelarens meny (tryck på ett namn): ta bort som vän, blockera, anmäl. Och listan över blockerade.
   function drawMeny(ctx) {
-    ctx.fillStyle = 'rgba(14,10,20,.6)'; ctx.fillRect(0, 0, 384, 216);
+    dim(ctx, 0.6);
     const w = 200, h = meny.lista ? 30 + Math.max(1, Math.min(5, V.state.blockerade.length)) * 14 : 96, x = 92, y = (216 - h) >> 1;
     ctx.drawImage(chalkboard(w, h), x, y);
     btn(ctx, 'm:stang', x + w - 20, y + 5, 14, 13, '', { style: 'paper', icon: ICONS.cross });
@@ -108,7 +108,7 @@ export function makeFlerspelare(G, opts = {}) {
       if (refresh <= 0 && V.me()) { refresh = 8; V.nu(); }
     },
     draw(ctx) {
-      ctx.fillStyle = '#17151a'; ctx.fillRect(0, 0, 384, 216);
+      ctx.drawImage(brickWall(384, 216), 0, 0);
       ctx.drawImage(chalkboard(376, 208), 4, 4);
       txt(ctx, t('Spela ihop'), 14, 13, GOLD, { font: BIG });
       btn(ctx, 'tillbaka', 318, 9, 56, 14, t('Tillbaka'), { style: 'paper', font: SMALL });
@@ -137,7 +137,7 @@ export function makeFlerspelare(G, opts = {}) {
         }
         oppna.slice(0, 7).forEach((o, i) => {
           const y = L.y + 11 + i * 20;
-          ctx.fillStyle = 'rgba(236,232,220,.06)'; ctx.fillRect(L.x, y, L.w, 18);
+          etikett(ctx, L.x, y, L.w, 18, { bg: '#2c4c42', kant: '#3e685a', a: 1 });
           drawPerson(ctx, L.x + 3, y + 4, true);
           txt(ctx, fit(o.namn, 92), L.x + 16, y + 3, CHALK);
           txt(ctx, fit(`${t(o.stalle || '')} · ${t('dag {0}', o.dag || 1)}`, 120), L.x + 16, y + 11, CHALK_DIM);
@@ -186,7 +186,7 @@ export function makeFlerspelare(G, opts = {}) {
       }
       if (msgT > 0 && msg) {
         const w = Math.min(360, msg.length * 5 + 12);
-        ctx.fillStyle = 'rgba(23,21,26,.92)'; ctx.fillRect(192 - (w >> 1), 166, w, 12);
+        etikett(ctx, 192 - (w >> 1), 166, w, 12, { kant: '#d8a034', a: 1 });
         txt(ctx, msg, 192, 169, '#fff4c0', { align: 'center' });
       }
     },

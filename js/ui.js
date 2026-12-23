@@ -73,7 +73,7 @@ export const ICONS = {
   get globe() { return liten('globe', ['.aab.', 'agbbc', 'abggc', 'bggbc', '.bcc.'], { a: BL[0], b: BL[1], c: BL[2], g: B[1] }, true, () => lös(11, 11, (Q) => { klot(Q, 5.5, 5.5, 5.5, 5.5, BL); karta(Q, 1, 1, ['..gg.....', '.ggGg.g..', 'gGGg..gg.', 'gGg....Gg', '.gG...gGg', '..G...GG.', '..g...G..'], { g: B[1], G: B[2] }); })); },
   get coin() { return liten('coin', ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'], { a: M[0], b: M[1], c: M[2], d: M[3] }, true, () => lös(11, 11, (Q) => { klot(Q, 5.5, 5.5, 5.5, 5.5, [M[1], M[1], M[2], M[3], M[4]]); klot(Q, 5.5, 5.5, 4, 4, [M[0], M[1], M[1], M[2], M[3]]); Q.vl(5, 3, 5, M[3]); Q.hl(4, 3, 3, M[3]); Q.hl(4, 7, 3, M[3]); Q.px(3, 2, 0xffffff); })); },
   get slice() { return mapIcon('slice', ['aaaaab', 'bcccdb', '.ctdc.', '.ccc..', '..tc..', '..c...'], { a: F.ek[0], b: F.ek[2], c: 0xffe49c, d: 0xf4c468, t: T[1] }); },
-  get smile() { return mapIcon('smile', ['.aab.', 'akbkb', 'abbbc', 'bkkkc', '.bcc.'], { a: M[0], b: M[1], c: M[2], k: BRUN }); },
+  get smile() { return mapIcon('smile', ['.aab.', 'akbkb', 'abbbc', 'kbbbk', '.kkk.'], { a: M[0], b: M[1], c: M[2], k: BRUN }); },
   get star() { return liten('star', ['..a..', '..a..', 'aabbb', '.bbb.', '.b.c.'], { a: M[0], b: M[1], c: M[2] }); },
   get starOff() { return mapIcon('star0', ['..a..', '..a..', 'aaaaa', '.aaa.', '.a.a.'], { a: 0x7a7268 }, false); },
   get lock() { return mapIcon('lock', ['.sst.', 's...t', 's...t', 'aabbb', 'abkbc', 'abkbc', 'bcccc'], { s: S[1], t: S[3], a: M[0], b: M[1], c: M[2], k: M[4] }); },
