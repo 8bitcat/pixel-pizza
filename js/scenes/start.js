@@ -1,8 +1,9 @@
 // STARTSKÄRMEN: kvällsgatan snett uppifrån (gata.js) – Hålet i väggen med lucka och pyttliten uteservering,
-// folk som köar och äter, bilar. Neonskylten står på taket. Spela / Fortsätt och språkval (språktavlan, 15 språk).
-import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
-import { ui, btn, txt, tw, wrap, fit, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM } from '../ui.js';
+// folk som köar och äter, bilar. Takskylten PIXEL PIZZA står på taket. Spela / Fortsätt och språkval (språktavlan, 15 språk).
+import { BIG, SMALL, text } from '../core/floor-pix.js';
+import { ui, btn, txt, tw, wrap, fit, dim, chalkboard, etikett, meter, ICONS, GOLD, INK, CHALK, CHALK_DIM } from '../ui.js';
 import { makeStreet } from './gata.js';
+import { takskylt } from './gata-konst.js';
 import { BAKER_LOOK } from './day.js';
 import { play, isMuted, setMuted, isSorl, setSorl, music } from '../sound.js';
 import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
@@ -64,26 +65,25 @@ export function makeStart(G) {
     const g = giftState(sv), bw = 44, gap = 4, gx = x + ((w - (7 * bw + 6 * gap)) >> 1), gy = y + 32;
     for (let i = 0; i < 7; i++) {
       const bx = gx + i * (bw + gap), cur = i === g.idx, past = i < g.idx || (cur && !g.ready), big = i === 6;
-      ctx.fillStyle = past ? '#2e4a34' : big ? '#5a4416' : '#2a2a30'; ctx.fillRect(bx, gy, bw, 30);
+      etikett(ctx, bx, gy, bw, 30, { bg: past ? '#2f6a3c' : big ? '#a27024' : '#33554a', kant: past ? '#74b64c' : big ? '#f8d058' : '#142420', a: 1 });
       if (cur && g.ready && (tm * 3 | 0) % 2 === 0) { ctx.fillStyle = GOLD; ctx.fillRect(bx - 1, gy - 1, bw + 2, 1); ctx.fillRect(bx - 1, gy + 30, bw + 2, 1); ctx.fillRect(bx - 1, gy, 1, 30); ctx.fillRect(bx + bw, gy, 1, 30); }
       txt(ctx, t('Dag {0}', i + 1), bx + (bw >> 1), gy + 3, past ? '#8ee03c' : CHALK, { align: 'center' });
-      ctx.drawImage(past ? ICONS.check : ICONS.gift, bx + (bw >> 1) - 2, gy + 11);
+      { const ic = past ? ICONS.check : ICONS.gift; ctx.drawImage(ic, bx + ((bw - ic.width) >> 1), gy + 10); }
       txt(ctx, kr(giftAmount(sv, i)), bx + (bw >> 1), gy + 20, big ? GOLD : CHALK, { align: 'center' });
     }
     if (g.ready) btn(ctx, 'claim', 192 - 75, y + 68, 150, 24, t('Hämta {0}', kr(giftAmount(sv, g.idx))), { style: 'tomato', font: BIG, icon: ICONS.gift });
     else txt(ctx, t('Kom tillbaka i morgon för nästa gåva'), 192, y + 76, '#8ee03c', { align: 'center' });
     if (gotT > 0) txt(ctx, '+' + kr(got), 192, y + 80 - Math.round((1.6 - gotT) * 10), GOLD, { font: BIG, align: 'center', shadow: '#3a2a10' });
-    ctx.fillStyle = 'rgba(236,232,220,.25)'; for (let xx = x + 10; xx < x + w - 10; xx += 2) ctx.fillRect(xx, y + 100, 1, 1);
+    ctx.fillStyle = 'rgba(255,248,234,.3)'; for (let xx = x + 10; xx < x + w - 10; xx += 2) ctx.fillRect(xx, y + 100, 1, 1);
     txt(ctx, t('Dagens uppdrag'), x + 10, y + 106, GOLD, { font: BIG });
     const d = ensureDaily(sv);
     (d?.q || []).forEach((q, i) => {
       const ry = y + 122 + i * 20;
-      ctx.fillStyle = q.done ? '#2f8f46' : '#5a5660'; ctx.fillRect(x + 12, ry, 9, 9);
-      if (q.done) ctx.drawImage(ICONS.check, x + 14, ry + 2);
+      etikett(ctx, x + 12, ry, 9, 9, { bg: q.done ? '#fffbf0' : '#33554a', kant: '#a4bcae', a: 1 });
+      if (q.done) ctx.drawImage(ICONS.check, x + 13, ry + 1);
       txt(ctx, fit(questText(q), 190), x + 26, ry + 2, q.done ? '#8ee03c' : CHALK);
       const pw = 70, px = x + 222, f = Math.min(1, q.have / q.need);
-      ctx.fillStyle = '#17151a'; ctx.fillRect(px, ry + 2, pw, 5);
-      ctx.fillStyle = q.done ? '#45b964' : GOLD; ctx.fillRect(px, ry + 2, Math.round(pw * f), 5);
+      meter(ctx, px, ry + 2, pw, 5, f);
       const nn = q.need > 1 ? `${q.have}/${q.need}` : '';
       if (nn) txt(ctx, nn, px + (pw >> 1), ry + 10, CHALK_DIM, { align: 'center' });
       txt(ctx, '+' + kr(q.reward), x + w - 12, ry + 2, q.done ? CHALK_DIM : GOLD, { align: 'right' });
@@ -105,7 +105,7 @@ export function makeStart(G) {
       const id = 'more:' + g.id;
       ui.add(id, cx, cy, 82, 36, g.id);
       const d = ui.pressed === id ? 1 : 0;
-      ctx.fillStyle = 'rgba(236,232,220,.07)'; ctx.fillRect(cx + d, cy + d, 82, 36);
+      etikett(ctx, cx + d, cy + d, 82, 36, { bg: '#2c4c42', kant: '#3e685a', a: 1 });
       const ic = moreIcon(g.id);
       ctx.fillStyle = INK; ctx.fillRect(cx + 2 + d, cy + 5 + d, ICON_PX + 2, ICON_PX + 2);
       if (ic) ctx.drawImage(ic, cx + 3 + d, cy + 6 + d);
@@ -156,17 +156,18 @@ export function makeStart(G) {
     update(dt) { tm += dt; if (gotT > 0) gotT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; if (guideMsg > 0) guideMsg -= dt; },
     draw(ctx) {
       street.draw(ctx);
-      // neonskylten på taket: PIXEL PIZZA (BIG i 3×, heltalsskala) – flimrar lite
-      const flick = Math.sin(tm * 13) > 0.97 ? 0.4 : 1;
-      const title = 'PIXEL PIZZA', w3 = tw(title, BIG) * 3, bx = 192 - (w3 >> 1) - 8, bw = w3 + 16;
-      ctx.fillStyle = '#2a2a32'; for (const lx of [bx + 14, bx + bw - 16]) ctx.fillRect(lx, 36, 2, 6);   // stagen ner till taket
-      ctx.fillStyle = '#17151a'; ctx.fillRect(bx, 4, bw, 33);
-      ctx.fillStyle = '#3a3440'; ctx.fillRect(bx, 4, bw, 1); ctx.fillRect(bx, 36, bw, 1);
-      ctx.globalAlpha = flick;
-      txt(ctx, 'PIZZERIA TYCOON', 192, 7, '#8ad8ff', { align: 'center' });
-      ctxText(ctx, BIG, title, 192 - (w3 >> 1) + 1, 16, '#5a1014', 3);
-      ctxText(ctx, BIG, title, 192 - (w3 >> 1), 15, '#ff5a4a', 3);
-      ctx.globalAlpha = 1;
+      // takskylten PIXEL PIZZA (BIG i 3×): glödlamporna runt kanten tänds i tur och ordning
+      const title = 'PIXEL PIZZA', w3 = tw(title, BIG) * 3, sk = takskylt(title, w3, (P) => {
+        text(P, SMALL, 'PIZZERIA TYCOON', 13 + ((w3 - tw('PIZZERIA TYCOON')) >> 1), 6, 0xf8d058);
+        for (const [dx, dy, c] of [[2, 3, 0x68192a], [2, 2, 0x68192a], [1, 2, 0x982634], [0, 1, 0xc6aa82], [0, 0, 0xfffbf0]]) text(P, BIG, title, 13 + dx, 12 + dy, c, 1, 3);
+        // undre halvan av bokstäverna en ton mörkare
+        for (let y = 24; y < 33; y++) for (let x = 13; x < 13 + w3; x++) if (P.get(x, y) === 0xfffbf0) P.px(x, y, 0xffe6b0);
+      }), bx = 192 - (sk.width >> 1);
+      ctx.drawImage(sk, bx, 0);
+      const lampor = [];
+      for (let x = 7; x < sk.width - 6; x += 8) lampor.push([x, 1], [x, 36]);
+      for (let y = 10; y < 32; y += 8) lampor.push([1, y], [sk.width - 3, y]);
+      lampor.forEach(([x, y], i) => { const on = (i + (tm * 3 | 0)) % 3 !== 0; ctx.fillStyle = on ? '#fffbe0' : '#a27024'; ctx.fillRect(bx + x, y, 2, 2); if (on) { ctx.fillStyle = 'rgba(255,236,150,.35)'; ctx.fillRect(bx + x - 1, y, 4, 2); ctx.fillRect(bx + x, y - 1, 2, 4); } });
       // knapparna
       const has = G.hasSave();
       // knapparna står på trottoaren framför pizzerian, så att skyltfönstret syns helt
@@ -178,7 +179,7 @@ export function makeStart(G) {
       btn(ctx, 'butik', 322, 6, 56, 20, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       if (has && dailyOn(G.save)) {
         btn(ctx, 'daily', 322, 30, 56, 20, t('I dag'), { style: 'paper', font: SMALL, icon: ICONS.gift });
-        if (dailyNews(G.save) && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = '#17151a'; ctx.fillRect(373, 27, 7, 7); ctx.fillStyle = '#d9433b'; ctx.fillRect(374, 28, 5, 5); }
+        if (dailyNews(G.save) && (tm * 2 | 0) % 2 === 0) { etikett(ctx, 372, 26, 8, 8, { bg: '#ec5a40', a: 1 }); ctx.fillStyle = '#ffd0b8'; ctx.fillRect(374, 28, 1, 1); }
       }
       if (meny) drawMeny(ctx);
       if (more) drawMore(ctx);
