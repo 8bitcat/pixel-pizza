@@ -1,41 +1,40 @@
-# HANDOVER – Pixel Pizza, rapportvalen (38 st), avslutande överlämning 2026-12-20 14:45
+# HANDOVER – Pixel Pizza (Pizzeria Tycoon), omritningen 2026-12-23
 
-Uppdraget: bygga Carls 38 val ur apprapporten (https://kingensdator.taildec823.ts.net/rapport/pizzeria/) i ordning,
-committa per del, släppa (självuppdatering eller bygge + inskick), en rad i BESLUT.md och klart-notis per del.
-Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport pizzeria --klar <ids> --nu <id> --hoppa p7`
-→ **37/38 klara**, p1 står som «pågår» (`--nu p1`, satt 20 dec). p7 hoppas över (Carl: «inte nu»).
+Uppdraget: rita om hela spelet enligt D:\GamesProjects\OMRITNING.md och få ut det. Tidigare överlämning (rapportvalen,
+38 st): `git log -p HANDOVER.md`.
 
-## Läget nu (20 dec 14:40)
-- Spelet (självuppdatering): **0.8.2** ute. Allt pushat till 8bitcat/pixel-pizza (main).
-- App Store: **1.2 bygge 6 READY_FOR_DISTRIBUTION** (ute). Köpen guldugn och vinter: APPROVED.
-- **PPO-testet «Köket först» (p1 del 2) är skapat och inskickat 20 dec**: test 32ad1d9d, reviewSubmission da2dd022,
-  läget WAITING_FOR_REVIEW. 66 % trafik: original, A (ny första bild) och B (samma bild + ikonen AppIcon-Bagare), en-US + sv.
+## Läget
+- **Självuppdatering 0.9.0 är ute** sedan 23 dec (tagg v0.9.0, version.json kontrollerad på webben).
+- **Tornsidan:** https://kingensdator.taildec823.ts.net/rapport/pizzeria-omritning/ (36 vyer, figurerna och ikonerna).
+- **App Store 1.3 på väg:** ny appikon, bagarikon, startbild och nya bilder på 15 språk. Bygget: job-000488 i byggkön,
+  logg `tools/out/bygg.log`. Apples timkvot var slut kl. 07:56.
 
-## Klart
-- Alla delar u1 … p6 och p1 del 1, se BESLUT.md. p1 del 2 är inskickad men väntar på att Apple godkänner testet.
+## Kvar för 1.3, i den här ordningen
+1. Kolla kvoten: `node tools/out/kvot.mjs` (user-hour-rem). Under 1 500 kvar: vänta till nästa timme före bilderna.
+2. `node app/tools/asc-app.mjs nyversion --version 1.3`, sedan `… version` (texterna och Nytt i 1.3).
+3. `node app/tools/asc-app.mjs bilder --om` (270 bilder, cirka 1 000 anrop; `--sprak sv,en-US` tar några språk i taget).
+4. När bygget är VALID: `… bygge`, `… granskning`, `asc-testflight.mjs --bundle io.eightbitcat.pixelpizza`, `… skicka`.
+5. `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --id omritning --klar pizzeria --utfall "självuppdatering 0.9.0 + inskick 1.3"`
+   och KLAR till «Mapp för implementerade rapporter».
 
-## Väntar på Apple – gör detta när du väcks
-1. **När testet är godkänt (läget READY_FOR_REVIEW/ACCEPTED, se `node app/tools/asc-ppo.mjs lista`):**
-   `node app/tools/asc-ppo.mjs starta`, därefter en BESLUT-rad «p1 del 2 startad», en klart-notis
-   (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pizzeria Tycoon: Pixel Pizza' --typ annat --text "…"`)
-   och framsteg `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport pizzeria --klar p1` (38/38).
-2. **Om testet avvisas:** läs avvisningen, rätta bilden eller varianten (`asc-ppo.mjs skapa` kör om det som saknas)
-   och skicka in igen med `asc-ppo.mjs skicka`.
-3. Ingen ny appversion är planerad. Nästa version skickas in först när något nytt kräver ett bygge.
+## PPO-testet «Köket först» (32ad1d9d)
+- Godkänt och igång sedan **21 dec 2026**, 66 % av trafiken. Stoppa det inte: en ny version avbryter det inte.
+- **App Store-bilderna byts när 1.3 godkänns.** Siffrorna före och efter det datumet går inte att jämföra rakt av.
+  Varianternas egna bilder är fortfarande den gamla grafiken. Nya varianter finns i app/store/ppo (en, sv) till nästa test.
 
-## Byggkön / grafikkortet
-Inget jobb pågår, inget bakgrundsskal, ingen egen vakt eller loop.
+## Likheten mot Cafe Tycoon (viktigt inför varje inskick)
+- Likhetskollen rakt av ger för låg siffra, eftersom Cafes kod är omformaterad. Mät på kopior av js/ (utan i18n) som båda
+  formaterats med `prettier --print-width 120 --single-quote`. 23 dec: 27 % (gränsen 30 %), förut 70 %.
+- Det som fortfarande delas: floor-pix, flerspelare, walker, main, notify, delar av day/evening.
+- Kopiera aldrig in figurer eller ritkod från Cafe eller Pixelcity igen. Figurerna ligger i js/folk.
 
-## Öppna frågor till Carl
-- Den gamla rapport-artefakten https://claude.ai/artifact/QCHveUzLe4Y1TV47cjyKVw (från före regeln «bara
-  Tailscale-länk») ligger kvar privat. Raderas bara om Carl säger ja.
+## Verktyg
+- `node tools/omritning.mjs efter [scener]` (36 vyer), `node tools/folk-ark.mjs` (alla figurer), `python tools/tornsida.py`,
+  `node app/tools/ikon.mjs` (ikonerna och startbilden), `node tools/storebilder.mjs <språk>` (PP_PORT styr porten).
+- Prov före släpp: kop-, play-, guide-, samspel-, offline-, menyplats- och ljud-test i tools/, server/test-tavling.mjs och
+  `node tools/i18n-sprak.mjs --utan-butik`. Alla var gröna 23 dec med de nya figurerna.
+- Push (gh står på carlpalsson):
+  `T=$(gh auth token --user 8bitcat); git -c credential.helper= -c "credential.helper=!f(){ echo username=8bitcat; echo password=$T; };f" push origin main`
 
-## Bevis
-- BESLUT.md: en rad per del (u1 … p6), senaste 0.8.0–0.8.2 och p1 del 1.
-- Läget 20 dec 14:40: `node app/tools/asc-app.mjs inskick` (e751a17f COMPLETE, 1.2 READY_FOR_DISTRIBUTION),
-  `node app/tools/asc-ppo.mjs lista` (Köket först: WAITING_FOR_REVIEW · 66 %).
-- Push: gh står på carlpalsson (403 mot 8bitcat/pixel-pizza). Pusha med 8bitcat-token utan att byta konto:
-  `T=$(gh auth token --user 8bitcat); git -c credential.helper= -c "credential.helper=!f(){ echo username=8bitcat; echo password=$T; };f" push origin main`.
-- Prov före varje släpp (alla gröna 17 dec): tools/kop-test, play-test, guide-test, samspel-test, offline-test,
-  menyplats-test, ljud-test, server/test-tavling, `node tools/i18n-sprak.mjs --utan-butik` → SPRÅKEN GODKÄNDA.
-- Verktyg: app/tools/asc-iap.mjs, app/tools/asc-ppo.mjs, app/tools/asc-app.mjs.
+## Öppen fråga till Carl
+- Rapport-artefakten https://claude.ai/artifact/QCHveUzLe4Y1TV47cjyKVw ligger kvar privat. Raderas bara om Carl säger ja.
