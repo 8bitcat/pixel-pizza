@@ -38,14 +38,12 @@ Gemacht von 8bitcat.
 
 **What's New**
 ```
-Neu in 1.2: Die Trattoria öffnet!
-- Ein drittes Lokal mit fünf Tischen, Fähnchen unter der Decke und einem Pizzabäcker zum Einstellen.
-- Stell einen Kassierer ein, der die Kartons zur Mitnahme-Schlange bringt.
-- Lieferung per Moped in vier Stadtteile.
-- Besondere Gäste: der Restaurantkritiker, Geburtstagsfeiern und freitags die Fußballmannschaft.
-- Ein wöchentlicher Pizzawettbewerb gegen deine Freunde.
-- Das Rezeptbuch mit allen Pizzen, die du probiert hast, und acht Geheimrezepten.
-- Einrichtung, die man auf der Straße sieht, ein tägliches Geschenk, tägliche Aufgaben und eine klarere Anleitung.
+Neu in 1.3: Das ganze Spiel ist neu gezeichnet!
+- Alle drei Lokale, die Öfen, die Küchen und die Straße haben neue Pixelgrafik.
+- Ganz neue Gäste und Bäcker mit eigenen Gesichtern, Frisuren und Kleidern.
+- Neue Pizzen, Zutaten, Menütafeln und Knöpfe, die man leichter lesen kann.
+- Ein neues App-Symbol.
+- Der goldene Ofen und die Saisonpizzen sind im Shop.
 ```
 
 **Keywords**

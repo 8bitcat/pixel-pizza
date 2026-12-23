@@ -38,14 +38,12 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Novinky ve verzi 1.2: otevírá se Trattoria!
-- Třetí podnik s pěti stoly, vlaječkami pod stropem a pizzařem, kterého můžeš najmout.
-- Najmi pokladní, která nosí krabice do fronty s sebou.
-- Rozvoz na mopedu do čtyř čtvrtí.
-- Zvláštní hosté: restaurační kritik, narozeninové oslavy a v pátek fotbalový tým.
-- Týdenní soutěž o nejlepší pizzu proti přátelům.
-- Kuchařka se všemi pizzami, které jsi vyzkoušel, a osmi tajnými recepty.
-- Vybavení vidět z ulice, denní dárek, denní úkoly a jasnější průvodce.
+Novinky ve verzi 1.3: celá hra je nově nakreslená!
+- Všechny tři podniky, pece, kuchyně i ulice mají novou pixelovou grafiku.
+- Úplně noví hosté a pizzaři s vlastními tvářemi, účesy a oblečením.
+- Nové pizzy, suroviny, tabule s menu a tlačítka, která se lépe čtou.
+- Nová ikona aplikace.
+- Zlatá pec a sezónní pizzy jsou v obchodě.
 ```
 
 **Keywords**

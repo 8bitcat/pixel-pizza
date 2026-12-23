@@ -38,14 +38,12 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Nowość w 1.2: Trattoria otwarta!
-- Trzeci lokal z pięcioma stolikami, chorągiewkami pod sufitem i pizzaiolo do zatrudnienia.
-- Zatrudnij kasjera, który zanosi pudełka do kolejki na wynos.
-- Dostawy skuterem do czterech dzielnic.
-- Wyjątkowi goście: krytyk kulinarny, przyjęcia urodzinowe i drużyna piłkarska w piątki.
-- Cotygodniowy konkurs pizzy z przyjaciółmi.
-- Książka przepisów ze wszystkimi wypróbowanymi pizzami i ośmioma tajnymi przepisami.
-- Wystrój widoczny z ulicy, codzienny prezent, codzienne zadania i czytelniejszy przewodnik.
+Nowość w 1.3: cała gra narysowana od nowa!
+- Wszystkie trzy lokale, piece, kuchnie i ulica mają nową grafikę pikselową.
+- Zupełnie nowi goście i piekarze z własnymi twarzami, fryzurami i ubraniami.
+- Nowe pizze, składniki, tablice z menu i przyciski, które łatwiej odczytać.
+- Nowa ikona aplikacji.
+- Złoty piec i pizze sezonowe są w sklepie.
 ```
 
 **Keywords**

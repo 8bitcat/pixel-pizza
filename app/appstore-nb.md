@@ -38,14 +38,12 @@ Laget av 8bitcat.
 
 **What's New**
 ```
-Nytt i 1.2: Trattoriaen åpner!
-- Et tredje lokale med fem bord, flagg under taket og en pizzabaker å ansette.
-- Ansett en kasserer som tar eskene til Ta med-køen.
-- Hjemlevering med moped til fire bydeler.
-- Spesielle gjester: matkritikeren, bursdagsselskap og fotballaget på fredager.
-- Ukens pizzakonkurranse mot vennene dine.
-- Oppskriftsboka med alle pizzaene du har prøvd og åtte hemmelige oppskrifter å finne.
-- Interiør som synes på gata, dagens gave, daglige oppdrag og en tydeligere guide.
+Nytt i 1.3: hele spillet er tegnet på nytt!
+- Alle tre lokalene, ovnene, kjøkkenene og gata har fått ny pikselgrafikk.
+- Helt nye gjester og bakere med egne ansikter, frisyrer og klær.
+- Nye pizzaer, råvarer, menytavler og knapper som er lettere å lese.
+- Nytt appikon.
+- Gullovnen og sesongpizzaene finnes i butikken.
 ```
 
 **Keywords**

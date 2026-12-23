@@ -40,14 +40,12 @@ Made by 8bitcat.
 
 **What's New**
 ```
-New in 1.2: the Trattoria opens!
-- A third restaurant with five tables, flags under the ceiling and a pizza baker to hire.
-- Hire a cashier who takes the boxes to the takeaway queue.
-- Moped delivery to four neighbourhoods.
-- Special guests: the food critic, birthday parties and the football team on Fridays.
-- A weekly pizza contest against your friends.
-- The recipe book with every pizza you've tried and eight secret recipes to find.
-- Decorations that show on the street, a daily gift, daily quests and a clearer guide.
+New in 1.3: the whole game is redrawn!
+- All three restaurants, the ovens, the kitchens and the street have new pixel art.
+- Brand new guests and bakers with their own faces, hairstyles and clothes.
+- New pizzas, ingredients, menu boards and buttons that are easier to read.
+- A new app icon.
+- The golden oven and the seasonal pizzas are in the shop.
 ```
 
 **Keywords**

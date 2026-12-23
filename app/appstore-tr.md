@@ -38,14 +38,12 @@ Herkes tek başına başlar. Para biriktir ve yeterince mutlu misafir kazanıp K
 
 **What's New**
 ```
-1.2'de yeni: Trattoria açılıyor!
-- Beş masalı, tavanında bayrakları olan ve işe alınacak bir pizza ustası bulunan üçüncü bir dükkan.
-- Kutuları paket kuyruğuna götüren bir kasiyer işe al.
-- Dört semte mobiletle eve servis.
-- Özel misafirler: yemek eleştirmeni, doğum günü partileri ve cuma günleri futbol takımı.
-- Arkadaşlarınla haftalık pizza yarışması.
-- Denediğin tüm pizzaların ve bulunacak sekiz gizli tarifin olduğu tarif defteri.
-- Sokaktan görünen dekorasyon, günün hediyesi, günlük görevler ve daha net bir rehber.
+1.3'te yeni: oyunun tamamı yeniden çizildi!
+- Üç restoranın hepsi, fırınlar, mutfaklar ve sokak yeni piksel grafiklere kavuştu.
+- Kendi yüzleri, saçları ve kıyafetleri olan yepyeni misafirler ve ustalar.
+- Okuması daha kolay yeni pizzalar, malzemeler, menü tahtaları ve düğmeler.
+- Yeni uygulama simgesi.
+- Altın fırın ve mevsim pizzaları dükkanda.
 ```
 
 **Keywords**

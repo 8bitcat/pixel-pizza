@@ -38,14 +38,12 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Uutta versiossa 1.2: Trattoria avautuu!
-- Kolmas ravintola, jossa on viisi pöytää, liput katossa ja pizzaleipuri palkattavana.
-- Palkkaa kassa, joka vie laatikot mukaan-jonoon.
-- Kotiinkuljetus mopolla neljään kaupunginosaan.
-- Erikoisvieraat: ruokakriitikko, syntymäpäiväjuhlat ja jalkapallojoukkue perjantaisin.
-- Viikoittainen pizzakilpailu ystäviä vastaan.
-- Reseptikirja, jossa ovat kaikki kokeilemasi pizzat ja kahdeksan salaista reseptiä.
-- Kadulle näkyvä sisustus, päivän lahja, päivittäiset tehtävät ja selkeämpi opas.
+Uutta versiossa 1.3: koko peli on piirretty uudelleen!
+- Kaikki kolme ravintolaa, uunit, keittiöt ja katu ovat saaneet uuden pikseligrafiikan.
+- Aivan uudet asiakkaat ja leipurit, joilla on omat kasvot, kampaukset ja vaatteet.
+- Uudet pizzat, raaka-aineet, ruokalistat ja painikkeet, joita on helpompi lukea.
+- Uusi sovelluskuvake.
+- Kultauuni ja kausipizzat ovat kaupassa.
 ```
 
 **Keywords**

@@ -41,14 +41,12 @@ Feito por 8bitcat.
 
 **What's New**
 ```
-Novidades da 1.2: a Trattoria abriu!
-- Um terceiro restaurante com cinco mesas, bandeirinhas no teto e um pizzaiolo para contratar.
-- Contrate um caixa que leva as caixas para a fila de viagem.
-- Entrega de moto em quatro bairros.
-- Clientes especiais: o crítico gastronômico, festas de aniversário e o time de futebol às sextas.
-- Um concurso semanal de pizza contra seus amigos.
-- O livro de receitas com todas as pizzas que você provou e oito receitas secretas para descobrir.
-- Decoração que aparece na rua, presente diário, missões diárias e um guia mais claro.
+Novidades da 1.3: o jogo inteiro foi redesenhado!
+- Os três restaurantes, os fornos, as cozinhas e a rua têm novos gráficos em pixels.
+- Clientes e pizzaiolos totalmente novos, com rostos, penteados e roupas próprios.
+- Novas pizzas, ingredientes, quadros e botões mais fáceis de ler.
+- Um novo ícone.
+- O forno dourado e as pizzas da estação estão na loja.
 ```
 
 **Keywords**

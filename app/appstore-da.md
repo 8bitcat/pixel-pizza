@@ -38,14 +38,12 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Nyt i 1.2: Trattoriaen åbner!
-- Et tredje sted med fem borde, flag under loftet og en pizzabager at ansætte.
-- Ansæt en kasserer, der tager æskerne til Take away-køen.
-- Udbringning på knallert til fire bydele.
-- Særlige gæster: madanmelderen, fødselsdagsfester og fodboldholdet om fredagen.
-- Ugens pizzakonkurrence mod dine venner.
-- Opskriftsbogen med alle de pizzaer, du har prøvet, og otte hemmelige opskrifter at finde.
-- Indretning, der kan ses på gaden, dagens gave, daglige opgaver og en tydeligere guide.
+Nyt i 1.3: hele spillet er tegnet om!
+- Alle tre steder, ovnene, køkkenerne og gaden har fået ny pixelgrafik.
+- Helt nye gæster og bagere med egne ansigter, frisurer og tøj.
+- Nye pizzaer, råvarer, menutavler og knapper, der er lettere at læse.
+- Nyt appikon.
+- Guldovnen og sæsonpizzaerne er i butikken.
 ```
 
 **Keywords**

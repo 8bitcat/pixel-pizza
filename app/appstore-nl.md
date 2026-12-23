@@ -41,14 +41,12 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Nieuw in 1.2: de Trattoria gaat open!
-- Een derde zaak met vijf tafels, vlaggetjes aan het plafond en een pizzabakker om aan te nemen.
-- Neem een kassier aan die de dozen naar de afhaalrij brengt.
-- Bezorgen per brommer in vier wijken.
-- Speciale gasten: de recensent, verjaardagsfeestjes en op vrijdag het voetbalteam.
-- Een wekelijkse pizzawedstrijd tegen je vrienden.
-- Het receptenboek met alle pizza's die je hebt geprobeerd en acht geheime recepten.
-- Inrichting die je op straat ziet, een dagelijks cadeau, dagelijkse opdrachten en een duidelijkere uitleg.
+Nieuw in 1.3: het hele spel is opnieuw getekend!
+- Alle drie de zaken, de ovens, de keukens en de straat hebben nieuwe pixelart.
+- Gloednieuwe gasten en bakkers met eigen gezichten, kapsels en kleren.
+- Nieuwe pizza's, ingrediënten, menuborden en knoppen die makkelijker te lezen zijn.
+- Een nieuw app-icoon.
+- De gouden oven en de seizoenspizza's staan in de winkel.
 ```
 
 **Keywords**

@@ -38,14 +38,12 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Baru di 1.2: Trattoria dibuka!
-- Restoran ketiga dengan lima meja, bendera di langit-langit, dan pembuat piza yang bisa direkrut.
-- Rekrut kasir yang mengantar kotak ke antrean bawa pulang.
-- Antar pesanan dengan motor ke empat lingkungan.
-- Tamu istimewa: kritikus makanan, pesta ulang tahun, dan tim sepak bola setiap Jumat.
-- Lomba piza mingguan melawan teman-temanmu.
-- Buku resep berisi semua piza yang pernah kamu coba dan delapan resep rahasia untuk ditemukan.
-- Dekorasi yang terlihat dari jalan, hadiah harian, misi harian, dan panduan yang lebih jelas.
+Baru di 1.3: seluruh game digambar ulang!
+- Ketiga restoran, oven, dapur, dan jalan punya grafis piksel baru.
+- Tamu dan pembuat piza yang benar-benar baru dengan wajah, rambut, dan pakaian sendiri.
+- Piza, bahan, papan menu, dan tombol baru yang lebih mudah dibaca.
+- Ikon aplikasi baru.
+- Oven emas dan piza musiman ada di toko.
 ```
 
 **Keywords**
