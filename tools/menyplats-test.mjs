@@ -37,7 +37,7 @@ try {
   for (let i = 0; i < 12; i++) { const f = await st(); if (!(await press('slot'))) break; const g = await st(); priser.push(f.cash - g.cash); }
   const b = await st();
   check(b.slots === 12, `tolv platser efter köpen (${b.slots})`);
-  check(priser[0] === 2500 && priser[1] === 2500 && priser[2] === 5000 && priser[8] === 5000, 'priserna 2 500, 2 500, sedan 5 000 ('  + priser.join(', ') + ')');
+  check(priser.length === 9 && priser.every((x, i) => x === 800 + 400 * i), 'priserna 800, sedan 400 dyrare per plats ('  + priser.join(', ') + ')');
   check(!(await ui()).some((r) => r.id === 'slot'), 'ingen köpknapp vid tolv platser');
   // tolv pizzor på menyn
   await page.evaluate(async () => {

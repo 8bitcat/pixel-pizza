@@ -6,12 +6,13 @@ import { BIG, SMALL } from '../core/floor-pix.js';
 import { inredBild, bokBild, stallning, stolpe, planka, pil } from './smasaker.js';
 import { ui, etikett, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon } from '../pizza-art.js';
-import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, costOf, PACK, suggestPrice } from '../data.js';
+import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, INRED, UTR, costOf, PACK, suggestPrice } from '../data.js';
 import { HEMLIGA, HEMLIG_BONUS, bok, fyllFranMenyn, provadeLista } from '../recept.js';
 import { owns, kop, PRODUCTS, erbjudAktivt, erbjudKvar, startaErbjud, klocka } from '../kop.js';
 import { buy as kopIApp, priceText, canBuy } from '../shop.js';
 import { drawIcon } from '../butik.js';
-import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage, hasInred, buyInred, inredPatience } from '../state.js';
+import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, menuSlots, slotPrice, canBuySlot, buySlot, MENU_MAX, removeMenuPizza, applicants, hireMeters, hire, weekWage, hireUnlockStage, hasInred, buyInred, inredPatience, utrForslag, utrPris, utrNiva, utrSumma, utrNytt, kopUtr, UTR_ALLA } from '../state.js';
+import { drawUtr, utrIkon, PER_SIDA } from './utrustning.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { waiterLook, bagareLook, kassorLook, nameOf, BAKER_LOOK } from './day.js';
@@ -42,6 +43,16 @@ export function makeEvening(G, opts = {}) {
   // uppdrag som blev klara när dagen tog slut (0.6.0)
   if (opts.hemlig) { flash = fit(opts.hemlig, 280); flashT = 4; play('fanfare'); }
   else if (opts.quests?.length) { const q = opts.quests[0]; flash = fit(t('Uppdrag klart!') + ' ' + questText(q) + ' +' + kr(opts.quests.reduce((a, x) => a + x.reward, 0)), 280); flashT = 4.5; }
+  // utrustningen (0.10.0): det som öppnats sedan i går ropas ut och märks på tavlan
+  const nyUtr = utrNytt(s);
+  if (nyUtr.length && !flash) { flash = fit(t('Ny utrustning: {0}', nyUtr.map((u) => t(u.name)).join(', ')), 280); flashT = 4.5; }
+  if (opts.row?.betalt) { flash = fit(t('Betalt till grossisten: {0}', kr(opts.row.betalt)), 280); flashT = 4; }
+  const nyaId = nyUtr.map((u) => u.id);
+  function kopSteg(id) {
+    if (!kopUtr(s, id)) { play('fel'); return; }
+    G.persist(); play('buy'); G.st8?.('utr_' + id); G.st8?.('utr_steg_' + Math.ceil(utrSumma(s) / 10) * 10);
+    if (!utrForslag(s) && utrSumma(s) >= UTR_ALLA && !nextStage(s)) window.balans8?.ingetAttKopa();
+  }
   // m20 (0.5.13): de första kvällarna pekar guiden på verkstaden tills spelaren har öppnat den en gång
   const vHint = () => !s.verkstadSeen && s.day <= 4 && s.menu.length > 0 && !overlay;
   const vSlot = () => { const i = s.menu.findIndex((p) => p.name === 'Hawaii'); return i >= 0 ? i : Math.min(2, s.menu.length - 1); };
@@ -145,7 +156,14 @@ export function makeEvening(G, opts = {}) {
       btn(ctx, 'tab:grossist', X0 + 196, yb - 5, 80, 15, t('Till grossisten'), { style: 'chalk', font: SMALL });
     } else txt(ctx, t('Lagret räcker till menyn.'), X0 + 4, yb, '#c8f0a8');
     // nästa mål
-    goalBlock(ctx, X0 + 4, yb + 14);
+    goalBlock(ctx, X0 + 4, yb + 12);
+    // utrustningen: tavlan, och det billigaste steget direkt på knappen
+    btn(ctx, 'utrknapp', X0 + 4, Y0 + 145, 92, 20, t('Utrustning'), { style: 'paper', font: SMALL, icon: nyaId.length ? ICONS.star : null });
+    const u = utrForslag(s);
+    if (u) {
+      btn(ctx, 'utrkop', X0 + 100, Y0 + 145, 176, 20, fit(t(u.name), 86) + ' ' + (utrNiva(s, u.id) + 1) + '  ' + kr(utrPris(s, u)), { style: 'basil', font: SMALL, disabled: s.cash < utrPris(s, u), data: u.id });
+      ctx.drawImage(utrIkon(u.id), X0 + 104, Y0 + 146);
+    }
   }
   function goalBlock(ctx, x, y) {
     const rd = stageReady(s);
@@ -156,7 +174,7 @@ export function makeEvening(G, opts = {}) {
       if (rd.cashOk && rd.happyOk) btn(ctx, 'tab:lokal', x + 190, y + 8, 82, 24, t('Bygg om!'), { style: 'tomato', font: BIG });
     } else {
       txt(ctx, t('Lokalen: {0}', t(stageOf(s).name)), x, y, GOLD);
-      txt(ctx, t('Nästa lokal, Trattorian, kommer i en uppdatering.'), x, y + 10, CHALK_DIM);
+      meterRow(ctx, x, y + 11, ICONS.star, t('Utrustning'), utrSumma(s), UTR_ALLA, `${utrSumma(s)}/${UTR_ALLA}`);
     }
   }
   function meterRow(ctx, x, y, icon, label, have, need, num) {
@@ -300,12 +318,14 @@ export function makeEvening(G, opts = {}) {
         const lines = wrap(nx.chef ? t('Fem bord, flaggor under taket, gäster med mer tålamod och en pizzabagare att anställa.') : t('Skurat golv, rutiga dukar, fyra bord och en stenugn med två platser.'), 270);
         lines.forEach((l, i) => txt(ctx, l, X0 + 4, Y0 + 132 + i * 8, CHALK));
       }
-      btn(ctx, 'inredning', X0 + 4, Y0 + 158, 140, 26, t('Inredning ({0}/{1})', (s.inred || []).length, INRED.length), { style: 'paper', font: SMALL, icon: ICONS.star });
-      btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
+      btn(ctx, 'inredning', X0 + 4, Y0 + 158, 88, 26, t('Inredning ({0}/{1})', (s.inred || []).length, INRED.length), { style: 'paper', font: SMALL });
+      btn(ctx, 'utrknapp', X0 + 96, Y0 + 158, 74, 26, t('Utrustning'), { style: 'paper', font: SMALL });
+      btn(ctx, 'upgrade', X0 + 174, Y0 + 158, 102, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
     } else {
       card(ctx, X0 + 146, Y0 + 18, 130, 72, { tape: false, tint: 0xe6d8c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
       btn(ctx, 'inredning', X0 + 4, Y0 + 158, 140, 26, t('Inredning ({0}/{1})', (s.inred || []).length, INRED.length), { style: 'paper', font: SMALL, icon: ICONS.star });
+      btn(ctx, 'utrknapp', X0 + 150, Y0 + 158, 126, 26, t('Utrustning'), { style: 'paper', font: SMALL });
       txt(ctx, t('Fler lokaler'), X0 + 162, Y0 + 26, INK, { font: BIG });
       wrap(t('Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
     }
@@ -599,7 +619,7 @@ export function makeEvening(G, opts = {}) {
     txt(ctx, t(overlay.name), x + w / 2, y + 26, INK, { font: BIG, align: 'center' });
     const L = overlay.kind === 'upgrade'
       ? (stageOf(s).chef
-        ? [t('Italienska flaggor under taket.'), t('Fem bord i stället för fyra.'), t('Gästerna har mer tålamod här.'), t('Nu kan du anställa en pizzabagare.')]
+        ? [t('Italienska flaggor under taket.'), t('Fem bord i stället för fyra.'), t('Gästerna har mer tålamod här.'), t('Nu kan du anställa en pizzabagare.'), t('Kuvertavgift: {0} till för varje gäst vid bord.', kr(stageOf(s).kuvert))]
         : [t('Golvet är skurat och borden har rutiga dukar.'), t('Fyra bord i stället för två.'), t('Stenugn med två platser och jämn värme.'), owns('menu') ? t('Sju platser på menyn.') : t('Fem platser på menyn.')])
       : overlay.role === 'bagare'
         ? [t('{0} börjar i morgon.', overlay.name), t('Pizzabagaren lägger deg, sås och ost åt dig.')]
@@ -651,9 +671,10 @@ export function makeEvening(G, opts = {}) {
       else if (tab === 'meny') drawMeny(ctx);
       else if (tab === 'lokal') drawLokal(ctx);
       drawVHint(ctx);
-      if (flash && flashT > 0) { const w = tw(flash) + 10; etikett(ctx, 236 - (w >> 1), 178, w, 11, { kant: '#d8a034', a: 1 }); txt(ctx, flash, 236, 181, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
+      if (flash && flashT > 0) { const w = tw(flash) + 10; const fy = tab === 'dagen' ? 194 : 178; etikett(ctx, 236 - (w >> 1), fy, w, 11, { kant: '#d8a034', a: 1 }); txt(ctx, flash, 236, fy + 3, GOLD, { align: 'center' }); }   // ovanför knapparna, inte över dem
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'inred') drawInred(ctx);
+      else if (overlay?.kind === 'utr') drawUtr(ctx, s, overlay.sida, nyaId);
       else if (overlay?.kind === 'recept') drawBok(ctx);
       else if (overlay?.kind === 'erbjud') drawErbjud(ctx);
       else if (overlay?.kind === 'bygge') drawBuild(ctx);
@@ -697,6 +718,9 @@ export function makeEvening(G, opts = {}) {
           bokTillMenyn({ ...pz, price: suggestPrice(pz) });
         }
         else if (id.startsWith('inred:')) { if (buyInred(s, r.data)) { G.persist(); play('buy'); G.st8?.('inred_' + r.data); } else play('fel'); }
+        else if (id.startsWith('utr:')) kopSteg(r.data);
+        else if (id.startsWith('utrsida:')) { overlay.sida += id.endsWith('h') ? 1 : -1; play('tap'); }
+        else if (id === '__disabled' && String(r.data?.id).startsWith('utr:')) { play('fel'); window.balans8?.valutaSlut(); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
             G.persist(); play('fanfare'); overlay = { kind: 'hired', name: nameOf(r.data.nameIx), role: r.data.role };
@@ -712,6 +736,8 @@ export function makeEvening(G, opts = {}) {
       else if (id === 'hire') { overlay = { kind: 'hire' }; play('click'); }
       else if (id.startsWith('saknas:')) kopPase(r.data);
       else if (id === 'receptbok') { fyllFranMenyn(s); G.persist(); overlay = { kind: 'recept', sida: 0 }; play('click'); G.st8?.('receptbok'); }
+      else if (id === 'utrkop') kopSteg(r.data);
+      else if (id === 'utrknapp') { const i = UTR.findIndex((u) => nyaId.includes(u.id)); overlay = { kind: 'utr', sida: i < 0 ? 0 : (i / PER_SIDA) | 0 }; play('click'); G.st8?.('utr_oppnad'); }
       else if (id === 'inredning') { overlay = { kind: 'inred' }; play('click'); G.st8?.('inred_oppnad'); }
       else if (id.startsWith('buy:')) { if (buy(s, r.data)) { play('buy'); G.persist(); } else play('fel'); }
       else if (id === 'restock') { const sp = restockAll(s); if (sp) { play('buy'); say(t('Köpt för {0}', kr(sp))); G.persist(); } }
@@ -719,7 +745,7 @@ export function makeEvening(G, opts = {}) {
         if (!s.verkstadSeen) { const g = vHint(); s.verkstadSeen = true; G.persist(); G.st8?.(g ? 'verkstad_guide' : 'verkstad_forsta'); }
         play('click'); G.goto('designer', { slot: id.startsWith('edit:') ? r.data : s.menu.length });
       }
-      else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('click'); overlay = { kind: 'bygge', t: 0, name: nx.name }; G.st8?.('lokal_' + s.stage); } }
+      else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('click'); overlay = { kind: 'bygge', t: 0, name: nx.name }; G.st8?.('lokal_' + s.stage); window.balans8?.niva(s.stage); } }
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },

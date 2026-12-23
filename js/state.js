@@ -2,7 +2,7 @@
 // Sparas i localStorage under 'pixelpizza.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './folk/index.js';
-import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, INRED, costOf, recipeKey } from './data.js';
+import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, INRED, UTR, UTR_MAX, UTR_VAXT, UTR_TAK, DAY_SECONDS, FORSTA_DAGEN, costOf, recipeKey } from './data.js';
 import { owns } from './kop.js';
 
 export const SAVE_KEY = 'pixelpizza.save';
@@ -33,16 +33,25 @@ export function newGame() {
     history: [],                  // en rad per spelad dag
     last: null,                   // senaste dagens resultat (visas i kvällsmenyn)
     staff: [],                    // anställda
+    utr: {},                      // utrustningens steg { ugn: 3, … } (0.10.0)
+    skuld: 0,                     // råvaror på krita hos grossisten (0.10.0)
     fiveStarDays: 0,              // antal 5-stjärniga dagar (första ger betygsfrågan)
     seed: (Math.random() * 0x7fffffff) | 0,
     created: Date.now(),
   };
 }
 
+const LON_NY = 0.65;
 // Uppgradera en äldre sparfil till nuvarande version (v1 är första; fler steg läggs till här)
 export function migrate(s) {
   if (!s || typeof s !== 'object') return null;
   if (!s.v) s.v = 1;
+  // 0.10.0: sparfiler från tiden före utrustningen. Lönerna sänktes, så de som redan är anställda får också den nya
+  // lönen, och en kassa på minus (gick att fastna i, i Trattorian) börjar om från noll. Inget annat ändras.
+  if (!s.utr) {
+    for (const e of s.staff || []) e.wage = Math.round(e.wage * LON_NY / 5) * 5;
+    if (s.cash < 0) s.cash = 0;
+  }
   const base = newGame();
   for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
   for (const i of INGREDIENTS) if (typeof s.stock[i.id] !== 'number') s.stock[i.id] = 0;
@@ -68,7 +77,8 @@ export const nextStage = (s) => STAGES[s.stage] || null;
 export const MENU_MAX = 12;
 // menyplatser köpta för spelpengar (Carl 13 dec: «upp till 12 platser … de första två köper man för 2500 kr styck»);
 // sedan 5 000 kr styck (en trappa +2 500 per plats blev 92 500 kr för alla nio – för brant)
-export const slotPrice = (s) => ((s.extraSlots || 0) < 2 ? 2500 : 5000);
+// 0.10.0: 800 kr för den första och 400 kr mer för varje, aldrig dyrare än förut
+export const slotPrice = (s) => 800 + 400 * (s.extraSlots || 0);
 export const menuSlots = (s) => Math.min(MENU_MAX, stageOf(s).menuSlots + (owns('menu') ? 2 : 0) + (s.extraSlots || 0));
 export const canBuySlot = (s) => menuSlots(s) < MENU_MAX;
 export function buySlot(s) {
@@ -78,6 +88,42 @@ export function buySlot(s) {
 }
 export const MENU_BONUS = 2;
 
+// ---------- utrustningen (0.10.0) ----------
+export const utrNiva = (s, id) => s?.utr?.[id] || 0;
+// null = öppen, annars vad som saknas: { nojda } | { lokal } | { roll }
+export function utrLast(s, u) {
+  if (utrNiva(s, u.id)) return null;
+  if (u.lokal && s.stage < u.lokal) return { lokal: u.lokal };
+  if (u.nojda && s.happyTotal < u.nojda) return { nojda: u.nojda };
+  if (u.roll && !s.staff.some((e) => e.role === u.roll)) return { roll: u.roll };
+  return null;
+}
+export const utrPris = (s, u) => { const p = u.pris * UTR_VAXT ** utrNiva(s, u.id); return Math.round(p / (1 + p / UTR_TAK) / 10) * 10; };
+export const utrFull = (s, u) => utrNiva(s, u.id) >= UTR_MAX;
+export const utrSumma = (s) => UTR.reduce((a, u) => a + utrNiva(s, u.id), 0);
+export const UTR_ALLA = UTR.length * UTR_MAX;
+// det billigaste steget som går att köpa nu (förslaget på kvällstavlan), eller null när allt är utbyggt
+export const utrForslag = (s) => UTR.filter((u) => !utrFull(s, u) && !utrLast(s, u)).sort((a, b) => utrPris(s, a) - utrPris(s, b))[0] || null;
+export function kopUtr(s, id) {
+  const u = UTR.find((x) => x.id === id);
+  if (!u || utrFull(s, u) || utrLast(s, u) || s.cash < utrPris(s, u)) return false;
+  s.cash -= utrPris(s, u); (s.utr ||= {})[id] = utrNiva(s, id) + 1;
+  return true;
+}
+// det som öppnats sedan spelaren såg tavlan sist (första gången för en gammal sparfil: inget ropas ut)
+export function utrNytt(s) {
+  const oppna = UTR.filter((u) => !utrLast(s, u)).map((u) => u.id), nya = s.utrSett ? oppna.filter((id) => !s.utrSett.includes(id)) : [];
+  if (!s.utrSett || nya.length) s.utrSett = [...new Set([...(s.utrSett || []), ...oppna])];
+  return nya.map((id) => UTR.find((u) => u.id === id));
+}
+// Dörrens takt: större lokal, mer personal och flygblad ger tätare mellan gästerna (tal under 1 = tätare)
+export const dorrTakt = (s) => [1, 0.82, 0.76][Math.min(3, s.stage) - 1] * (1 - 0.04 * s.staff.length) * (1 - 0.015 * utrNiva(s, 'flygblad'));
+// Det gästen betalar utöver menypriset: surdeg i procent, kaffe och kuvertavgift vid bord, läsk till Ta med, glass till barnen
+export const notan = (s, pris, { take = false, group = '' } = {}) => Math.round(pris * (1 + 0.02 * utrNiva(s, 'deg')))
+  + (take ? 2 * utrNiva(s, 'lask') : 2 * utrNiva(s, 'kaffe') + (stageOf(s).kuvert || 0)) + (group === 'barn' || group === 'familjer' ? 4 * utrNiva(s, 'glass') : 0);
+export const dricks = (s, tip) => Math.round(tip * (1 + 0.05 * utrNiva(s, 'burk')));
+export const dagLangd = (s) => (s.day === 1 ? FORSTA_DAGEN : DAY_SECONDS);
+
 // ---------- grossisten ----------
 export const packPrice = (id) => ING[id].cost * PACK;
 export function buy(s, id, packs = 1) {
@@ -86,6 +132,19 @@ export function buy(s, id, packs = 1) {
   s.cash -= price;
   s.stock[id] = (s.stock[id] || 0) + PACK * packs;
   return true;
+}
+// RÅVAROR PÅ KRITA (0.10.0): den som köpt en lokal för sina sista kronor kunde stå utan både råvaror och pengar, och kassan
+// sjönk för alltid. Räcker varken lagret eller kassan till en dags bak lämnar grossisten råvaror till hela
+// menyn. Det dras av senare, högst halva dagens vinst åt gången (endDay). → kronor på krita, 0 = behövs inte
+export function paKrita(s) {
+  const behov = (p) => ['deg', p.sauce, p.cheese, ...p.tops].filter(Boolean);
+  if (Math.max(0, ...s.menu.map((p) => Math.min(...behov(p).map((id) => s.stock[id] || 0)))) >= 6) return 0;
+  const p = [...s.menu].sort((a, b) => costOf(a) - costOf(b))[0], ids = p ? behov(p) : [];
+  if (!p || s.cash >= ids.reduce((a, id) => a + ((s.stock[id] || 0) < PACK ? packPrice(id) : 0), 0)) return 0;
+  let kr = 0;   // hela menyn, så att dagen ger mer än hyran och lönerna
+  for (const id of menuIngredients(s)) { const mal = ['deg', 'tomat', 'mozzarella'].includes(id) ? 20 : 10; while ((s.stock[id] || 0) < mal) { s.stock[id] = (s.stock[id] || 0) + PACK; kr += packPrice(id); } }
+  s.skuld = (s.skuld || 0) + kr;
+  return kr;
 }
 // Råvarorna som menyn använder (deg alltid)
 export function menuIngredients(s) {
@@ -137,13 +196,14 @@ export function endDay(s, res) {
   const wages = s.staff.reduce((a, e) => a + e.wage, 0);
   const row = {
     day: s.day, stage: s.stage, guests: res.guests, happy: res.happy, left: res.left, wrong: res.wrong || 0, closed: res.closed || 0,
-    revenue: res.revenue, tips: res.tips, used: res.used, rent: st.rent, wages,
+    revenue: res.revenue, tips: res.tips, used: res.used, rent: s.day === 1 ? st.rent / 2 : st.rent, wages,
   };
   row.profit = row.revenue + row.tips - row.used - row.rent - row.wages;
   row.stars = dayStars(row);
   if (row.stars === 5) s.fiveStarDays = (s.fiveStarDays || 0) + 1;
   s.stock = { ...res.stock };
-  s.cash += row.revenue + row.tips - row.rent - row.wages;
+  s.cash = Math.max(0, s.cash + row.revenue + row.tips - row.rent - row.wages);   // hyresvärden väntar hellre än att kassan går minus
+  if (s.skuld > 0 && row.profit > 0) { row.betalt = Math.min(s.skuld, Math.ceil(row.profit / 2), Math.round(s.cash)); s.skuld -= row.betalt; s.cash -= row.betalt; }
   s.happyTotal += res.happy;
   s.guestsTotal += res.guests;
   s.history.push(row);
@@ -185,7 +245,7 @@ export function applicants(s) {
   const out = [];
   for (let i = 0; i < 3; i++) {
     const speed = 1 + Math.floor(rng() * 5), friendly = 1 + Math.floor(rng() * 5);
-    const wage = Math.round((90 + 14 * (speed + friendly) + rng() * 20) / 5) * 5;
+    const wage = Math.round((90 + 14 * (speed + friendly) + rng() * 20) * LON_NY / 5) * 5;   // 0.10.0: lägre löner, så att en anställd lönar sig
     // tre olika namn (förr kunde två kort heta Kalle, 12-13)
     let nameIx = Math.floor(rng() * 1e6);
     for (let k = 0; k < 20 && out.some((o) => o.nameIx % FIRST_NAMES.length === nameIx % FIRST_NAMES.length); k++) nameIx = Math.floor(rng() * 1e6);

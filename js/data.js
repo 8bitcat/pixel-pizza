@@ -63,7 +63,7 @@ export const STAGES = [
   { n: 2, id: 'kvarter', name: 'Kvarterspizzerian', tables: 4, ovenSlots: 2, rent: 350, menuSlots: 5, oven: 'sten', patience: 6,
     cost: 2000, needHappy: 50 },
   // s2 (0.7.0): Trattorian – fem bord (köket rymmer inte fler), italienska flaggor, och en pizzabagare att anställa
-  { n: 3, id: 'trattoria', name: 'Trattorian', tables: 5, ovenSlots: 2, rent: 480, menuSlots: 7, oven: 'sten', patience: 12,
+  { n: 3, id: 'trattoria', name: 'Trattorian', tables: 5, ovenSlots: 2, rent: 480, menuSlots: 7, oven: 'sten', patience: 12, kuvert: 20,
     cost: 6000, needHappy: 220, chef: true },
 ];
 // Inredningen (s6, 0.7.4): köps för spelpengar i kvällsmenyn (Lokalen → Inredning). Varje sak ger gästerna 2 s mer
@@ -75,6 +75,30 @@ export const INRED = [
   { id: 'skylt', name: 'Neonskylt', desc: 'En neonskylt som syns långt.', price: 800, pat: 2 },
 ];
 export const NEXT_STAGE_TEXT = 'Fler lokaler kommer i en uppdatering';
+
+// UTRUSTNINGEN (0.10.0, balansrundan): femton saker som byggs ut steg för steg för spelpengar, så att det finns något att
+// köpa varje kväll och något nytt nästan varje dag. nojda = nöjda gäster totalt innan saken öppnas, lokal = lägsta lokal,
+// roll = den anställda som måste finnas. Priset blir UTR_VAXT gånger högre för varje steg men planar ut mot UTR_TAK,
+// så att ett steg aldrig kostar mycket mer än en dags vinst. Effekterna räknas i state.js och day.js.
+export const UTR_MAX = 10, UTR_VAXT = 1.65, UTR_TAK = 3050;
+export const UTR = [
+  { id: 'ugn', name: 'Het ugn', desc: 'Gräddar 3 % fortare', pris: 60 },
+  { id: 'skor', name: 'Snabba skor', desc: 'Du går 3 % fortare', pris: 80 },
+  { id: 'burk', name: 'Dricksburk', desc: '5 % mer dricks', pris: 100, nojda: 20 },
+  { id: 'stolar', name: 'Sköna stolar', desc: 'Gästerna väntar 1 s längre', pris: 120, nojda: 60 },
+  { id: 'flygblad', name: 'Flygblad', desc: 'Fler gäster hittar hit', pris: 160, nojda: 140 },
+  { id: 'moped', name: 'Mopedservice', desc: 'Snabbare körning och 2 kr till', pris: 160, nojda: 210, lokal: 2 },
+  { id: 'deg', name: 'Surdeg', desc: 'Gästerna betalar 2 % mer', pris: 220, nojda: 310 },
+  { id: 'kaffe', name: 'Kaffemaskin', desc: 'Bordsgäster ger 2 kr till', pris: 220, nojda: 420 },
+  { id: 'telefon', name: 'Ny telefon', desc: 'Det ringer oftare', pris: 220, nojda: 530, lokal: 2 },
+  { id: 'lask', name: 'Läskkyl', desc: 'Ta med-gäster ger 2 kr till', pris: 220, nojda: 650 },
+  { id: 'servkurs', name: 'Servitörskurs', desc: 'Servitören går fortare', pris: 240, nojda: 780, roll: 'servitor' },
+  { id: 'glass', name: 'Glassvagn', desc: 'Barn och familjer ger 4 kr till', pris: 260, nojda: 910 },
+  { id: 'kasskurs', name: 'Kassakurs', desc: 'Kassören går fortare', pris: 260, nojda: 1100, roll: 'kassor' },
+  { id: 'bagkurs', name: 'Bagarkurs', desc: 'Pizzabagaren jobbar fortare', pris: 280, nojda: 1330, roll: 'bagare' },
+  { id: 'stamkort', name: 'Stamkort', desc: 'Uppdragen ger 10 % mer', pris: 300, nojda: 1560 },
+];
+export const FORSTA_DAGEN = 75;          // den allra första dagen är kortare och har halv hyra, så att första köpet kommer snabbt
 
 // Personalen (0.1: servitör). Lön per dag; veckolön = 7 dagar.
 // guestsAvg 12 (speltest 2026-12-13, tools/play-test.mjs --skicklig/--kvarter --fart 1): en skicklig ensam bagare

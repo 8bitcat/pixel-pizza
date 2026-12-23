@@ -137,7 +137,6 @@ export function makeButik(G) {
         nm.forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + ny + j * 7, '#982634', { align: 'center' }));
         const dy = cy + ny + 2 + nm.length * 7, room = Math.max(1, Math.floor((cy + ch - bh - 3 - dy) / 7));
         wrap(t(p.desc), cw - 6).slice(0, room).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), dy + j * 7, INK, { align: 'center' }));
-        if (k === 'kassa2') band(cx, cy, t('Populärast'), '#e8b230', '#8a6010', INK);   // «Populärast»
         if (k === 'starter' && erbjudAktivt()) band(cx, cy, klocka(erbjudKvar()), '#cc3a32', '#7a1a1e', '#fff8ec');
         price(k, cx + 4, cy + ch - bh - 3, cw - 8, bh);
       });

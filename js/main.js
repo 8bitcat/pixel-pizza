@@ -1,7 +1,7 @@
 // Pixel Pizza – start. Canvas i 384×216 spelpixlar, förstorad med ett HELTAL i enhetens egna
 // pixlar (aldrig bråkskala, aldrig suddigt). Det som blir över runt bilden får en mörk pixelram.
 // Scenerna: start → dagen (serveringen) → kvällsmenyn ⇄ designern → dagen …
-import { load, save, newGame, wipe, stageOf } from './state.js';
+import { load, save, newGame, wipe, stageOf, paKrita } from './state.js';
 import { ui } from './ui.js';
 import { unlockAudio, play } from './sound.js';
 import { makeStart } from './scenes/start.js';
@@ -69,7 +69,7 @@ const G = {
   },
   goto(name, opts = {}) {
     ui.release();
-    if (name === 'day' && G.save && !opts.besok && !opts.demo) { G.save.phase = 'day'; G.persist(); }
+    if (name === 'day' && G.save && !opts.besok && !opts.demo) { G.save.phase = 'day'; opts = { ...opts, krita: paKrita(G.save) }; G.persist(); }
     const prev = G.scene;
     G.scene = name === 'start' ? makeStart(G) : name === 'day' ? makeDay(G, opts) : name === 'evening' ? makeEvening(G, opts)
       : name === 'flerspelare' ? makeFlerspelare(G, opts) : makeDesigner(G, opts);
@@ -168,6 +168,7 @@ function loop(now) {
     const n = Math.max(1, Math.ceil(G.speed));
     for (let i = 0; i < n; i++) G.scene?.update?.(dt / n);
     G.shop.update(dt);
+    if (G.scene?.name === 'day' || G.scene?.name === 'evening') window.balans8?.tick(dt / G.speed);
     ui.begin();
     vctx.setTransform(1, 0, 0, 1, 0, 0);
     vctx.fillStyle = '#17151a'; vctx.fillRect(0, 0, W, H);

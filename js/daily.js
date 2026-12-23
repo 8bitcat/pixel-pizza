@@ -1,16 +1,16 @@
 // DAGENS GÅVA OCH DAGLIGA UPPDRAG (0.6.0, rapporten m24/s1: «ett skäl att komma tillbaka i morgon»).
 // - Gåvan: en gång per kalenderdag, i en svit på sju dagar som växer (100 … 750 kr, mer i större lokaler).
-//   Missar man en dag börjar sviten om. s.gift = { last: 'YYYY-MM-DD', n: antal hämtade i sviten }.
+//   En missad dag gör ingenting: sviten fortsätter där den var (0.10.0). s.gift = { last: 'YYYY-MM-DD', n: antal hämtade i sviten }.
 // - Uppdragen: tre små uppdrag per kalenderdag («Servera 4 Hawaii», «En dag utan att någon går hem» …).
 //   Belöningen hamnar i kassan direkt när uppdraget blir klart. s.daily = { date, q: [{ id, need, have, wish, reward, done }] }.
 // Allt gäller bara den egna pizzerian från dag 2 (inte guidedagen, besök eller demo).
 import { t, kr } from './i18n.js';
+import { utrNiva } from './state.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 // window.__ppToday: testerna kan låtsas att det är en annan dag
 export const today = () => window.__ppToday || key(new Date());
-const prevDay = (k) => { const [y, m, d] = k.split('-').map(Number); return key(new Date(y, m - 1, d - 1)); };
 const factor = (s) => 1 + 0.5 * ((s.stage || 1) - 1);
 const r10 = (v) => Math.round(v / 10) * 10;
 
@@ -22,7 +22,7 @@ export const dailyOn = (s) => !!s && s.day >= 2;
 export function giftState(s) {
   const g = s.gift || {}, d = today();
   if (g.last === d) return { ready: false, idx: (g.n - 1) % 7, n: g.n };
-  const n = g.last && g.last === prevDay(d) ? (g.n || 0) + 1 : 1;
+  const n = g.last ? (g.n || 0) + 1 : 1;
   return { ready: true, idx: (n - 1) % 7, n };
 }
 export function claimGift(s) {
@@ -59,11 +59,13 @@ export function ensureDaily(s) {
   s.daily = { date: today(), q: ['serve', ...rest].map((id) => ({ id, have: 0, done: false, reward: r10(KINDS[id].reward * factor(s)), ...KINDS[id].make(s) })) };
   return s.daily;
 }
+// belöningen med stamkortet inräknat (utrustningen, 0.10.0)
+export const questReward = (s, q) => (q.done ? q.reward : r10(q.reward * (1 + 0.1 * utrNiva(s, 'stamkort'))));
 function bump(s, q, have) {
   if (q.done) return null;
   q.have = Math.min(q.need, have);
   if (q.have < q.need) return null;
-  q.done = true; s.cash += q.reward;
+  q.reward = questReward(s, q); q.done = true; s.cash += q.reward;
   return q;
 }
 // en pizza serverad (rätt sort): räkna «Servera», nöjda gäster och dricks. Returnerar uppdragen som blev klara.

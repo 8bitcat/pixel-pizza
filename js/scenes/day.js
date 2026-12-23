@@ -12,8 +12,8 @@ import {
   FW, FH, WALL_B, OV, EL, EL_GLASS, PASS, ISL, WS, STAND_Y, BINS, BENCH_FIELDS, AISLE_Y, TABLES_ALL, TAKE, SIGN, TUBES, MENU,
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, ovenGlow, archTop, menuLayout, signW,
 } from '../room.js';
-import { ING, GROUPS, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
-import { stageOf as stageInfo, endDay, seedRng, benchTops, inredPatience } from '../state.js';
+import { ING, GROUPS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey } from '../data.js';
+import { stageOf as stageInfo, endDay, seedRng, benchTops, inredPatience, utrNiva, dorrTakt, notan, dricks, dagLangd } from '../state.js';
 import { questServe, questDayEnd } from '../daily.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
@@ -57,6 +57,7 @@ export function makeDay(G, opts = {}) {
   // demo = demovännen (js/config.js DEMO_KOD): en lokal värddag på en låtsas-sparfil, värden är en bot
   const demo = opts.demo || null, gast = besok || demo;
   const s = besok ? besok.init.save : demo ? demo.save : G.save, st = stageInfo(s), stageN = s.stage;
+  const DAY_SECONDS = gast ? 180 : dagLangd(s);   // den allra första dagen är kortare (0.10.0)
   // TILLSAMMANS: ljud och puffar skickas vidare till besökarna (net.on när någon är inne)
   const net = { on: false, ev: [] };
   const play = (n, o) => { playRaw(n, o); if (net.on) net.ev.push(['s', n, o || 0]); };
@@ -72,7 +73,7 @@ export function makeDay(G, opts = {}) {
   const SLOT_TOP = slots === 1 ? 54 : 53;
   const OVEN_STAND = slots === 1 ? [94] : [OV.mx0 - 8, OV.mx1 + 8];
   const OVEN_POP_Y = slots === 1 ? 44 : 56;
-  let walker = createWalker({ top: 96, bottom: FH - 5, spawn: [WS.x, STAND_Y] });
+  let walker = createWalker({ top: 96, bottom: FH - 5, spawn: [WS.x, STAND_Y], speed: 62 * (1 + 0.03 * utrNiva(s, 'skor')) });
   const ovenBox = slots === 1 ? [EL.x0 - 2, 84, EL.x1 + 2, 95] : [OV.cx - 47, 84, OV.cx + 47, 95];
   const obstacles = [
     [2, 84, 21, 97], ovenBox, [PASS.x0, 84, PASS.x1, 93], [ISL.x0, ISL.front + 1, ISL.x1, ISL.base],
@@ -166,7 +167,7 @@ export function makeDay(G, opts = {}) {
   const passItems = [null, null];     // packade pizzor som väntar på servitören
   let waiter = null;
   if (staff) {
-    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [258, 100], speed: 46 + staff.speed * 6 });
+    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [258, 100], speed: 46 + staff.speed * 6 + utrNiva(s, 'servkurs') * 4 });
     W.setObstacles(obstacles);
     waiter = { w: W, look: waiterLook(staff.lookSeed), name: nameOf(staff.nameIx), st: 'idle', item: null, target: null, wait: 0 };
   }
@@ -176,7 +177,7 @@ export function makeDay(G, opts = {}) {
   const kStaff = s.staff.find((e) => e.role === 'kassor');
   let kassor = null;
   if (kStaff) {
-    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [318, 190], speed: 44 + kStaff.speed * 6 });
+    const W = createWalker({ top: 96, bottom: FH - 5, spawn: [318, 190], speed: 44 + kStaff.speed * 6 + utrNiva(s, 'kasskurs') * 4 });
     W.setObstacles(obstacles);
     kassor = { w: W, look: kassorLook(kStaff.lookSeed), name: nameOf(kStaff.nameIx), st: 'idle', item: null, target: null, wait: 0, home: [318, 190], onlyTake: true };
   }
@@ -187,7 +188,7 @@ export function makeDay(G, opts = {}) {
   let bagare = null;
   if (bagStaff) {
     const W = createWalker({ top: 96, bottom: FH - 5, spawn: [17, STAND_Y], speed: 30 });
-    bagare = { w: W, look: bagareLook(bagStaff.lookSeed), name: nameOf(bagStaff.nameIx), t: 0, workT: 0, delay: 4 - 0.4 * bagStaff.speed };
+    bagare = { w: W, look: bagareLook(bagStaff.lookSeed), name: nameOf(bagStaff.nameIx), t: 0, workT: 0, delay: (4 - 0.4 * bagStaff.speed) * (1 - 0.08 * utrNiva(s, 'bagkurs')) };
   }
 
   // ---------- menyn och lagret ----------
@@ -246,7 +247,7 @@ export function makeDay(G, opts = {}) {
     let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < 0.34));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
-    const pat = (tk ? 50 : 56) + (st.patience || 0) + inredPatience(s) - 6 * Math.min(1, dayT() / DAY_SECONDS);   // + inredningen (s6)
+    const pat = (tk ? 50 : 56) + (st.patience || 0) + inredPatience(s) + utrNiva(s, 'stolar') - 6 * Math.min(1, dayT() / DAY_SECONDS);   // + inredningen (s6)
     const k = { look: lookFor(group), group, take: tk, wish: kind, patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     k.path = walkPath(k);
@@ -276,7 +277,7 @@ export function makeDay(G, opts = {}) {
     while (kinds.length < n) kinds.push(pool.shift());
     kinds.forEach((kind, i) => vipPlan.push({ kind, at: DAY_SECONDS * (0.18 + 0.5 * (i + Math.random() * 0.8) / n), done: false }));
   }
-  let vipSign = null;   // { t, title, sub }
+  let vipSign = opts.krita ? { t: 4.2, title: t('Grossisten'), sub: t('Du får råvaror på krita. Betala när du har tjänat pengar') } : null;   // { t, title, sub }
   function spawnVip(kind) {
     const V = VIP[kind];
     if (kind === 'fotboll') {
@@ -478,7 +479,7 @@ export function makeDay(G, opts = {}) {
     if (closing || lastShown) return;
     phoneIn -= dt;
     if (phoneIn > 0) return;
-    phoneIn = 40 + Math.random() * 35;
+    phoneIn = (40 + Math.random() * 35) * (1 - 0.05 * utrNiva(s, 'telefon'));
     if (phones.length >= 2 || dayT() > DAY_SECONDS - LAST_ORDER - 25) return;
     const wish = Math.floor(Math.random() * menu.length), kv = Math.floor(Math.random() * KV.length);
     phones.push({ id: ++phoneSeq, wish, kv, pat: PHONE_PAT, pmax: PHONE_PAT });
@@ -510,9 +511,9 @@ export function makeDay(G, opts = {}) {
       return;
     }
     const o = phones.splice(ix, 1)[0], g = stageOf(carry.pz), m = menu[o.wish];
-    const happy = g === 3, pay = (happy ? m.price : Math.round(m.price / 2)) + KV[kv].fee;
-    const tip = happy ? Math.max(2, Math.round(m.price * (0.06 + 0.16 * Math.max(0, o.pat / o.pmax)))) : 0;
-    moped = { t: 0, trip: KV[kv].trip, pay, tip, happy, kv, m, g, mark: carry.mark };
+    const happy = g === 3, mp = utrNiva(s, 'moped'), pris = notan(s, m.price, { take: true }), pay = (happy ? pris : Math.round(pris / 2)) + KV[kv].fee + 2 * mp;
+    const tip = happy ? dricks(s, Math.max(2, Math.round(m.price * (0.06 + 0.16 * Math.max(0, o.pat / o.pmax))))) : 0;
+    moped = { t: 0, trip: KV[kv].trip * (1 - 0.05 * mp), pay, tip, happy, kv, m, g, mark: carry.mark };
     carry = null; picker = null; work();
     play('box');
     pops.add(40, MOPED.y - 10, t('Mopeden kör till {0}', t(KV[kv].name)), '#fffaee');
@@ -602,6 +603,7 @@ export function makeDay(G, opts = {}) {
       pz.okT = 3.6 + Math.random() * 2;
       pz.burnT = pz.okT + 3.4 + Math.random() * 1.2;
     } else { pz.okT = T_OK; pz.burnT = T_BURN; }
+    { const n = utrNiva(s, 'ugn'), win = pz.burnT - pz.okT; if (n) { pz.okT *= 1 - 0.03 * n; pz.burnT = pz.okT + win; } }   // utrustningen: samma tid innan det bränns
     // p5 (0.8.1): Guldugnen gräddar 30 % fortare och ger 2 sekunder extra innan pizzan bränns
     if (owns('guldugn')) { const win = pz.burnT - pz.okT; pz.okT *= 0.7; pz.burnT = pz.okT + win + 2; }
     oven[sIx] = pz; carry = null; play('ovenin'); work();
@@ -729,7 +731,7 @@ export function makeDay(G, opts = {}) {
       return false;
     }
     const boxOk = (item.on === 'kartong') === k.take;
-    let pay = m.price, tip = 0, happy = false, msg;
+    let pay = notan(s, m.price, k), tip = 0, happy = false, msg;
     if (g === 3) {
       happy = true;
       if (!boxOk) { pay = Math.round(pay * 0.8); msg = k.take ? t('I kartong, tack! -20%') : t('På tallrik, tack! -20%'); }
@@ -741,6 +743,7 @@ export function makeDay(G, opts = {}) {
       }
     } else { pay = Math.round(pay / 2); msg = t(g === 4 ? WHY.burnt : WHY.pale); }
     if (k.vip === 'fodelsedag') tip *= 3;
+    if (tip) tip = dricks(s, tip);
     vipServed(k, happy, boxOk);
     res.guests++; res.revenue += pay; res.tips += tip; cashIn(pay, k.x, popY(k));
     if (happy) {
@@ -988,12 +991,12 @@ export function makeDay(G, opts = {}) {
   function guideStep(k) {
     const r = menu[k.wish];
     const binT = (id, msg) => { const b = binById(id); return { x: b ? b.x : WS.x, y: 107, msg: msg || t('Tryck på {0}', binName(id)), lbl: binName(id) }; };
-    const ovenT = (msg, lbl = t('Ugnen')) => ({ x: SLOT_X[0], y: slots === 1 ? EL.door0 : 42, msg, lbl });
+    const ovenT = (msg, lbl = t('Ugnen'), i = 0) => ({ x: SLOT_X[Math.max(0, i)], y: slots === 1 ? EL.door0 : 42, msg, lbl });
     const trashT2 = (msg) => ({ x: 11, y: 71, msg, lbl: t('Släng') });
     if (carry) {
       const pz = carry.pz;
       if (carry.on === 'spade') {
-        if (pz.bake <= 0) return complete(pz, r) ? ovenT(t('In i ugnen!')) : trashT2(t('Fel pålägg: släng den i soptunnan'));
+        if (pz.bake <= 0) return complete(pz, r) ? ovenT(t('In i ugnen!'), undefined, oven.findIndex((o) => !o)) : trashT2(t('Fel pålägg: släng den i soptunnan'));
         if (kindOf(pz) !== k.wish) return trashT2(t('Ingen vill ha den: släng den'));
         if (stageOf(pz) === 4) return trashT2(t('Bränd: släng den och baka en ny'));
         return k.take ? { x: PASS.boxes, y: 59, msg: t('Ta med: packa den i en kartong'), lbl: t('Kartong') } : { x: PASS.plates, y: 59, msg: t('Äter här: lägg den på en tallrik'), lbl: t('Tallrik') };
@@ -1004,14 +1007,14 @@ export function makeDay(G, opts = {}) {
     }
     // en gyllene eller bränd pizza i ugnen går före allt annat (annars bränns den medan bagaren gör nästa)
     const done = oven.findIndex((o) => o && stageOf(o) >= 3);
-    if (done >= 0) return ovenT(stageOf(oven[done]) === 3 ? t('Gyllene! Tryck på ugnen nu') : t('Bränd! Ta ut den'), t('Ta ut!'));
+    if (done >= 0) return ovenT(stageOf(oven[done]) === 3 ? t('Gyllene! Tryck på ugnen nu') : t('Bränd! Ta ut den'), t('Ta ut!'), done);
     if (bench) {
       if (!fits(bench, r)) return { x: WS.x, y: 103, msg: t('Fel pålägg: ta pizzan och släng den'), lbl: t('Ta pizzan') };
       if (r.sauce && !bench.sauce) return binT(r.sauce);
       if (r.cheese && !bench.cheese) return binT(r.cheese);
       const miss = r.tops.find((x) => !bench.tops.includes(x));
       if (miss) return binT(miss);
-      return oven.some((o) => !o) ? ovenT(t('Klar! Tryck på ugnen')) : ovenT(t('Vänta tills ugnen är ledig'), t('Vänta …'));
+      return oven.some((o) => !o) ? ovenT(t('Klar! Tryck på ugnen'), undefined, oven.findIndex((o) => !o)) : ovenT(t('Vänta tills ugnen är ledig'), t('Vänta …'));
     }
     const baking = oven.some(Boolean);
     const sit = customers.filter((c) => c.state === 'sit');
@@ -1317,7 +1320,7 @@ export function makeDay(G, opts = {}) {
       if (custIn <= 0) {
         const avgStars = menu.reduce((a, m) => a + GROUPS.reduce((b, g) => b + starsFor(m, g.id, m.price) * g.share, 0), 0) / menu.length;
         const busy = Math.sin(Math.min(1, dayT() / DAY_SECONDS) * Math.PI);   // lunchrusningen mitt på dagen
-        custIn = (10.5 - 3.5 * busy + Math.random() * 3) * (1.25 - 0.1 * (avgStars - 3)) * (stageN >= 2 ? 0.82 : 1) * (others.length ? 0.72 : 1);   // fler bagare, fler gäster
+        custIn = (10.5 - 3.5 * busy + Math.random() * 3) * (1.25 - 0.1 * (avgStars - 3)) * dorrTakt(s) * (others.length ? 0.72 : 1);   // fler bagare, fler gäster
         spawn(false);
       }
       const pf = 1 - friendly * 0.04;

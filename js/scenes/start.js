@@ -8,7 +8,7 @@ import { BAKER_LOOK } from './day.js';
 import { play, isMuted, setMuted, isSorl, setSorl, music } from '../sound.js';
 import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION, WEB } from '../config.js';
-import { dailyOn, dailyNews, giftState, giftAmount, claimGift, ensureDaily, questText, today } from '../daily.js';
+import { dailyOn, dailyNews, giftState, giftAmount, claimGift, ensureDaily, questText, questReward, today } from '../daily.js';
 let autoShown = '';   // dagens gåva öppnas av sig själv en gång per kalenderdag
 const PRIVACY = WEB + 'privacy.html';
 
@@ -60,7 +60,7 @@ export function makeStart(G) {
     const x = 12, y = 8, w = 360, h = 200;
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, t('Dagens gåva'), x + 10, y + 9, GOLD, { font: BIG });
-    txt(ctx, t('Missa en dag så börjar gåvorna om'), x + 10, y + 20, CHALK_DIM);
+    txt(ctx, t('Missar du en dag väntar gåvan på dig'), x + 10, y + 20, CHALK_DIM);
     btn(ctx, 'closedaily', x + w - 30, y + 5, 26, 20, '', { style: 'paper', icon: ICONS.cross });
     const g = giftState(sv), bw = 44, gap = 4, gx = x + ((w - (7 * bw + 6 * gap)) >> 1), gy = y + 32;
     for (let i = 0; i < 7; i++) {
@@ -86,7 +86,7 @@ export function makeStart(G) {
       meter(ctx, px, ry + 2, pw, 5, f);
       const nn = q.need > 1 ? `${q.have}/${q.need}` : '';
       if (nn) txt(ctx, nn, px + (pw >> 1), ry + 10, CHALK_DIM, { align: 'center' });
-      txt(ctx, '+' + kr(q.reward), x + w - 12, ry + 2, q.done ? CHALK_DIM : GOLD, { align: 'right' });
+      txt(ctx, '+' + kr(questReward(sv, q)), x + w - 12, ry + 2, q.done ? CHALK_DIM : GOLD, { align: 'right' });
     });
     txt(ctx, t('Belöningen hamnar i kassan direkt. Nya uppdrag i morgon.'), x + 10, y + h - 12, CHALK_DIM);
   }

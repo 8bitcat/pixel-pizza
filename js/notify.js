@@ -1,6 +1,5 @@
 // Notiserna (Carls grundregler: notiser som får folk att komma tillbaka + push från vår egen server).
-// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «pizzerian väntar» nästa dag, påminnelse
-//   om sviten (dagar i rad) på kvällen, «du har råd att bygga om» och en sista efter 3 dagar.
+// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «pizzerian väntar» nästa dag, «du har råd att bygga om» och en sista efter 3 dagar.
 // - Pushkoden skickas till pixelpizza.8bitcat.io (server/), som skickar en «gästerna saknar dig»-push till den som
 //   inte öppnat spelet på 6 dagar (högst var 4:e dag, aldrig 21–08 i telefonens tid, inget efter 3 veckor).
 // Regler (som Santa Surfer): högst 2 lokala per dag, inga 21–08, lov frågas efter första dagen med vinst (inte vid
@@ -44,8 +43,6 @@ const usualHour = () => Math.min(20, Math.max(9, new Date().getHours()));
 export function plan(save, now = Date.now()) {
   const out = [];
   if (!save) return out;
-  const ss = streak(now);
-  if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Öppna pizzerian i kväll!', ss.n) });
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Dagens gåva och tre nya uppdrag väntar. Dag {0}!', save.day) : t('Pizzerian väntar – gästerna är hungriga!') });
   const rd = stageReady(save);
   if (rd && rd.cashOk && rd.happyOk) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Du har råd att bygga om till {0}!', t(rd.stage.name)) });

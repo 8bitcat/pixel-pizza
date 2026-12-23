@@ -10,6 +10,11 @@ Uppdraget: rita om hela spelet enligt D:\GamesProjects\OMRITNING.md och få ut d
   bagarikon, startbild och nya bilder på 15 språk (45 bildset bekräftade av Apple). TestFlight: IN_BETA_TESTING, Carl INSTALLED.
 - Inget jobb pågår, inga vakter eller bakgrundsskal.
 
+## Balansen (0.10.0, gren `balans`, ej släppt)
+- Klar och provad 23 dec. Vad som ändrades står i BESLUT.md. Medan 1.3 granskas går den inte ut som självuppdatering.
+- Släpp när 1.3 är godkänd: slå ihop `balans` till `main`, sedan `node tools/slapp.mjs 0.10.0 "Utrustningen"`.
+- Prov: `node tools/spar-prov.mjs` (gamla sparfiler, fast på noll) och `node tools/balans-prov.mjs start --sta` (riktiga tryck, tider).
+
 ## Nästa steg
 - Medan 1.3 granskas: ingen självuppdatering. Nya ändringar byggs som 1.3 bygge 8 till TestFlight.
 - När 1.3 är godkänd: skriv in datumet här under PPO-testet (då byttes App Store-bilderna). Den släpps av sig själv.

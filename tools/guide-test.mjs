@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots'); fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8971, lang = process.argv.includes('--en') ? 'en' : 'sv';
+const PORT = +(process.env.PP_PORT || 8971), lang = process.argv.includes('--en') ? 'en' : 'sv';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const srv = await startServer(PORT);
 const browser = await chromium.launch();

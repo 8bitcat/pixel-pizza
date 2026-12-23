@@ -1,7 +1,7 @@
 // Remsan överst (18 px): lokalens titel, dagen, nästa mål med mätare, kassan och klockan.
 // Progressionen syns alltid – i serveringen och i kvällsmenyn.
 import { txt, meter, ICONS, GOLD, CHALK, BIG, SMALL, fit } from './ui.js';
-import { stageOf, stageReady, hireMeters } from './state.js';
+import { stageOf, stageReady, hireMeters, utrForslag, utrPris } from './state.js';
 import { t, kr } from './i18n.js';
 import { HUD_H } from './room.js';
 import { Pix, F } from './rita.js';
@@ -21,6 +21,8 @@ export function nextGoal(s) {
     a: { icon: 'smile', have: s.happyTotal, need: st.stage.needHappy, txt: `${s.happyTotal}/${st.stage.needHappy}` },
     b: { icon: 'coin', have: s.cash, need: st.stage.cost, txt: `${Math.max(0, Math.round(s.cash))}/${st.stage.cost}` },
   };
+  const u = utrForslag(s);   // allt annat är klart: nästa steg i utrustningen (0.10.0)
+  if (u) return { title: t('Nästa: {0}', t(u.name)), a: { icon: 'coin', have: s.cash, need: utrPris(s, u), txt: `${Math.max(0, Math.round(s.cash))}/${utrPris(s, u)}` }, b: null };
   return { title: t('Nästa: fler lokaler (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
