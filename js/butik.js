@@ -2,8 +2,9 @@
 // Öppnas från startskärmen, kvällsmenyn och designerns låsta gourmetpålägg. Ritas ovanpå scenen av main.js,
 // som också skickar klicken hit medan den är öppen. Priserna kommer från StoreKit (shop.js), reservpriset i USD.
 // Inget köp ger personal eller intäkter när appen är stängd; Hålet i väggen förblir solo.
-import { ui, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
-import { grid, gset, outlined, gCanvas, cached, ingIcon, spadeSprite } from './pizza-art.js';
+import { ui, etikett, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
+import { cached, ingIcon, spadeSprite } from './pizza-art.js';
+import { F, lös, platta, klot } from './rita.js';
 import { PRODUCTS, ORDER, owns, starterSynlig, erbjudAktivt, erbjudKvar, klocka } from './kop.js';
 import { GOURMET_TOPS, VINTER_TOPS } from './data.js';
 import { buy, restore, priceText, canBuy, finns } from './shop.js';
@@ -13,35 +14,36 @@ import { textW } from './core/floor-pix.js';
 import { STAGES } from './data.js';
 
 // små pixelbilder per köp (ritas en gång)
-function mapIcon(key, rows, pal) {
-  return cached('butik|' + key, () => {
-    const G = grid(rows[0].length, rows.length);
-    rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') gset(G, x, y, pal[r[x]]); });
-    return gCanvas(outlined(G));
-  });
-}
-const BAG_PAL = { a: 0x8a5a30, b: 0xe0c48a, c: 0xc8a466, d: 0xa8844a, e: 0xffd23f, f: 0xb8801c };
-const BAG = ['..a.a..', '...a...', '..bbb..', '.bbbbc.', 'bbbebbc', 'bbeeebc', 'bbbebbd', 'bbeeebd', '.bbbbd.', '..ddd..'];
-const BIGBAG = ['...a.a...', '....a....', '...bbb...', '..bbbbc..', '.bbbbbbc.', 'bbbbebbbc', 'bbbeeebbc', 'bbbbebbbd', 'bbbeeebbd', 'bbbbebbbd', '.bbbbbbd.', '..dddd...'];
-const SAFE = [
-  'aaaaaaaaaaaaaa', 'abbbbbbbbbbbba', 'abccccccccccda', 'abc........cda', 'abc..eeee..cda', 'abc.eff.fe.cda', 'abc.ef.g.e.cda',
-  'abc.eff.fe.cda', 'abc..eeee..cda', 'abc........cda', 'abddddddddddda', 'aaaaaaaaaaaaaa', '.hh........hh.',
-];
-const SAFE_PAL = { a: 0x2a2e36, b: 0x8a94a4, c: 0x6a7484, d: 0x4a525e, e: 0xd8dce4, f: 0xffd23f, g: 0x17151a, h: 0x3a3e46 };
-const COINS = ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'];
-const COIN_PAL = { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a };
-
-// p6: en liten gran med stjärna (Säsongspizzor)
-const GRANI = ['..a..', '..b..', '.bcb.', '..b..', '.bcbb', 'bbcbb', '.bbcb', 'bbbbb', '..d..'];
-const GRANI_PAL = { a: 0xffd23f, b: 0x2f6a3a, c: 0x4a9a4a, d: 0x6a4220 };
-// p5: Guldugnen – en liten stenugn med guldvalv och eld i munnen
-const UGN = [
-  '.....aaaaa.....', '...aabbbbbaa...', '..abbbcbbbbba..', '.abbbbbbbbbbba.', '.abbbggggbbbba.', 'abbbgffffgbbbba',
-  'abbgfeeeefgbbba', 'abbgfehheefgbba', 'abbgfhiihefgbba', 'dddgfiiiiefgddd', 'dddddddddddddd.', '.jjjjjjjjjjjjj.',
-];
-const UGN_PAL = { a: 0x7a3420, b: 0xa8442c, c: 0xc85a3a, d: 0xc2baac, e: 0x3a1208, f: 0xd8a030, g: 0xfff0a0, h: 0xd8601c, i: 0xffc040, j: 0x6a2c1a };
+const T = F.tomat, M = F.massing, S = F.stal, E = F.ek;
+const bild = (key, w, h, rita) => cached('butik|' + key, () => lös(w, h, rita));
+const mynt = () => bild('mynt', 7, 7, (Q) => { klot(Q, 3.5, 3.5, 3.5, 3.5, [M[1], M[1], M[2], M[3], M[3]]); klot(Q, 3.5, 3.5, 2.3, 2.3, [M[0], M[1], M[1], M[2], M[2]]); Q.vl(3, 2, 3, M[3]); });
+// jutesäcken med mynt i öppningen
+const pase = (w, h) => bild(`pase${w}`, w, h, (Q) => {
+  const R = [0xfff0c8, 0xf0d49c, 0xd8b474, 0xb08850, 0x84603a], m = w / 2;
+  klot(Q, m, h - (h - 4) / 2, m, (h - 3) / 2, R); Q.rect(2, h - 2, w - 4, 2, R[3]);
+  for (const [x, y] of [[m - 3, 1], [m, 0], [m + 2, 1]]) { Q.rect(x, y, 3, 3, M[1]); Q.px(x, y, M[0]); }
+  Q.hl(m - 4, 4, 8, T[1]); Q.hl(m - 3, 5, 6, T[2]);
+  klot(Q, m, h - 6, 3, 3, [M[0], M[1], M[1], M[2], M[2]]); Q.vl(m - 0.5, h - 8, 4, M[3]);
+});
+const skap = () => bild('skap', 18, 17, (Q) => {
+  Q.rect(2, 15, 3, 2, S[4]); Q.rect(13, 15, 3, 2, S[4]); platta(Q, 0, 0, 18, 15, F.majblå, 1); platta(Q, 2, 2, 14, 11, F.majblå, 2);
+  klot(Q, 8, 7.5, 3.6, 3.6, S); klot(Q, 8, 7.5, 1.3, 1.3, M); Q.rect(13, 5, 1, 5, M[1]); Q.px(3, 3, M[1]); Q.px(14, 3, M[1]); Q.px(3, 11, M[1]); Q.px(14, 11, M[1]);
+});
+const gran = () => bild('gran', 11, 15, (Q) => {
+  Q.rect(4, 13, 3, 2, F.valnot[2]); for (const [y, n] of [[2, 3], [5, 4], [9, 5]]) for (let j = 0; j < 4; j++) { const b = Math.min(n, j + n - 2); Q.hl(5 - b, y + j, b * 2 + 1, j === 3 ? F.basil[3] : F.basil[2]); Q.hl(5 - b, y + j, b, j === 3 ? F.basil[2] : F.basil[1]); }
+  Q.px(5, 0, M[0]); Q.hl(4, 1, 3, M[1]); for (const [x, y, c] of [[4, 5, T[1]], [7, 8, M[1]], [3, 9, 0x8ac8f0], [6, 11, T[1]]]) Q.px(x, y, c);
+});
+// Guldugnen: guldvalv, tegelkupol och eld
+const ugn = () => bild('guldugn', 23, 17, (Q) => {
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 23; x++) {
+    const d = Math.hypot((x + 0.5 - 11.5) / 11.5, (y + 0.5 - 14) / 14), m = Math.hypot((x + 0.5 - 11.5) / 6, (y + 0.5 - 13) / 7);
+    if (d > 1) continue;
+    Q.px(x, y, m < 0.76 ? (y > 10 ? (x % 3 ? 0xffb038 : 0xffe880) : y > 8 ? 0xd85820 : 0x401610) : m < 1.02 ? (x < 11 ? M[0] : M[1]) : (y % 4 === 3 || (x + (y >> 2) * 3) % 6 === 0) ? F.tegel[3] : x + y < 13 ? F.tegel[0] : F.tegel[1 + (x > 17)]);
+  }
+  platta(Q, 0, 14, 23, 3, M, 1);
+});
 export function drawIcon(ctx, k, cx, cy) {
-  const coin = mapIcon('mynt', COINS, COIN_PAL);
+  const coin = mynt();
   const at = (img, dx, dy) => ctx.drawImage(img, Math.round(cx + dx - img.width / 2), Math.round(cy + dy - img.height / 2));
   if (k === 'starter') {
     at(spadeSprite({ sauce: 'tomat', cheese: 'mozzarella', tops: ['salami'], st: 3 }, true), -6, 0);
@@ -50,20 +52,18 @@ export function drawIcon(ctx, k, cx, cy) {
     GOURMET_TOPS.forEach((id, i) => at(ingIcon(id), -19 + i * 13, (i & 1) ? 2 : -1));
   } else if (k === 'menu') {
     // en liten menytavla med «+2»
-    ctx.fillStyle = INK; ctx.fillRect(cx - 15, cy - 9, 30, 19);
-    ctx.fillStyle = '#5a3a20'; ctx.fillRect(cx - 14, cy - 8, 28, 17);
-    ctx.fillStyle = '#26342c'; ctx.fillRect(cx - 12, cy - 6, 24, 13);
-    ctx.fillStyle = '#a8b0a4'; for (let i = 0; i < 3; i++) ctx.fillRect(cx - 10, cy - 4 + i * 4, 9, 1);
+    at(bild('tavla', 30, 15, (Q) => { platta(Q, 0, 0, 30, 15, E, 1); Q.rect(2, 2, 26, 11, 0x203832); Q.hl(2, 2, 26, 0x142420); }), 0, 0);
+    ctx.fillStyle = '#a8b0a4'; for (let i = 0; i < 3; i++) ctx.fillRect(cx - 11, cy - 3 + i * 3, 9, 1);
     txt(ctx, '+2', cx + 6, cy - 3, GOLD, { font: BIG, align: 'center' });
   } else if (k === 'guldugn') {
-    at(mapIcon('guldugn', UGN, UGN_PAL), 0, 0);
-    at(coin, 11, -6);
+    at(ugn(), 0, 0);
+    at(coin, 15, 4);
   } else if (k === 'vinter') {   // p6: vinterpåläggen och en liten gran med stjärna
     VINTER_TOPS.forEach((id, i) => at(ingIcon(id), -14 + i * 13, (i & 1) ? 2 : -1));
-    at(mapIcon('gran', GRANI, GRANI_PAL), 22, -2);
-  } else if (k === 'kassa1') at(mapIcon('pase1', BAG, BAG_PAL), 0, 0);
-  else if (k === 'kassa2') { at(mapIcon('pase1', BAG, BAG_PAL), -7, 1); at(mapIcon('pase2', BIGBAG, BAG_PAL), 5, -1); }
-  else if (k === 'kassa3') { at(mapIcon('skap', SAFE, SAFE_PAL), -4, 0); at(coin, 12, 5); at(coin, 15, 1); }
+    at(gran(), 23, -1);
+  } else if (k === 'kassa1') at(pase(13, 14), 0, 0);
+  else if (k === 'kassa2') { at(pase(13, 14), -9, 2); at(pase(15, 16), 6, 1); }
+  else if (k === 'kassa3') { at(skap(), -5, 0); at(coin, 10, 5); at(coin, 16, 6); at(coin, 13, 1); }
 }
 
 export function makeButik(G) {
@@ -111,10 +111,10 @@ export function makeButik(G) {
         const p = PRODUCTS.starter, cx = x + 10, cw = w - 20, ch = 50;
         card(ctx, cx, ry, cw, ch, { tape: true, line: false, tint: 0xfbf0d8 });
         drawIcon(ctx, 'starter', cx + 30, ry + 25);
-        txt(ctx, t(p.name), cx + 62, ry + 6, '#9e1b22', { font: BIG });
+        txt(ctx, t(p.name), cx + 62, ry + 6, '#982634', { font: BIG });
         txt(ctx, fit(t(p.desc), cw - 160), cx + 62, ry + 17, INK);
         txt(ctx, fit(starterWorth(), cw - 160), cx + 62, ry + 27, '#1d5a2c');
-        if (erbjudAktivt()) txt(ctx, fit(t('Erbjudandet slutar om {0}', klocka(erbjudKvar())), cw - 160), cx + 62, ry + 37, '#c9323a');
+        if (erbjudAktivt()) txt(ctx, fit(t('Erbjudandet slutar om {0}', klocka(erbjudKvar())), cw - 160), cx + 62, ry + 37, '#cc3a32');
         else txt(ctx, fit(t('Bara en gång'), cw - 160), cx + 62, ry + 37, '#6a6050');
         price('starter', cx + cw - 92, ry + 14, 84, 24);
         ry += ch + 6;
@@ -123,11 +123,10 @@ export function makeButik(G) {
       const n = rest.length, perRow = n > 6 ? 4 : n > 5 ? 3 : 5, gap = 4, cw = Math.floor((w - 20 - gap * (perRow - 1)) / perRow);
       const rows = Math.ceil(n / perRow), ch = Math.floor((y + h - 26 - ry) / rows) - 4;
       const tat = ch < 72;   // två rader med fyra lappar: ikonen högre upp och lägre prisknapp, så att tre rader text får plats
-      const iy = tat ? 10 : 12, ny = tat ? 20 : 23, bh = tat ? 15 : 17;
+      const iy = tat ? 9 : 12, ny = tat ? 20 : 23, bh = tat ? 15 : 17;
       const band = (cx, cy, l, bg, fg, col) => {
         const lw = Math.min(cw - 4, textW(SMALL, l) + 6);
-        ctx.fillStyle = bg; ctx.fillRect(cx + cw - lw - 1, cy - 3, lw, 9);
-        ctx.fillStyle = fg; ctx.fillRect(cx + cw - lw - 1, cy + 5, lw, 1);
+        etikett(ctx, cx + cw - lw - 1, cy - 3, lw, 9, { bg, kant: fg, a: 1 });
         txt(ctx, fit(l, lw - 4), cx + cw - 1 - (lw >> 1), cy - 1, col, { align: 'center' });
       };
       rest.forEach((k, i) => {
@@ -135,16 +134,16 @@ export function makeButik(G) {
         card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' || k === 'starter' || k === 'guldugn' || k === 'vinter' ? 0xfbf0d8 : 0xfbf6ea });
         drawIcon(ctx, k, cx + (cw >> 1), cy + iy);
         const nm = wrap(t(p.name), cw - 6).slice(0, 2);
-        nm.forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + ny + j * 7, '#9e1b22', { align: 'center' }));
+        nm.forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + ny + j * 7, '#982634', { align: 'center' }));
         const dy = cy + ny + 2 + nm.length * 7, room = Math.max(1, Math.floor((cy + ch - bh - 3 - dy) / 7));
         wrap(t(p.desc), cw - 6).slice(0, room).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), dy + j * 7, INK, { align: 'center' }));
         if (k === 'kassa2') band(cx, cy, t('Populärast'), '#e8b230', '#8a6010', INK);   // «Populärast»
-        if (k === 'starter' && erbjudAktivt()) band(cx, cy, klocka(erbjudKvar()), '#c9323a', '#7a1a1e', '#fff8ec');
+        if (k === 'starter' && erbjudAktivt()) band(cx, cy, klocka(erbjudKvar()), '#cc3a32', '#7a1a1e', '#fff8ec');
         price(k, cx + 4, cy + ch - bh - 3, cw - 8, bh);
       });
       btn(ctx, 'shop:restore', x + 10, y + h - 21, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });
       if (flash && flashT > 0) {
-        ctx.fillStyle = INK; ctx.fillRect(x + 116, y + h - 21, 150, 14);
+        etikett(ctx, x + 116, y + h - 21, 150, 14, { kant: '#d8a034', a: 1 });
         txt(ctx, fit(flash, 144), x + 191, y + h - 16, GOLD, { align: 'center' });
       }
     },

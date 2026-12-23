@@ -2,9 +2,10 @@
 // döp pizzan och sätt priset. Förhandsvisningen är samma pizzasprite som i spelet (pizzaGrid),
 // i designerns storlek och i bubblans storlek. Smakprofilen ger betyg per kundgrupp, och en
 // provpanel på tre gäster säger vad de tycker.
-import { personSprite, makeLook } from '../core/people.js';
+import { personSprite, makeLook, hjassa } from '../folk/index.js';
 import { BIG, SMALL, textW } from '../core/floor-pix.js';
-import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, CHALK_DIM, GOLD, INK, TOMATO, dim, chalkboard, meter } from '../ui.js';
+import { skarbrada } from './smasaker.js';
+import { ui, etikett, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, CHALK_DIM, GOLD, INK, TOMATO, dim, chalkboard, meter } from '../ui.js';
 import { pizzaSprite, perfect, ingIcon, bubble, ICON } from '../pizza-art.js';
 import { SAUCES, CHEESES, BASE_TOPS, GOURMET_TOPS, VINTER_TOPS, BENCH_TOPS, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
 import { setMenuPizza, removeMenuPizza } from '../state.js';
@@ -114,7 +115,7 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
     card(ctx, L, y + 72, cw, 56, { tape: false, line: false, tint: 0xfbf6ea });
     txt(ctx, fit(p.name || '?', cw - 10), L + 5, y + 76, INK, { font: BIG });
     txt(ctx, t('Provpanelen ger'), L + 5, y + 89, '#6a6050');
-    txt(ctx, t('{0} poäng', parts.score), L + cw - 5, y + 86, '#9e1b22', { font: BIG, align: 'right' });
+    txt(ctx, t('{0} poäng', parts.score), L + cw - 5, y + 86, '#982634', { font: BIG, align: 'right' });
     txt(ctx, t('Temat'), L + 5, y + 101, '#4a4038'); meter(ctx, L + 52, y + 101, cw - 62, 5, parts.fit);
     txt(ctx, t('Smaken'), L + 5, y + 111, '#4a4038'); meter(ctx, L + 52, y + 111, cw - 62, 5, parts.q);
     const eb = egenBasta();
@@ -158,19 +159,14 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       ctx.drawImage(woodBench(384, 216), 0, 0);
       // ---------- vänster: förhandsvisningen ----------
       // en rund träskärbräda under pizzan
-      ctx.fillStyle = 'rgba(40,20,10,.35)'; ctx.fillRect(16, 63, 124, 2);
-      for (let y = 0; y < 36; y++) {
-        const hw = Math.round(Math.sqrt(1 - ((y - 17.5) / 18) ** 2) * 62);
-        ctx.fillStyle = y < 3 ? '#e8b878' : y > 31 ? '#7a4a24' : y % 5 === 0 ? '#b07a44' : '#c08a50';
-        ctx.fillRect(78 - hw, 28 + y, hw * 2, 1);
-      }
+      ctx.drawImage(skarbrada(), 14, 27);
       const big = pizzaSprite(perfect(p), 'D');
       ctx.drawImage(big, 78 - (big.width >> 1), 46 - (big.height >> 1));
       // bubblan: så ser kunden beställa den
       // samma bubbla som gästerna har (0.5.2): namnet och «Äter här»
       { const nm = fit(p.name || '?', 42), l3 = t('Äter här'), iw = Math.max(30, Math.min(44, Math.max(textW(SMALL, nm), ICON.plate.width + 3 + textW(SMALL, l3)) + 4));
         const [bx, by] = bubble(ctx, 139, 62, iw, 19);
-        txt(ctx, nm, bx + (iw >> 1), by + 2, '#2a1c1e', { align: 'center' });
+        txt(ctx, nm, bx + (iw >> 1), by + 2, '#3a2226', { align: 'center' });
         const w3 = ICON.plate.width + 3 + textW(SMALL, l3), x3 = bx + ((iw - w3) >> 1);
         ctx.drawImage(ICON.plate, x3, by + 9); txt(ctx, l3, x3 + ICON.plate.width + 3, by + 9, '#1f5f8f'); }
       // namnet
@@ -184,25 +180,22 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       txt(ctx, t('Pris'), 8, 98, '#3a2414');
       btn(ctx, 'pminus', 30, 92, 16, 16, '', { style: 'tomato', icon: ICONS.minus });
       card(ctx, 49, 92, 50, 16, { tape: false, line: false });
-      txt(ctx, kr(p.price), 74, 97, '#9e1b22', { font: BIG, align: 'center' });
+      txt(ctx, kr(p.price), 74, 97, '#982634', { font: BIG, align: 'center' });
       btn(ctx, 'pplus', 102, 92, 16, 16, '', { style: 'tomato', icon: ICONS.plus });
       const sug = suggestPrice(p);
       btn(ctx, 'psug', 122, 92, 36, 16, t('Förslag'), { style: 'paper', font: SMALL, sel: p.price === sug });
       const cost = costOf(p);
       txt(ctx, t('Råvaror {0} · förslag {1}', kr(cost), kr(sug)), 8, 113, '#4a2e18');
-      txt(ctx, t('Vinst per pizza {0}', kr(p.price - cost)), 8, 121, p.price - cost > 0 ? '#1d5a2c' : '#9e1b22');
+      txt(ctx, t('Vinst per pizza {0}', kr(p.price - cost)), 8, 121, p.price - cost > 0 ? '#1d5a2c' : '#982634');
       // smakprofilen
       card(ctx, 6, 131, 152, 52, { tape: false, line: false, tint: 0xf6efe0 });
-      txt(ctx, t('Smakprofil'), 11, 134, '#9e1b22');
+      txt(ctx, t('Smakprofil'), 11, 134, '#982634');
       const P = profileOf(p);
-      const cols = ['#e07ab0', '#5a8ac8', '#e0502a', '#e8b030', '#45b964'];
+      const cols = ['#f088b8', '#5e94dc', '#ec5a40', '#f8c040', '#74b64c'];
       TASTE_AXES.forEach((ax, i) => {
         const y = 143 + i * 8;
         txt(ctx, t(TASTE_NAME[ax]), 11, y, INK);
-        const w = Math.min(96, Math.round(P[i] / 6 * 96));
-        ctx.fillStyle = '#d8ccb4'; ctx.fillRect(56, y, 96, 5);
-        ctx.fillStyle = cols[i]; ctx.fillRect(56, y, w, 5);
-        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(56, y, w, 1);
+        meter(ctx, 56, y, 96, 5, P[i] / 6, { col: cols[i], full: cols[i], bg: '#e6d2ae' });
       });
       btn(ctx, 'panel', 6, 188, 98, 22, t('Provsmaka (3 gäster)'), { style: 'basil', font: SMALL });
       btn(ctx, 'tavling', 107, 188, 51, 22, t('Tävling'), { style: 'paper', font: SMALL, icon: ICONS.trophy });
@@ -241,7 +234,7 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       // betyget per kundgrupp eller provpanelen
       if (!panel) {
         card(ctx, 164, 121, 214, 63, { tape: false, line: false, tint: 0xfbf6ea });
-        txt(ctx, t('Betyg per kundgrupp'), 170, 123, '#9e1b22');
+        txt(ctx, t('Betyg per kundgrupp'), 170, 123, '#982634');
         const R = ratingsOf(p, p.price);
         GROUPS.forEach((g, i) => {
           const y = 132 + i * 13;
@@ -257,13 +250,11 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
         panel.forEach((q, i) => {
           const y = 122 + i * 21;
           const spr = personSprite(q.look, 'down', 0);
-          ctx.fillStyle = '#f1ebe0'; ctx.fillRect(167, y, 22, 19);
-          ctx.drawImage(spr, 2, 1, 20, 18, 168, y + 1, 20, 18);
-          ctx.fillStyle = INK; ctx.fillRect(166, y - 1, 24, 1); ctx.fillRect(166, y + 19, 24, 1); ctx.fillRect(166, y, 1, 19); ctx.fillRect(189, y, 1, 19);
+          etikett(ctx, 166, y - 1, 24, 21, { bg: '#c4e4e4', a: 1 });
+          ctx.drawImage(spr, 2, hjassa(q.look), 20, 18, 168, y + 1, 20, 18);
           // pratbubbla med kommentaren
           const w = 182;
-          ctx.fillStyle = INK; ctx.fillRect(193, y, w, 19); ctx.fillRect(191, y + 8, 2, 3);
-          ctx.fillStyle = '#f4f1ea'; ctx.fillRect(194, y + 1, w - 2, 17); ctx.fillRect(192, y + 9, 2, 1);
+          etikett(ctx, 193, y, w, 19, { bg: '#fffaee', kant: '#54342a', a: 1 }); ctx.fillStyle = '#54342a'; ctx.fillRect(191, y + 8, 2, 3); ctx.fillStyle = '#fffaee'; ctx.fillRect(192, y + 9, 2, 1);
           ctx.drawImage(groupIcon(q.gid), 197, y + 2);
           stars(ctx, 209, y + 2, q.st);
           txt(ctx, t(GROUPS.find((g) => g.id === q.gid).name), 247, y + 3, '#6a6050');
@@ -276,11 +267,11 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
       btn(ctx, 'cancel', 166, 186, canDel ? 56 : 70, 24, t('Avbryt'), { style: 'paper', font: SMALL });
       if (canDel) btn(ctx, 'del', 226, 186, 64, 24, delT > 0 ? t('Säker?') : t('Ta bort'), { style: delT > 0 ? 'tomato' : 'paper', font: SMALL, icon: delT > 0 ? null : ICONS.cross });
       btn(ctx, 'save', canDel ? 294 : 252, 186, canDel ? 84 : 126, 24, t('Spara på menyn'), { style: 'tomato', font: SMALL });
-      if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(192 - (w >> 1), 172, w, 11); txt(ctx, flash, 192, 175, GOLD, { align: 'center' }); }
+      if (flash && flashT > 0) { const w = tw(flash) + 10; etikett(ctx, 192 - (w >> 1), 172, w, 11, { kant: '#d8a034', a: 1 }); txt(ctx, flash, 192, 175, GOLD, { align: 'center' }); }
       drawHud(ctx, s);
       // rubriken (vad vi gör just nu) uppe till vänster, ovanför skärbrädan
       const title = old ? t('Ändra pizza {0}', slot + 1) : t('Ny pizza');
-      txt(ctx, title, 7, 20, TOMATO, { font: BIG, shadow: '#3a2414' });
+      txt(ctx, title, 7, 20, '#982634', { font: BIG, shadow: '#fff4dc' });
       if (tav) drawTavling(ctx);
     },
     click(r) {

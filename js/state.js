@@ -1,7 +1,7 @@
 // Sparfilen och spelets ekonomi: kassa, lager, meny, historik, personal, lokalsteg.
 // Sparas i localStorage under 'pixelpizza.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
-import { FIRST_NAMES } from './core/people.js';
+import { FIRST_NAMES } from './folk/index.js';
 import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, INRED, costOf, recipeKey } from './data.js';
 import { owns } from './kop.js';
 
