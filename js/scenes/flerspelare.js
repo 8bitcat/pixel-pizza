@@ -9,7 +9,7 @@ import { ui, etikett, dim, brickWall, btn, txt, fit, chalkboard, card, GOLD, CHA
 import { play } from '../sound.js';
 import { t } from '../i18n.js';
 import { visaKod } from '../vanner.js';
-import { FIRST_NAMES } from '../core/people.js';
+import { FIRST_NAMES } from '../folk/index.js';
 import { DEMO_KOD } from '../config.js';
 import { newGame } from '../state.js';
 

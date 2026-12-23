@@ -6,7 +6,7 @@
 import { boxSprite, tablePlate } from '../pizza-art.js';
 import { paintStreet, paintLedge, paintTable, paintChair, paintLamp, paintBoard, paintCar, CAR_COL, drawOlive, drawLantern, drawNeon, drawJul, drawLada } from './gata-konst.js';
 import { owns } from '../kop.js';
-import { drawPerson, makeLook } from '../core/people.js';
+import { drawPerson, makeLook } from '../folk/index.js';
 import { WALK_SEQ } from '../walker.js';
 
 const W = 384, H = 216;

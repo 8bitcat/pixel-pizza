@@ -4,7 +4,7 @@
 // Baksteget är Pixelcitys pizzeria (D:\GamesProjects\snabbfilen\js\jobs\jobb-pizzeria.js) utan
 // kompisläget: samma stationer, bubblor, tålamod, ugnstimer och soptunna – utbyggt med menyn,
 // lagret, elugnens ojämna värme, betalning/dricks och servitören.
-import { drawPerson, makeLook, FIRST_NAMES } from '../core/people.js';
+import { drawPerson, makeLook, FIRST_NAMES } from '../folk/index.js';
 import { SMALL, BIG, ctxText, textW, css, hash } from '../core/floor-pix.js';
 import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import { pizzaSprite, spadeSprite, plateSprite, boxSprite, tablePlate, ICON, perfect, stageOf, bubble, bubbleSide, TOPS, TOP_IX, T_OK, T_BURN } from '../pizza-art.js';
@@ -32,21 +32,21 @@ const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa
 const OVERTIME = 40;     // m17 (0.5.12): så länge de som redan beställt får vänta på sin pizza efter 14:00
 const WHY = { wrong: 'Fel pizza!', burnt: 'Bränd! Halva priset', pale: 'Blek! Halva priset' };
 
-export const BAKER_LOOK = (() => {
-  const L = makeLook(seedRng(4242));
-  return { ...L, kid: false, top: 'chef', shirt: '#fffaee', accent: '#cc3a32', hat: 'chef', cap: '#fffaee', glasses: false, bag: null, phones: false, beard: false, build: 5, pants: '#2b2b30', shoes: '#1c1c1c' };
-})();
+export const BAKER_LOOK = {
+  skin: '#f4c49c', hair: '#7e4a28', style: 'long', blush: true, build: 5, kid: false, top: 'chef', shirt: '#fffaee', accent: '#cc3a32', hat: 'chef',
+  bottom: 'pants', pants: '#443848', shoes: '#3c2c34', glasses: false, beard: false, bag: null, phones: false,
+};
 export function waiterLook(seed) {
   const L = makeLook(seedRng(seed));
-  return { ...L, kid: false, top: 'shirt', shirt: '#fffaee', accent: '#2f3440', hat: null, bag: null, phones: false, apron: true, pants: '#2b2b30' };
+  return { ...L, kid: false, top: 'shirt', shirt: '#fffaee', accent: '#2f3440', hat: null, bag: null, phones: false, apron: true, bottom: 'pants', pants: '#443848' };
 }
 export function kassorLook(seed) {
   const L = makeLook(seedRng(seed));
-  return { ...L, kid: false, top: 'vest', shirt: '#fffaee', accent: '#cc3a32', hat: null, bag: null, phones: false, pants: '#2b2b30' };
+  return { ...L, kid: false, top: 'vest', shirt: '#fffaee', accent: '#cc3a32', hat: null, bag: null, phones: false, bottom: 'pants', pants: '#443848' };
 }
 export function bagareLook(seed) {
   const L = makeLook(seedRng(seed));
-  return { ...L, kid: false, top: 'chef', shirt: '#fffaee', accent: '#4a8e40', hat: 'chef', cap: '#fffaee', bag: null, phones: false, pants: '#2b2b30', shoes: '#1c1c1c' };
+  return { ...L, kid: false, top: 'chef', shirt: '#fffaee', accent: '#4a8e40', hat: 'chef', cap: '#fffaee', bag: null, phones: false, bottom: 'pants', pants: '#443848', shoes: '#3c2c34' };
 }
 export const nameOf = (ix) => FIRST_NAMES[ix % FIRST_NAMES.length];
 

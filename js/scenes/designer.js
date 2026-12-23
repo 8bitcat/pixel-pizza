@@ -2,7 +2,7 @@
 // döp pizzan och sätt priset. Förhandsvisningen är samma pizzasprite som i spelet (pizzaGrid),
 // i designerns storlek och i bubblans storlek. Smakprofilen ger betyg per kundgrupp, och en
 // provpanel på tre gäster säger vad de tycker.
-import { personSprite, makeLook } from '../core/people.js';
+import { personSprite, makeLook, hjassa } from '../folk/index.js';
 import { BIG, SMALL, textW } from '../core/floor-pix.js';
 import { skarbrada } from './smasaker.js';
 import { ui, etikett, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, CHALK_DIM, GOLD, INK, TOMATO, dim, chalkboard, meter } from '../ui.js';
@@ -251,7 +251,7 @@ export function makeDesigner(G, { slot = 0, preset = null } = {}) {
           const y = 122 + i * 21;
           const spr = personSprite(q.look, 'down', 0);
           etikett(ctx, 166, y - 1, 24, 21, { bg: '#c4e4e4', a: 1 });
-          ctx.drawImage(spr, 2, 1, 20, 18, 168, y + 1, 20, 18);
+          ctx.drawImage(spr, 2, hjassa(q.look), 20, 18, 168, y + 1, 20, 18);
           // pratbubbla med kommentaren
           const w = 182;
           etikett(ctx, 193, y, w, 19, { bg: '#fffaee', kant: '#54342a', a: 1 }); ctx.fillStyle = '#54342a'; ctx.fillRect(191, y + 8, 2, 3); ctx.fillStyle = '#fffaee'; ctx.fillRect(192, y + 9, 2, 1);

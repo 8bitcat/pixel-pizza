@@ -1,7 +1,7 @@
 // KVÄLLSMENYN: griffeltavlan på tegelväggen. Flikar (kritade lappar) till vänster: dagens resultat,
 // grossisten, menyn och lokalen. Under dem anställ-lappen med sina två mätare och den stora
 // tomatröda knappen «Nästa dag». Allt ritas i canvas i spelets formspråk.
-import { personSprite } from '../core/people.js';
+import { personSprite } from '../folk/index.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { inredBild, bokBild, stallning, stolpe, planka, pil } from './smasaker.js';
 import { ui, etikett, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
@@ -85,7 +85,9 @@ export function makeEvening(G, opts = {}) {
     // porträttet: ljusblå fond med ljus ram som ett foto
     ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, 42, 50); ctx.fillStyle = '#fffbf0'; ctx.fillRect(x, y, 40, 48);
     ctx.fillStyle = '#a8d0d8'; ctx.fillRect(x + 2, y + 2, 36, 44); ctx.fillStyle = '#c4e4e4'; ctx.fillRect(x + 2, y + 2, 36, 18);
-    ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, 36, 44); ctx.clip(); ctx.drawImage(spr, 2, 1, 20, 24, x, y, 40, 48); ctx.restore();
+    // hela figuren i spelets egen pixelstorlek, framför en disk med rutig duk
+    ctx.fillStyle = '#7cb8a0'; ctx.fillRect(x + 2, y + 34, 36, 12); ctx.fillStyle = '#acdcc0'; ctx.fillRect(x + 2, y + 34, 36, 1);
+    ctx.fillStyle = 'rgba(44,26,32,.28)'; ctx.fillRect(x + 14, y + 42, 13, 2); ctx.drawImage(spr, x + 8, y + 3);
   }
   // en rad om den sökande, efter vad hen är bra på
   function blurb(a) {
