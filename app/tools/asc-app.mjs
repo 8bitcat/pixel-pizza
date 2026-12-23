@@ -192,13 +192,18 @@ async function laddaUppBild(setId, fil) {
     if (!u.ok) throw new Error(`uppladdningen av ${fileName}: ${u.status} ${await u.text()}`);
   }
   await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
-  for (let i = 0; i < 30; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
-    const st = (await call('GET', `/v1/appScreenshots/${r.data.id}`)).data.attributes.assetDeliveryState;
-    if (st?.state === 'COMPLETE') return 'COMPLETE';
-    if (st?.state === 'FAILED') return `FAILED ${JSON.stringify(st.errors)}`;
+  return r.data.id;
+}
+// Apples timkvot (3 600 anrop) delas av alla spel: bilderna kontrolleras set för set efteråt, inte en och en
+async function kollaSet(setId, antal) {
+  for (let i = 0; i < 12; i++) {
+    await new Promise((res) => setTimeout(res, 6000));
+    const st = (await alla(`/v1/appScreenshotSets/${setId}/appScreenshots`)).map((x) => x.attributes.assetDeliveryState);
+    const fel = st.filter((x) => x?.state === 'FAILED');
+    if (fel.length) throw new Error(`Apple nekade ${fel.length} bilder: ${JSON.stringify(fel[0].errors)}`);
+    if (st.length === antal && st.every((x) => x?.state === 'COMPLETE')) return 'alla COMPLETE';
   }
-  return 'väntar fortfarande';
+  return 'inte klara än, kör koll senare';
 }
 async function bilder() {
   const app = await appen(), v = await versionAv(app);
@@ -226,8 +231,8 @@ async function bilderFor(sv, mapp) {
     const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
     if (gamla.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
     for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
-    for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
-    console.log(`✓ ${B.typ}: ${filer.length} bilder`);
+    for (const f of filer) await laddaUppBild(set.id, path.join(mapp, f));
+    console.log(`✓ ${B.typ}: ${filer.length} bilder, ${await kollaSet(set.id, filer.length)}`);
   }
 }
 
