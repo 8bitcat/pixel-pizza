@@ -1,6 +1,6 @@
 {
-  "version": "0.8.2",
-  "title": "Säsongspizzor",
-  "zip": "app-paket/pixelpizza-0.8.2.zip",
-  "sha256": "a47342765cddb280f8c42c18788332f07e4cc4670e80b85932979abb7e95a89b"
+  "version": "0.9.0",
+  "title": "Hela spelet är omritat",
+  "zip": "app-paket/pixelpizza-0.9.0.zip",
+  "sha256": "5d2d2679fa3c70be247cdeb765af02dc01065ddbb004ac6ca9f89d71f28d313c"
 }
