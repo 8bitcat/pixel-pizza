@@ -75,7 +75,7 @@ function golv(n, x, y) {
     return lx === 0 || ly === 0 ? r[0] : lx === W - 2 || ly === H - 2 ? r[2] : r[1];
   }
   const W = 24, H = 14, ix = Math.floor(x / W), iy = Math.floor(v / H), lx = x - ix * W, ly = v - iy * H, dx = Math.min(lx, W - lx), dy = Math.min(ly, H - ly), h = hash(ix, iy, 5);
-  if (dx * 0.62 + dy < 3.2) return dx * 0.62 + dy < 2.2 ? (ly < 3 ? F.tomat[1] : F.tomat[2]) : F.tomat[3];   // den lilla röda rutan i hörnen
+  if (dx * 0.62 + dy < 2.7) return dx * 0.62 + dy < 1.9 ? (ly < 3 ? F.tomat[1] : F.tomat[2]) : F.tomat[3];   // den lilla röda rutan i hörnen
   if (lx === 0 || ly === 0) return 0xc0a684;
   if (lx === 1 || ly === 1) return 0xfffaec;
   if (Math.abs((lx - 5) * 0.5 + h * 9 - ly) < 0.5 && h > 0.45 && lx > 4 && lx < 18) return 0xe2ceac;   // ådring
