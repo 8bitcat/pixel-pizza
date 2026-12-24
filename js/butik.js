@@ -80,7 +80,7 @@ export function makeButik(G) {
   const B = {
     get open() { return open; },
     worth: () => starterWorth(),   // p3: erbjudandet på kvällen visar samma rad
-    show(src = '') { open = true; from = src; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
+    show(src = '') { open = true; from = src; flashT = 0; play('click'); try { window.stats8?.butik(src || 'okand'); } catch { /* ingen statistik */ } },
     hide() { open = false; play('click'); G.scene?.onShopClosed?.(); },
     update(dt) { if (flashT > 0) flashT -= dt; },
     draw(ctx) {

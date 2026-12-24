@@ -17,6 +17,7 @@
  *   stats8.kopStart(sku, plats)                   spelaren tryckte på köp (före StoreKit-rutan)
  *   stats8.kop(sku, pris, valuta, plats)          köpet gick igenom (pris som tal, valuta 'SEK'/'USD' …)
  *   stats8.kopAvbrutet(sku, plats, orsak)         spelaren avbröt i StoreKit-rutan
+ *   stats8.spelkop(vara, pris, valuta, plats)     köp med spelets EGNA pengar, t.ex. spelkop('ugn2', 500, 'mynt', 'butik')
  *   stats8.kopFel(sku, plats, fel)                köpet misslyckades (kort feltext)
  *   stats8.aterstall()                            «Återställ köp» trycktes
  *   stats8.flerSpel('pixelcity')                  tryck på ett spel i «Fler spel»
@@ -37,6 +38,7 @@
   var SESSION_PAUS = 30 * 60 * 1000;   // mer än 30 min i bakgrunden = ny session
   var MAX_FEL_PER_DAG = 5;
   var app = null, opts = {}, timer = null, skickar = false, startad = false, doldSedan = 0, senastePlats = '';
+  var spelTimer = 0;
   var foreStart = [];   // fel som inträffar innan start()
 
   function k(n) { return 'stats8:' + app + ':' + n; }
@@ -160,6 +162,26 @@
     }
     lagg(e);
   }
+  // ---- köp med spelets egen valuta: slås ihop per vara och skickas högst en gång i minuten (ett idle-spel kan köpa 100 saker i minuten) ----
+  function spelkop(vara, belopp, valuta, p) {
+    if (!app || !tillats()) return;
+    var v = plats(vara) || 'okand', m = plats(valuta || 'mynt').slice(0, 20), pl = p == null || p === '' ? '' : plats(p), s = {};
+    try { s = JSON.parse(las('spelkop') || '{}') || {}; } catch (e) { /* ok */ }
+    var k = v + '|' + m + '|' + pl;
+    if (!s[k] && Object.keys(s).length >= 25) k = 'ovrigt|' + m + '|';
+    var x = s[k] || (s[k] = [0, 0]);
+    x[0]++; if (typeof belopp === 'number' && isFinite(belopp) && belopp > 0) x[1] += belopp;
+    skriv('spelkop', JSON.stringify(s));
+    if (!spelTimer) spelTimer = setTimeout(spelkopUt, 60000);
+  }
+  function spelkopUt() {
+    clearTimeout(spelTimer); spelTimer = 0;
+    var s = {}; try { s = JSON.parse(las('spelkop') || '{}') || {}; } catch (e) { /* ok */ }
+    if (!app || !Object.keys(s).length) return;
+    skriv('spelkop', '{}');
+    for (var k in s) { var d = k.split('|'); h('spelkop', { sku: d[0], antal: s[k][0], pris: Math.round(s[k][1] * 100) / 100, valuta: d[1], plats: d[2] }); }
+  }
+
   function plats(p) {
     if (p == null || p === '') return senastePlats || undefined;
     return String(p).toLowerCase().replace(/[^a-z0-9_:.-]+/g, '_').slice(0, 40);
@@ -214,11 +236,12 @@
       startad = true;
       for (var j = 0; j < foreStart.length; j++) fel(foreStart[j][0], foreStart[j][1]);
       foreStart = [];
+      spelkopUt();
       snart();
       if (!window.__stats8lyssnar) {
         window.__stats8lyssnar = true;
         document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'hidden') { doldSedan = Date.now(); skriv('dold', String(doldSedan)); return; }
+          if (document.visibilityState === 'hidden') { spelkopUt(); skicka(); doldSedan = Date.now(); skriv('dold', String(doldSedan)); return; }
           if (document.visibilityState !== 'visible') return;
           var dold = doldSedan || Number(las('dold')) || 0;
           var s = null;
@@ -232,9 +255,12 @@
     h: h,
     butik: function (p) { senastePlats = plats(p) || ''; h('butik_oppnad', { plats: senastePlats }); },
     kopStart: function (sku, p) { h('kop_start', { sku: sku, plats: plats(p) }); },
-    kop: function (sku, belopp, valuta, p) {
-      h('kop', { sku: sku, pris: pris(belopp), valuta: valuta ? String(valuta).toUpperCase().slice(0, 3) : undefined, plats: plats(p) });
+    // miljo (valfri): transaction.environment från köp-pluginet, 'Production' | 'Sandbox' | 'Xcode'. Skiljer riktiga pengar från prov.
+    kop: function (sku, belopp, valuta, p, miljo) {
+      h('kop', { miljo: miljo || undefined, sku: sku, pris: pris(belopp), valuta: valuta ? String(valuta).toUpperCase().slice(0, 3) : undefined, plats: plats(p) });
     },
+    // köp med spelets EGEN valuta (mynt, diamanter). Aldrig för köp i App Store. pris = antal mynt.
+    spelkop: spelkop,
     kopAvbrutet: function (sku, p, orsak) { h('kop_avbrutet', { sku: sku, plats: plats(p), orsak: orsak }); },
     kopFel: function (sku, p, text) { h('kop_fel', { sku: sku, plats: plats(p), fel: text && (text.message || String(text)) }); },
     kopVantar: function (sku, p) { h('kop_vantar', { sku: sku, plats: plats(p) }); },
