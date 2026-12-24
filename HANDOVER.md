@@ -3,6 +3,11 @@
 Uppdraget: rita om hela spelet enligt D:\GamesProjects\OMRITNING.md och få ut det. Tidigare överlämning (rapportvalen,
 38 st): `git log -p HANDOVER.md`.
 
+## 24 december: 1.3 är godkänd och 0.10.0 är släppt
+- App Store 1.3 är ute. Butiksbilderna byttes därför 24 dec (viktigt för siffrorna i PPO-testet).
+- Självuppdatering 0.10.0 (balansen, köpskyddet, stats8 version 2) är ute, tagg v0.10.0. `balans` ligger i `main`.
+- App Privacy och integritetssidan säger att köp och korta felmeddelanden mäts.
+
 ## Läget
 - **Självuppdatering 0.9.0 är ute** sedan 23 dec (tagg v0.9.0, version.json kontrollerad på webben).
 - **Tornsidan:** https://kingensdator.taildec823.ts.net/rapport/pizzeria-omritning/ (36 vyer, figurerna och ikonerna).
